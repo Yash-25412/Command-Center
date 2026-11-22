@@ -147,7 +147,7 @@ async function Overview() {
   );
 }
 
-export default async function DashboardPage({ searchParams }: { searchParams: { tab?: string; kind?: string } }) {
+export default async function DashboardPage({ searchParams }: { searchParams: { tab?: string; kind?: string; person?: string; range?: string } }) {
   const tab = TABS.some(([k]) => k === searchParams.tab) ? searchParams.tab! : "overview";
   return (
     <div className="rise flex flex-col gap-6">
@@ -165,7 +165,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
       {tab === "overview" && <Overview />}
       {tab === "review" && <ReviewView />}
       {tab === "journal" && <JournalView kind={searchParams.kind} />}
-      {tab === "team" && <TeamView />}
+      {tab === "team" && <TeamView personId={searchParams.person} range={searchParams.range} />}
     </div>
   );
 }

@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { loadCockpit, CTask } from "@/lib/cockpit";
 import { fmtDateWeekday } from "@/lib/format";
-import { clearTaskFlag, convertCapture, dismissCapture, followUp, resumeFromWaiting } from "@/app/actions/tasks";
-import { Dock, ReminderComposer, ReminderItem, TaskCard } from "@/components/cockpit/CockpitItems";
+import { clearTaskFlag, dismissCapture, followUp, resumeFromWaiting } from "@/app/actions/tasks";
+import { Dock, MakeTaskButton, ReminderComposer, ReminderItem, TaskCard } from "@/components/cockpit/CockpitItems";
 
 export const dynamic = "force-dynamic";
 
@@ -254,11 +254,7 @@ export default async function CockpitPage() {
               <div key={cap.id} className="flex flex-col gap-2 rounded-[14px] border border-dashed border-[var(--glass-line2)] p-3">
                 <span className="text-[13px] leading-snug">{cap.text}</span>
                 <div className="flex gap-1.5">
-                  <form action={convertCapture}>
-                    <input type="hidden" name="captureId" value={cap.id} />
-                    <input type="hidden" name="text" value={cap.text} />
-                    <button className="btn btn-sm">Make task</button>
-                  </form>
+                  <MakeTaskButton captureId={cap.id} text={cap.text} />
                   <form action={dismissCapture}>
                     <input type="hidden" name="captureId" value={cap.id} />
                     <button className="btn btn-sm text-ink3">Dismiss</button>

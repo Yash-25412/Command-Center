@@ -251,6 +251,9 @@ h1.font-serif, h2.font-serif, .font-serif.text-\[34px\] { font-weight: 300; lett
 }
 
 
+/* Recurring status chip: warm sand (the streak tone), distinct from the other statuses. */
+.chip-recur { background: rgba(233, 217, 195, 0.1); color: #e9d9c3; }
+
 /* ---- Runway pieces ---- */
 .glass {
   background: var(--glass);

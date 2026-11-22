@@ -54,7 +54,14 @@ export function TaskCard({ t, compact }: { t: CTask; compact?: boolean }) {
         <span className="ttl font-medium leading-snug group-hover:text-white">{t.title}</span>
         {!compact && t.next && !done && <span className="truncate text-[12px] text-ink3">Next: {t.next}</span>}
         <span className="flex items-center justify-between gap-2">
-          <span className="rounded-full border border-[var(--glass-line2)] px-2 py-0.5 font-mono text-[10.5px] tracking-[0.1em] text-ink2">{t.code}</span>
+          <span className="flex items-center gap-1.5">
+            <span className="rounded-full border border-[var(--glass-line2)] px-2 py-0.5 font-mono text-[10.5px] tracking-[0.1em] text-ink2">{t.code}</span>
+            {t.recurring && (
+              <span className="font-mono text-[10.5px] text-[#e9d9c3]" title={`Repeats ${t.recurring}`}>
+                ↻
+              </span>
+            )}
+          </span>
           <span className={`font-mono text-[11px] ${late && !done ? "text-red" : "text-ink3"}`}>{dueText(t, done)}</span>
         </span>
       </Link>
@@ -190,5 +197,16 @@ export function Dock({ dash, frac, streak, best }: { dash: string; frac: string;
         </span>
       </div>
     </div>
+  );
+}
+
+// Inbox → task: opens Capture's task form pre-filled from the note (title,
+// due, priority, person parsed from it; the raw note kept as context). The
+// capture is removed only once the task is actually created.
+export function MakeTaskButton({ captureId, text }: { captureId: string; text: string }) {
+  return (
+    <button type="button" className="btn btn-sm" onClick={() => openCapture("task", { captureId, text })}>
+      Make task
+    </button>
   );
 }

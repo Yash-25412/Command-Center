@@ -11,7 +11,9 @@ import TaskAssignees from "@/components/TaskAssignees";
 import NextActionEditor from "@/components/NextActionEditor";
 import StatusPicker from "@/components/StatusPicker";
 import TaskFlagPanel from "@/components/TaskFlagPanel";
-import { STATUS_META, FLAG_META, taskDueLabel, fmtDateWeekday, initials } from "@/lib/format";
+import TaskTitleEditor from "@/components/TaskTitleEditor";
+import RecurrencePanel from "@/components/RecurrencePanel";
+import { STATUS_META, FLAG_META, taskDueLabel, fmtDateWeekday, initials, istDate, diffDaysISO, recurLabel } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +30,13 @@ export default async function TaskDetailPage({ params }: { params: { id: string 
       supabase.from("category").select("id,name"),
       supabase.from("task_assignee").select("person_id").eq("task_id", params.id)
     ]);
+  // Recurring history. Errors (migration not run yet) just mean no history.
+  const { data: occurrences } = await supabase
+    .from("task_occurrence")
+    .select("*")
+    .eq("task_id", params.id)
+    .order("created_at", { ascending: false })
+    .limit(24);
 
   if (!task) notFound();
 
@@ -60,7 +69,7 @@ export default async function TaskDetailPage({ params }: { params: { id: string 
       <div className="grid grid-cols-[minmax(0,1fr)_260px] items-start gap-10">
         <div className="flex min-w-0 flex-col gap-5">
           <div className="flex flex-col gap-3">
-            <h1 className="font-serif text-[32px] font-medium leading-tight tracking-tight">{task.title}</h1>
+            <TaskTitleEditor taskId={task.id} title={task.title} />
             <div className="flex flex-wrap items-center gap-2">
               <span className={`chip ${status.className}`}>{status.label}</span>
               {task.priority === "high" && <span className="chip chip-red">High priority</span>}
@@ -69,6 +78,7 @@ export default async function TaskDetailPage({ params }: { params: { id: string 
               </span>
               <span className={`chip ${due.cls}`}>{due.label}</span>
               {category && <span className="chip">{category.name}</span>}
+              {task.recur_every && <span className="chip chip-recur">↻ {recurLabel(task.recur_every)}</span>}
               {task.flag_type && (
                 <span className={`chip ${FLAG_META[task.flag_type].cls}`}>
                   {FLAG_META[task.flag_type].label}
@@ -114,6 +124,49 @@ export default async function TaskDetailPage({ params }: { params: { id: string 
             <section className="flex flex-col gap-2">
               <h2 className="text-xs font-semibold uppercase tracking-wide text-ink3">Context</h2>
               <p className="max-w-[680px] leading-relaxed">{task.description}</p>
+            </section>
+          )}
+
+          {task.recur_every && (
+            <section className="flex flex-col gap-2.5">
+              <h2 className="text-xs font-semibold uppercase tracking-wide text-ink3">Occurrences</h2>
+              <div className="card overflow-x-auto">
+                <table className="w-full min-w-[520px] text-[13px]">
+                  <thead>
+                    <tr className="text-left text-[11px] uppercase tracking-[0.12em] text-ink3">
+                      <th className="px-4 py-2.5 font-medium">Due</th>
+                      <th className="px-4 py-2.5 font-medium">Activated</th>
+                      <th className="px-4 py-2.5 font-medium">Delivered</th>
+                      <th className="px-4 py-2.5 font-medium">Turnaround</th>
+                      <th className="px-4 py-2.5 font-medium">On time</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(occurrences || []).map((o: any) => {
+                      const act = istDate(o.activated_at);
+                      const del = istDate(o.delivered_at);
+                      const tat = o.activated_at && o.delivered_at ? (new Date(o.delivered_at).getTime() - new Date(o.activated_at).getTime()) / 3600000 : null;
+                      const late = del && o.due_on ? diffDaysISO(del, o.due_on) : null;
+                      return (
+                        <tr key={o.id} className="border-t border-line">
+                          <td className="px-4 py-2.5 font-mono">{o.due_on ? fmtDateWeekday(o.due_on) : "—"}</td>
+                          <td className="px-4 py-2.5 font-mono text-ink2">{act ? `${fmtDateWeekday(act)} ${new Date(o.activated_at).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" })}` : "—"}</td>
+                          <td className="px-4 py-2.5 font-mono text-ink2">{del ? `${fmtDateWeekday(del)} ${new Date(o.delivered_at).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" })}` : <span className="text-amber">In progress</span>}</td>
+                          <td className="px-4 py-2.5 font-mono">{tat === null ? "—" : tat < 24 ? `${tat.toFixed(1)} h` : `${(tat / 24).toFixed(1)} d`}</td>
+                          <td className="px-4 py-2.5">{late === null ? "—" : late <= 0 ? <span className="text-green">Yes</span> : <span className="text-amber">{late}d late</span>}</td>
+                        </tr>
+                      );
+                    })}
+                    {(!occurrences || occurrences.length === 0) && (
+                      <tr>
+                        <td colSpan={5} className="px-4 py-4 text-ink3">
+                          No occurrences yet. Start one from the sidebar, or just tick it when it’s done.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </section>
           )}
 
@@ -212,6 +265,10 @@ export default async function TaskDetailPage({ params }: { params: { id: string 
           <div className="flex flex-col gap-2">
             <span className="text-xs font-semibold uppercase tracking-wide text-ink3">Change status</span>
             <StatusPicker taskId={task.id} status={task.status} meta={STATUS_META} />
+          </div>
+
+          <div className="card px-4 py-3.5">
+            <RecurrencePanel taskId={task.id} every={task.recur_every || null} status={task.status} due={task.due_date} />
           </div>
 
           <div className="card px-4 py-3.5">

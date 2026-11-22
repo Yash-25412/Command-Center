@@ -3,9 +3,12 @@
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import TaskRow, { RowTask } from "@/components/TaskRow";
-import { STATUS_META, STATUS_ORDER, FLAG_META } from "@/lib/format";
+import { STATUS_META, STATUS_ORDER, FLAG_META, recurLabel } from "@/lib/format";
 import { changeStatus } from "@/app/actions/tasks";
 import QuickEdit from "@/components/QuickEdit";
+
+const COLUMN_CAP = 5;
+const LIST_CAP = 8;
 
 const FLAG_TABS: { key: "all" | "follow_up" | "update"; label: string }[] = [
   { key: "all", label: "All" },
@@ -22,7 +25,10 @@ function StatusGroup({ meta, items }: { meta: { label: string; className: string
     update: items.filter((t) => t.flag_type === "update").length
   };
   const flaggedCount = counts.follow_up + counts.update;
-  const shown = tab === "all" ? items : items.filter((t) => t.flag_type === tab);
+  const [more, setMore] = useState(false);
+  const filtered = tab === "all" ? items : items.filter((t) => t.flag_type === tab);
+  const sorted = meta.label === "Done" ? filtered.slice().sort((a, b) => (b.completed_at || "").localeCompare(a.completed_at || "")) : filtered;
+  const shown = more ? sorted : sorted.slice(0, LIST_CAP);
 
   return (
     <section className="flex flex-col gap-2">
@@ -51,6 +57,15 @@ function StatusGroup({ meta, items }: { meta: { label: string; className: string
           <TaskRow key={t.id} t={t} />
         ))}
         {shown.length === 0 && <div className="p-5 text-center text-ink3">Nothing with this flag.</div>}
+        {sorted.length > LIST_CAP && (
+          <button
+            type="button"
+            onClick={() => setMore(!more)}
+            className="w-full border-t border-line py-2.5 text-[12.5px] font-medium text-ink2 hover:text-white"
+          >
+            {more ? "Show less" : `+${sorted.length - LIST_CAP} more`}
+          </button>
+        )}
       </div>
     </section>
   );
@@ -68,6 +83,8 @@ export default function WorkView({ initialView, rows }: { initialView: "list" | 
   useEffect(() => setLocalRows(rows), [rows]);
 
   const [draggingId, setDraggingId] = useState<string | null>(null);
+  // Board columns show COLUMN_CAP cards; "+N more" opens that column only.
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [overColumn, setOverColumn] = useState<string | null>(null);
   const [, startTransition] = useTransition();
 
@@ -125,10 +142,16 @@ export default function WorkView({ initialView, rows }: { initialView: "list" | 
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-6 items-start gap-3">
+        <div className="overflow-x-auto pb-2">
+        <div className="grid min-w-[1180px] grid-cols-7 items-start gap-3">
           {STATUS_ORDER.map((key) => {
             const meta = STATUS_META[key];
-            const items = localRows.filter((r) => r.status === key);
+            const all = localRows.filter((r) => r.status === key);
+            // Done: most recently finished first, so the cap shows what just happened.
+            if (key === "done") all.sort((a, b) => (b.completed_at || "").localeCompare(a.completed_at || ""));
+            const isOpenCol = !!expanded[key];
+            const items = isOpenCol ? all : all.slice(0, COLUMN_CAP);
+            const hidden = all.length - items.length;
             return (
               <div
                 key={key}
@@ -145,7 +168,7 @@ export default function WorkView({ initialView, rows }: { initialView: "list" | 
               >
                 <div className="flex items-center gap-1.5">
                   <span className={`chip ${meta.className}`}>{meta.label}</span>
-                  <span className="text-xs text-ink3">{items.length}</span>
+                  <span className="text-xs text-ink3">{all.length}</span>
                 </div>
                 <div className="flex flex-col gap-2">
                   {items.map((t) => (
@@ -166,7 +189,7 @@ export default function WorkView({ initialView, rows }: { initialView: "list" | 
                       }`}
                     >
                       <div className="absolute right-1.5 top-1.5">
-                        <QuickEdit t={{ id: t.id, due_date: t.due_date, flag_type: t.flag_type, flag_date: t.flag_date }} />
+                        <QuickEdit t={{ id: t.id, title: t.title, due_date: t.due_date, flag_type: t.flag_type, flag_date: t.flag_date }} />
                       </div>
                       <span className="line-clamp-2 pr-1 text-[13.5px] font-medium leading-snug">{t.title}</span>
                       <div className="flex items-center justify-between text-xs text-ink3">
@@ -178,17 +201,39 @@ export default function WorkView({ initialView, rows }: { initialView: "list" | 
                       {t.flag_type && (
                         <span className={`chip w-fit ${FLAG_META[t.flag_type].cls}`}>{FLAG_META[t.flag_type].label}</span>
                       )}
+                      {t.recur_every && (
+                        <span className="chip chip-recur w-fit">↻ {recurLabel(t.recur_every)}{t.due_date ? ` · next ${t.due_date.slice(5)}` : ""}</span>
+                      )}
                     </Link>
                   ))}
-                  {items.length === 0 && (
+                  {all.length === 0 && (
                     <div className="card p-3 text-center text-xs text-ink3">
                       {overColumn === key ? "Drop here" : "Empty"}
                     </div>
+                  )}
+                  {hidden > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setExpanded((x) => ({ ...x, [key]: true }))}
+                      className="rounded-[14px] border border-dashed border-[var(--glass-line2)] py-2.5 text-[12.5px] font-medium text-ink2 hover:border-[var(--accent)] hover:text-white"
+                    >
+                      +{hidden} more
+                    </button>
+                  )}
+                  {isOpenCol && all.length > COLUMN_CAP && (
+                    <button
+                      type="button"
+                      onClick={() => setExpanded((x) => ({ ...x, [key]: false }))}
+                      className="py-1.5 text-[12px] text-ink3 hover:text-white"
+                    >
+                      Show less
+                    </button>
                   )}
                 </div>
               </div>
             );
           })}
+        </div>
         </div>
       )}
     </div>

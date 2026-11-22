@@ -47,7 +47,8 @@ export async function loadWorkspace() {
     const lastActivityDays = Math.max(0, daysBetween(today, new Date(t.last_activity_at)));
     const overdue = isOpen && due.overdue;
     const priorityThreshold = t.priority === "high" ? 3 : 7;
-    const stale = isOpen && t.status !== "planned" && lastActivityDays >= priorityThreshold;
+    // Planned and Recurring tasks are idle by design, so they never go "stale".
+    const stale = isOpen && t.status !== "planned" && t.status !== "recurring" && lastActivityDays >= priorityThreshold;
     const noNextFlag = isOpen && t.status === "active" && !t.next_action;
 
     const reasons: { label: string; cls: string }[] = [];

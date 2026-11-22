@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
+import { activateOccurrence, deliverOccurrence } from "./recurring";
 import { redirect } from "next/navigation";
 import { parseQuickAdd, todayISO } from "@/lib/format";
 
@@ -146,6 +147,17 @@ export async function changeStatus(formData: FormData) {
   const to = String(formData.get("to"));
   if (from === to) return;
 
+  // Recurring tasks never sit in Done: finishing one delivers the current
+  // occurrence and schedules the next; starting one opens an occurrence.
+  if (to === "done" || (from === "recurring" && to === "active")) {
+    const { data: rt } = await createClient().from("task").select("recur_every").eq("id", taskId).maybeSingle();
+    if (rt?.recur_every) {
+      if (to === "done") await deliverOccurrence(taskId, from);
+      else await activateOccurrence(taskId, from);
+      return;
+    }
+  }
+
   const supabase = createClient();
   const patch: Record<string, unknown> = { status: to, last_activity_at: new Date().toISOString() };
   if (to === "done") patch.completed_at = new Date().toISOString();
@@ -216,6 +228,8 @@ export async function addLink(formData: FormData) {
 }
 
 const EDITABLE_FIELDS = new Set([
+  "title",
+  "description",
   "doer_id",
   "category_id",
   "priority",
@@ -235,8 +249,8 @@ export async function updateTaskField(formData: FormData) {
   let value: string | null = String(formData.get("value") ?? "").trim();
   if (value === "") value = null;
 
-  // Don't let the "Created" date be cleared out entirely.
-  if (field === "created_at" && !value) return;
+  // Don't let the "Created" date or the title be cleared out entirely.
+  if ((field === "created_at" || field === "title") && !value) return;
 
   const supabase = createClient();
   await supabase
@@ -291,6 +305,9 @@ export async function quickUpdate(formData: FormData) {
 
   const supabase = createClient();
   const patch: Record<string, unknown> = { last_activity_at: new Date().toISOString() };
+
+  const newTitle = String(formData.get("title") || "").trim();
+  if (newTitle) patch.title = newTitle;
 
   if (formData.has("due_date")) {
     patch.due_date = String(formData.get("due_date") || "").trim() || null;
@@ -363,6 +380,8 @@ export async function quickAddStructured(formData: FormData) {
   const priority = String(formData.get("priority") || "med") as "high" | "med" | "low";
   const dueDate = String(formData.get("dueDate") || "") || null;
   const projectId = String(formData.get("projectId") || "") || null;
+  const description = String(formData.get("description") || "").trim() || null;
+  const captureId = String(formData.get("captureId") || "") || null;
 
   const supabase = createClient();
   const { data: task, error } = await supabase
@@ -374,6 +393,7 @@ export async function quickAddStructured(formData: FormData) {
       priority,
       due_date: dueDate,
       project_id: projectId,
+      description,
       status: "planned"
     })
     .select("id")
@@ -388,8 +408,9 @@ export async function quickAddStructured(formData: FormData) {
   await supabase.from("entry").insert({
     task_id: task.id,
     kind: "system",
-    body: "Task created with Quick add."
+    body: captureId ? "Task created from an inbox capture." : "Task created with Quick add."
   });
+  if (captureId) await supabase.from("capture").delete().eq("id", captureId);
 
   revalidatePath("/work");
   revalidatePath("/today");
@@ -427,6 +448,17 @@ export async function setTaskDone(taskId: string, done: boolean, from: string) {
   const supabase = createClient();
   const to = done ? "done" : "active";
   if (from === to) return;
+
+  // Recurring tasks never sit in Done: finishing one delivers the current
+  // occurrence and schedules the next; starting one opens an occurrence.
+  if (to === "done" || (from === "recurring" && to === "active")) {
+    const { data: rt } = await createClient().from("task").select("recur_every").eq("id", taskId).maybeSingle();
+    if (rt?.recur_every) {
+      if (to === "done") await deliverOccurrence(taskId, from);
+      else await activateOccurrence(taskId, from);
+      return;
+    }
+  }
   const now = new Date().toISOString();
   await supabase
     .from("task")

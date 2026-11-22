@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { changeStatus } from "@/app/actions/tasks";
 
-const STATUS_PICKS = ["planned", "active", "waiting", "blocked", "review", "done"];
+const STATUS_PICKS = ["planned", "active", "waiting", "blocked", "review", "recurring", "done"];
 
 export default function StatusPicker({
   taskId,

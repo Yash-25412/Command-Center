@@ -2,6 +2,7 @@
 -- Paste this whole file into Supabase Studio -> SQL Editor -> New query -> Run.
 -- Safe to re-run: it drops and recreates its own tables only.
 
+drop table if exists task_occurrence cascade;
 drop table if exists reminder cascade;
 drop table if exists capture cascade;
 drop table if exists entry cascade;
@@ -63,7 +64,7 @@ create table task (
   project_id uuid references project(id) on delete set null,
   doer_id uuid references person(id) on delete set null,
   category_id uuid references category(id) on delete set null,
-  status text not null default 'planned' check (status in ('planned','active','waiting','blocked','review','done','cancelled')),
+  status text not null default 'planned' check (status in ('planned','active','waiting','blocked','review','done','cancelled','recurring')),
   priority text not null default 'med' check (priority in ('high','med','low')),
   start_date date,
   due_date date,
@@ -189,4 +190,24 @@ alter table reminder enable row level security;
 
 drop policy if exists "authenticated full access" on reminder;
 create policy "authenticated full access" on reminder
+  for all using (auth.role() = 'authenticated') with check (auth.role() = 'authenticated');
+
+
+-- Recurring tasks (same as migration-recurring.sql)
+alter table task add column if not exists recur_every text;
+alter table task drop constraint if exists task_recur_every_check;
+alter table task add constraint task_recur_every_check
+  check (recur_every is null or recur_every in ('daily','weekdays','weekly','fortnightly','monthly'));
+create table if not exists task_occurrence (
+  id uuid primary key default gen_random_uuid(),
+  task_id uuid not null references task(id) on delete cascade,
+  due_on date,
+  activated_at timestamptz,
+  delivered_at timestamptz,
+  created_at timestamptz not null default now()
+);
+create index if not exists task_occurrence_task_idx on task_occurrence(task_id, created_at desc);
+alter table task_occurrence enable row level security;
+drop policy if exists "authenticated full access" on task_occurrence;
+create policy "authenticated full access" on task_occurrence
   for all using (auth.role() = 'authenticated') with check (auth.role() = 'authenticated');

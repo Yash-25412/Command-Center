@@ -31,9 +31,18 @@ practice lives in Life Mastery.
 
 ## Task lifecycle
 
-- **Statuses:** Planned → Active → Waiting / Blocked → Review → Done (or Cancelled). Every
-  change is written to the journey automatically. Done stamps `completed_at`; un-ticking
-  returns the task to Active.
+- **Statuses:** Planned → Active → Waiting / Blocked → Review → Done (or Cancelled), plus
+  **Recurring** (below). Every change is written to the journey automatically. Done stamps
+  `completed_at`; un-ticking returns the task to Active.
+- **Title** can be edited in place on the task page (click it) or from the quick-edit popover.
+- **Recurring tasks:** a task can repeat daily, weekdays, weekly, fortnightly or monthly
+  (task page sidebar → Repeats). Between occurrences it sits in **Recurring** with
+  `due_date` = the next occurrence, so it shows up on the Cockpit on that day like any
+  dated task. **Start this occurrence** (or dragging it to Active) records `activated_at`;
+  finishing it (tick or Done) records `delivered_at`, moves `due_date` to the next
+  occurrence (missed ones don't stack) and returns it to Recurring. Each occurrence's
+  due / activated / delivered / turnaround / on-time is listed on the task page
+  (`task_occurrence`). Recurring tasks never go stale.
 - **Next action:** one line saying what happens next. An Active task without one is
   flagged "No next action".
 - **Waiting:** who you're waiting on, since when, and a follow-up date. *Followed up* pushes
@@ -91,12 +100,17 @@ One door for everything that comes in:
 - **Reminder:** text, with when (Today / Tomorrow / Next Mon / pick a date) and an optional
   project or person link.
 - **Inbox:** free text.
+- **Inbox → task:** *Make task* on an inbox note opens this form pre-filled from the note
+  (title, due, priority and person parsed from it; the original note as Context). The note
+  is removed only when the task is created.
 
 ## All work (`/work`)
 
-The **List** view groups tasks by status, with a pencil quick-edit on each row (due date,
-flag, one-line update that also becomes the next action). The **Board** view has one
-column per status; drag a card to change its status, and the move is logged. Filters:
+The **List** view groups tasks by status (each group shows 8, then "+N more"), with a pencil
+quick-edit on each row (title, due date, flag, one-line update that also becomes the next
+action). The **Board** view has one column per status (Recurring included); each column
+shows 5 cards and a "+N more" button that opens just that column, and Done is sorted
+most-recent first. Drag a card to change its status; the move is logged. Filters:
 All / Me / Team / Flagged / a single person, plus search.
 
 ## Projects
@@ -126,8 +140,13 @@ All / Me / Team / Flagged / a single person, plus search.
 - **Weekly review:** completed, blocked, waiting, overdue and stale tasks, and what's due
   next week.
 - **Journal:** every update, meeting and decision, grouped by day, filterable by type.
-- **Team:** per-person load and top tasks, plus team management (add, rename, set role,
-  remove or restore).
+- **Team (performance):** a comparison table of everyone (open, overdue now, finished,
+  on-time %, breaches, average TAT, projects) for 30 / 90 days / all time. Selecting a
+  person shows their KPI tiles, a 12-week finished-vs-breached chart, the projects they're
+  in, every finished task (due, finished, TAT, on time or N days late, recurring
+  deliveries included) and their open work by urgency. **TAT** = created → done for tasks,
+  activated → delivered for recurring occurrences. **Breach** = finished after its due
+  date. Team management (add, rename, set role, remove or restore) sits below.
 
 ## Life · Mastery (`/mastery`)
 
@@ -173,4 +192,6 @@ content is JSON in `src/components/life/mastery/data/`.
 | 2026-11-16 | Work straight on `main`, with one production link. |
 | 2026-11-16 | Life Mastery restyled into Runway; practice tools reduced to one compact tool per skill. |
 | 2026-11-16 | Reminders live only in the Reminders card, not in the Vault or day columns. |
+| 2026-11-22 | Recurring tasks: a status plus occurrences (activated / delivered), not copies of the task. |
+| 2026-11-22 | Long board columns cap at 5 with "+N more" per column, instead of scrolling forever. |
 | 2026-11-21 | Life programme content is edited in the "Handstand, Flag & Marathon" artifact and synced into `data/physical.json` (same schema). |

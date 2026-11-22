@@ -74,6 +74,9 @@ read whichever of `docs/` applies to your task.
   cleared, so a day still in progress never breaks the streak.
 - **Ad Hoc** isn't a database row. It's `task.project_id is null`. Anything created without
   a project lands there.
+- **Recurring tasks don't sit in Done.** Finishing one delivers the occurrence and moves
+  `due_date` forward (`deliverOccurrence`). Any new code path that marks a task done must
+  go through `setTaskDone` / `changeStatus`, not a raw update.
 - **Single user.** `person` rows are the team Yash tracks, not users. Only emails in
   `ALLOWED_EMAILS` can sign in.
 

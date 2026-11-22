@@ -7,6 +7,7 @@ import { FLAG_META } from "@/lib/format";
 
 export interface QuickEditTask {
   id: string;
+  title?: string;
   due_date: string | null;
   flag_type: "follow_up" | "update" | null;
   flag_date: string | null;
@@ -34,6 +35,7 @@ export default function QuickEdit({ t }: { t: QuickEditTask }) {
   const [flagType, setFlagType] = useState<"" | "follow_up" | "update">(t.flag_type || "");
   const [flagDate, setFlagDate] = useState(t.flag_date || "");
   const [note, setNote] = useState("");
+  const [title, setTitle] = useState(t.title || "");
   const [saving, startTransition] = useTransition();
   const btnRef = useRef<HTMLButtonElement>(null);
 
@@ -73,13 +75,15 @@ export default function QuickEdit({ t }: { t: QuickEditTask }) {
   }, [open]);
 
   function save(e: React.SyntheticEvent) {
-    stop(e);
+    e.stopPropagation();
     const fd = new FormData();
     fd.set("taskId", t.id);
+    if (t.title !== undefined && title.trim() && title.trim() !== t.title) fd.set("title", title.trim());
     fd.set("due_date", dueDate);
     fd.set("flag_type", flagType);
     fd.set("flag_date", flagType ? flagDate : "");
     if (note.trim()) fd.set("note", note.trim());
+    setOpen(false);
     startTransition(() => {
       quickUpdate(fd);
     });
@@ -88,7 +92,15 @@ export default function QuickEdit({ t }: { t: QuickEditTask }) {
   }
 
   return (
-    <span className="relative inline-flex flex-none" onClick={stop} onMouseDown={stop}>
+    <span
+      className="relative inline-flex flex-none"
+      onClick={(e) => {
+        // Keep the row's <Link> from navigating, but only for clicks on the
+        // trigger itself — clicks inside the (portalled) popover never get here.
+        e.stopPropagation();
+        e.preventDefault();
+      }}
+    >
       <button
         ref={btnRef}
         type="button"
@@ -116,11 +128,19 @@ export default function QuickEdit({ t }: { t: QuickEditTask }) {
               }}
             />
             <div
-              onClick={stop}
-              onMouseDown={stop}
+              onClick={(e) => e.stopPropagation()}
+              onMouseDown={(e) => e.stopPropagation()}
+              onPointerDown={(e) => e.stopPropagation()}
+              onKeyDown={(e) => e.stopPropagation()}
               style={{ position: "fixed", top: pos.top, left: pos.left, width: POPOVER_WIDTH }}
               className="card z-[101] flex flex-col gap-3 p-3.5 text-sm shadow-lg"
             >
+              {t.title !== undefined && (
+                <div className="flex flex-col gap-1">
+                  <label className="text-[11px] font-semibold uppercase tracking-wide text-ink3">Title</label>
+                  <input value={title} onChange={(e) => setTitle(e.target.value)} className="field field-sm" aria-label="Task title" />
+                </div>
+              )}
               <div className="flex flex-col gap-1">
                 <label className="text-[11px] font-semibold uppercase tracking-wide text-ink3">Due date</label>
                 <input

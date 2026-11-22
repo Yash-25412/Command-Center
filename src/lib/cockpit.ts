@@ -40,6 +40,7 @@ export interface CTask {
   waitingOn: string | null;
   followUpOn: string | null;
   reason: string | null;
+  recurring: string | null; // cadence, when the task repeats
 }
 
 export interface CReminder {
@@ -83,7 +84,8 @@ function toCTask(t: DecoratedTask, today: string): CTask {
     flagNote: t.flag_note,
     waitingOn: t.waiting_on,
     followUpOn: t.follow_up_on,
-    reason
+    reason,
+    recurring: (t as any).recur_every || null
   };
 }
 

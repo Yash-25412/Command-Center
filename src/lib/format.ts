@@ -5,10 +5,11 @@ export const STATUS_META: Record<string, { label: string; className: string }> =
   blocked: { label: "Blocked", className: "chip-red" },
   review: { label: "Review", className: "chip-teal" },
   done: { label: "Done", className: "chip-green" },
+  recurring: { label: "Recurring", className: "chip-recur" },
   cancelled: { label: "Cancelled", className: "chip-gray" }
 };
 
-export const STATUS_ORDER = ["blocked", "active", "waiting", "review", "planned", "done"];
+export const STATUS_ORDER = ["blocked", "active", "waiting", "review", "planned", "recurring", "done"];
 
 export const FLAG_META: Record<string, { label: string; cls: string }> = {
   follow_up: { label: "Follow-up", cls: "chip-amber" },
@@ -153,4 +154,42 @@ function resolveDay(word: string): string {
   const d = new Date(today);
   d.setDate(d.getDate() + offset);
   return d.toISOString().slice(0, 10);
+}
+
+// ---- Recurring tasks ----
+export const RECUR_OPTIONS: { value: string; label: string }[] = [
+  { value: "daily", label: "Daily" },
+  { value: "weekdays", label: "Weekdays" },
+  { value: "weekly", label: "Weekly" },
+  { value: "fortnightly", label: "Fortnightly" },
+  { value: "monthly", label: "Monthly" }
+];
+export function recurLabel(every: string | null | undefined): string {
+  return RECUR_OPTIONS.find((o) => o.value === every)?.label || "";
+}
+// The next occurrence after `from` (YYYY-MM-DD) for a cadence.
+export function stepRecurrence(from: string, every: string): string {
+  if (every === "daily") return addDaysISO(from, 1);
+  if (every === "weekly") return addDaysISO(from, 7);
+  if (every === "fortnightly") return addDaysISO(from, 14);
+  if (every === "weekdays") {
+    let d = addDaysISO(from, 1);
+    while ([0, 6].includes(new Date(d + "T00:00:00Z").getUTCDay())) d = addDaysISO(d, 1);
+    return d;
+  }
+  // monthly: same day next month, clamped to the month's last day
+  const [y, m, day] = from.split("-").map(Number);
+  const ny = m === 12 ? y + 1 : y;
+  const nm = m === 12 ? 1 : m + 1;
+  const last = new Date(Date.UTC(ny, nm, 0)).getUTCDate();
+  return `${ny}-${String(nm).padStart(2, "0")}-${String(Math.min(day, last)).padStart(2, "0")}`;
+}
+// Next due date after delivering the occurrence due on `due` (or today if the
+// task had no date). Missed occurrences don't stack up: it steps forward until
+// it reaches today or later.
+export function nextRecurrence(due: string | null, every: string, today: string): string {
+  let d = stepRecurrence(due || today, every);
+  let guard = 0;
+  while (d < today && guard++ < 400) d = stepRecurrence(d, every);
+  return d;
 }

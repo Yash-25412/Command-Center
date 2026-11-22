@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import QuickAdd, { CaptureTab } from "./QuickAdd";
+import QuickAdd, { CaptureTab, CapturePrefill } from "./QuickAdd";
 import TransitionLink from "./TransitionLink";
 
 const NAV = [
@@ -13,9 +13,10 @@ const NAV = [
   { href: "/dashboard", label: "Dashboard", match: ["/dashboard"] }
 ];
 
-// Opens Capture from anywhere: window.dispatchEvent(new CustomEvent("cc:capture", { detail: "reminder" }))
-export function openCapture(tab: CaptureTab = "task") {
-  window.dispatchEvent(new CustomEvent("cc:capture", { detail: tab }));
+// Opens Capture from anywhere. With a prefill (an inbox capture), it opens the
+// task form pre-filled from that note and removes the capture once saved.
+export function openCapture(tab: CaptureTab = "task", prefill?: CapturePrefill) {
+  window.dispatchEvent(new CustomEvent("cc:capture", { detail: { tab, prefill } }));
 }
 
 export default function RunwayNav({
@@ -31,6 +32,7 @@ export default function RunwayNav({
   const isLife = pathname.startsWith("/mastery");
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<CaptureTab>("task");
+  const [prefill, setPrefill] = useState<CapturePrefill | undefined>(undefined);
   const close = useCallback(() => setOpen(false), []);
 
   useEffect(() => {
@@ -38,11 +40,15 @@ export default function RunwayNav({
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setTab("task");
+        setPrefill(undefined);
         setOpen(true);
       }
     };
     const onCapture = (e: Event) => {
-      setTab(((e as CustomEvent).detail as CaptureTab) || "task");
+      const d = (e as CustomEvent).detail;
+      const t: CaptureTab = typeof d === "string" ? (d as CaptureTab) : d?.tab || "task";
+      setPrefill(typeof d === "object" && d ? d.prefill : undefined);
+      setTab(t);
       setOpen(true);
     };
     window.addEventListener("keydown", onKey);
@@ -92,6 +98,7 @@ export default function RunwayNav({
             type="button"
             onClick={() => {
               setTab("task");
+              setPrefill(undefined);
               setOpen(true);
             }}
             className="btn h-11 gap-2"
@@ -104,7 +111,7 @@ export default function RunwayNav({
           </button>
         </div>
       </header>
-      <QuickAdd open={open} tab={tab} onClose={close} people={people} categories={categories} projects={projects} />
+      <QuickAdd open={open} tab={tab} prefill={prefill} onClose={close} people={people} categories={categories} projects={projects} />
     </>
   );
 }

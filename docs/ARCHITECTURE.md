@@ -54,12 +54,14 @@ for Capture and renders `RunwayNav` (the pill nav, Work/Life switch and Capture 
 | `entry` | The journey: kind (update/meeting/decision/status/system), body, reason, status_from/to. |
 | `link` | URLs attached to tasks. |
 | `capture` | Inbox notes. |
+| `task_occurrence` | One row per occurrence of a recurring task: due_on, activated_at, delivered_at (`migration-recurring.sql`). The task itself has `recur_every` (daily/weekdays/weekly/fortnightly/monthly) and status `recurring` between occurrences. |
 | `reminder` | Dated nudges: title, remind_on, project_id?, person_id?, done_at (`migration-reminders.sql`). |
 | `mastery_state` | A single JSON row holding the whole Life Mastery store (`migration-mastery-os.sql`). |
 | `routine`, `habit`, `habit_log`, `skill`, `skill_practice_log`, `trade`, `trade_image`, `side_hustle_idea` | **Unused** leftovers from an earlier "life mode" (`migration-life-mode.sql`). No UI reads them. |
 
 **Migration order** for an existing database: `migration-task-flags.sql`,
-`migration-multi-assignee.sql`, `migration-mastery-os.sql`, `migration-reminders.sql`.
+`migration-multi-assignee.sql`, `migration-mastery-os.sql`, `migration-reminders.sql`,
+`migration-recurring.sql`.
 (`migration-life-mode.sql` is optional and unused.) All of them are idempotent.
 
 ## Server-side libraries (`src/lib/`)
@@ -78,6 +80,7 @@ for Capture and renders `RunwayNav` (the pill nav, Work/Life switch and Capture 
 | File | Actions |
 |---|---|
 | `tasks.ts` | `quickAddTask` (parser), `quickAddStructured` (form; accepts `projectId`), `setTaskDone` (one-tap check), `changeStatus`, `followUp`, `resumeFromWaiting`, `setTaskFlag`, `clearTaskFlag`, `quickUpdate` (quick-edit popover), `updateTaskField`, `setTaskAssignees`, `addEntry` (journey), `addLink`, `addCapture`, `convertCapture`, `dismissCapture`, `deleteTask`. |
+| `recurring.ts` | `setRecurrence` (cadence on/off), `activateOccurrence`, `deliverOccurrence`. `setTaskDone` / `changeStatus` route Done and Recurring→Active through these for tasks with `recur_every`. Cadence maths (`stepRecurrence`, `nextRecurrence`) lives in `format.ts`. |
 | `reminders.ts` | `addReminder` (`when` = today/tomorrow/nextweek/YYYY-MM-DD; `link` = `p:<id>` / `u:<id>` / empty), `setReminderDone`, `snoozeReminder` (moves to tomorrow), `deleteReminder`. |
 | `projects.ts` | `createProject`, `updateProjectField`, `setTaskProject`, `addMilestone`, `toggleMilestone`. |
 | `people.ts` | Add, rename and set the role of people; remove or restore them. |

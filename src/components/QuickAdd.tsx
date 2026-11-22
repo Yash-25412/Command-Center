@@ -9,6 +9,8 @@ type Person = { id: string; name: string; is_me: boolean };
 type Category = { id: string; name: string };
 type Project = { id: string; name: string };
 export type CaptureTab = "task" | "reminder" | "inbox";
+// An inbox capture being turned into a task: its text and id.
+export type CapturePrefill = { captureId: string; text: string };
 
 // Capture (⌘K): one door for everything that enters the system.
 //   Task     — natural language ("Rahul: reconcile March revenue by fri #revenue !high") or a form.
@@ -18,6 +20,7 @@ export type CaptureTab = "task" | "reminder" | "inbox";
 export default function QuickAdd({
   open,
   tab: initialTab,
+  prefill,
   onClose,
   people,
   categories,
@@ -25,6 +28,7 @@ export default function QuickAdd({
 }: {
   open: boolean;
   tab: CaptureTab;
+  prefill?: CapturePrefill;
   onClose: () => void;
   people: Person[];
   categories: Category[];
@@ -40,10 +44,11 @@ export default function QuickAdd({
   useEffect(() => {
     if (open) {
       setTab(initialTab);
+      setMode(prefill ? "form" : "text");
       setText("");
       setTimeout(() => inputRef.current?.focus(), 30);
     }
-  }, [open, initialTab]);
+  }, [open, initialTab, prefill]);
 
   useEffect(() => {
     if (!open) return;
@@ -58,6 +63,14 @@ export default function QuickAdd({
     () => (tab === "task" && mode === "text" && text.trim() ? parseQuickAdd(text, people.map((p) => p.name)) : null),
     [tab, mode, text, people]
   );
+
+  const pre = useMemo(() => {
+    if (!prefill) return null;
+    const p = parseQuickAdd(prefill.text, people.map((x) => x.name));
+    const who = people.find((x) => x.name.toLowerCase() === (p.doerName || "").toLowerCase());
+    const t = (p.title || prefill.text).trim();
+    return { title: t.charAt(0).toUpperCase() + t.slice(1), due: p.dueDate || "", priority: p.priority || "med", personId: who?.id || people.find((x) => x.is_me)?.id || "", category: p.categoryName || "" };
+  }, [prefill, people]);
 
   if (!open) return null;
 
@@ -144,14 +157,22 @@ export default function QuickAdd({
         )}
 
         {tab === "task" && mode === "form" && (
-          <form action={submit(quickAddStructured)} className="flex flex-col gap-3">
-            <input ref={inputRef} name="title" required placeholder="What needs to happen?" aria-label="Title" className="field h-12 text-[15px]" />
+          <form key={prefill?.captureId || "new"} action={submit(quickAddStructured)} className="flex flex-col gap-3">
+            {prefill && (
+              <div className="flex flex-col gap-1 rounded-[14px] border border-dashed border-[var(--glass-line2)] px-3.5 py-2.5">
+                <span className="eyebrow">From your inbox</span>
+                <span className="text-[13px] leading-snug text-ink2">{prefill.text}</span>
+                <input type="hidden" name="captureId" value={prefill.captureId} />
+              </div>
+            )}
+            <input ref={inputRef} name="title" required defaultValue={pre?.title || ""} placeholder="What needs to happen?" aria-label="Title" className="field h-12 text-[15px]" />
+            <textarea name="description" rows={2} defaultValue={prefill ? prefill.text : ""} placeholder="Context (optional) — why it matters, links, details" aria-label="Context" className="field resize-none py-2.5 text-[13.5px]" />
             <div className="flex flex-col gap-1.5">
               <span className="eyebrow">Assign to</span>
               <div className="flex flex-wrap gap-x-4 gap-y-2 rounded-[12px] border border-[var(--glass-line)] p-3">
                 {people.map((p) => (
                   <label key={p.id} className="flex items-center gap-1.5 text-[13.5px] font-medium">
-                    <input type="checkbox" name="personIds" value={p.id} className="h-3.5 w-3.5 accent-[#dce8ef]" />
+                    <input type="checkbox" name="personIds" value={p.id} defaultChecked={!!pre && pre.personId === p.id} className="h-3.5 w-3.5 accent-[#dce8ef]" />
                     {p.is_me ? "Me" : p.name}
                   </label>
                 ))}
@@ -166,7 +187,7 @@ export default function QuickAdd({
                   </option>
                 ))}
               </select>
-              <select name="categoryId" defaultValue="" aria-label="Category" className="field h-11 text-[13.5px]">
+              <select name="categoryId" defaultValue={(pre && categories.find((c) => c.name.toLowerCase() === pre.category.toLowerCase())?.id) || ""} aria-label="Category" className="field h-11 text-[13.5px]">
                 <option value="">No category</option>
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -174,19 +195,19 @@ export default function QuickAdd({
                   </option>
                 ))}
               </select>
-              <select name="priority" defaultValue="med" aria-label="Priority" className="field h-11 text-[13.5px]">
+              <select name="priority" defaultValue={pre?.priority || "med"} aria-label="Priority" className="field h-11 text-[13.5px]">
                 <option value="high">High</option>
                 <option value="med">Medium</option>
                 <option value="low">Low</option>
               </select>
-              <input type="date" name="dueDate" aria-label="Due date" className="field h-11 text-[13.5px]" />
+              <input type="date" name="dueDate" defaultValue={pre?.due || ""} aria-label="Due date" className="field h-11 text-[13.5px]" />
             </div>
             <div className="flex justify-end gap-2">
               <button type="button" className="btn" onClick={onClose}>
                 Cancel
               </button>
               <button type="submit" className="btn btn-pri" disabled={pending}>
-                {pending ? "Adding…" : "Add task"}
+                {pending ? "Adding…" : prefill ? "Create task" : "Add task"}
               </button>
             </div>
           </form>

@@ -71,6 +71,7 @@ order. Each one is idempotent, so re-running is harmless:
 2. `supabase/migration-multi-assignee.sql`: `task_assignee` (several people per task)
 3. `supabase/migration-mastery-os.sql`: `mastery_state` (Life Mastery storage)
 4. `supabase/migration-reminders.sql`: `reminder` (Cockpit reminders)
+5. `supabase/migration-recurring.sql`: recurring tasks (`recurring` status, `recur_every`, `task_occurrence`)
 
 `migration-life-mode.sql` is optional; its tables aren't used by the current app.
 

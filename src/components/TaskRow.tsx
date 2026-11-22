@@ -23,6 +23,8 @@ export interface RowTask {
   assignees: RowAssignee[];
   flag_type: "follow_up" | "update" | null;
   flag_date: string | null;
+  completed_at?: string | null;
+  recur_every?: string | null;
 }
 
 export default function TaskRow({ t }: { t: RowTask }) {
@@ -70,7 +72,7 @@ export default function TaskRow({ t }: { t: RowTask }) {
         )}
       </div>
       <span className={`chip w-[92px] justify-center ${due.cls}`}>{due.label}</span>
-      <QuickEdit t={{ id: t.id, due_date: t.due_date, flag_type: t.flag_type, flag_date: t.flag_date }} />
+      <QuickEdit t={{ id: t.id, title: t.title, due_date: t.due_date, flag_type: t.flag_type, flag_date: t.flag_date }} />
     </Link>
   );
 }
