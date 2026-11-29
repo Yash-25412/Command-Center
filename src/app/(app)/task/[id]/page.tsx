@@ -2,7 +2,9 @@ import { createClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import JourneyComposer from "@/components/JourneyComposer";
-import { followUp, resumeFromWaiting, addLink } from "@/app/actions/tasks";
+import { changeStatus, followUp, resumeFromWaiting, addLink } from "@/app/actions/tasks";
+import { chaseReview } from "@/app/actions/review";
+import { ChangesRequestedButton } from "@/components/ReviewDialog";
 import ProjectPicker from "@/components/ProjectPicker";
 import TaskFieldSelect from "@/components/TaskFieldSelect";
 import TaskFieldDate from "@/components/TaskFieldDate";
@@ -44,7 +46,7 @@ export default async function TaskDetailPage({ params }: { params: { id: string 
   const assignees = (people || []).filter((p) => assigneeIds.includes(p.id));
   const project = projects?.find((p) => p.id === task.project_id);
   const category = categories?.find((c) => c.id === task.category_id);
-  const due = taskDueLabel(task.status, task.due_date);
+  const due = taskDueLabel(task.status, task.due_date, (task as any).delivered_at);
   const status = STATUS_META[task.status];
 
   const assigneeOptions = (people || [])
@@ -109,6 +111,31 @@ export default async function TaskDetailPage({ params }: { params: { id: string 
                   <input type="hidden" name="who" value={task.waiting_on || "them"} />
                   <button className="btn btn-sm">Got it, resume</button>
                 </form>
+              </div>
+            </div>
+          )}
+
+          {task.status === "review" && (
+            <div className="card flex flex-col gap-2.5 border-transparent bg-tealbg p-4">
+              <span className="text-xs font-semibold uppercase tracking-wide text-teal">Delivered · in review</span>
+              <span className="font-medium">
+                With {(task as any).review_with || "reviewer"}
+                {(task as any).delivered_at ? `, delivered ${fmtDateWeekday(istDate((task as any).delivered_at))}` : ""}
+                {task.due_date ? ` (due ${fmtDateWeekday(task.due_date)})` : ""}
+                {task.follow_up_on ? `. Chase on ${fmtDateWeekday(task.follow_up_on)}` : ""}
+              </span>
+              <div className="flex flex-wrap gap-2">
+                <form action={chaseReview}>
+                  <input type="hidden" name="taskId" value={task.id} />
+                  <button className="btn btn-sm">Chased, +2 days</button>
+                </form>
+                <form action={changeStatus}>
+                  <input type="hidden" name="taskId" value={task.id} />
+                  <input type="hidden" name="from" value="review" />
+                  <input type="hidden" name="to" value="done" />
+                  <button className="btn btn-sm">Approved, mark done</button>
+                </form>
+                <ChangesRequestedButton taskId={task.id} title={task.title} due={task.due_date} />
               </div>
             </div>
           )}
@@ -264,7 +291,7 @@ export default async function TaskDetailPage({ params }: { params: { id: string 
 
           <div className="flex flex-col gap-2">
             <span className="text-xs font-semibold uppercase tracking-wide text-ink3">Change status</span>
-            <StatusPicker taskId={task.id} status={task.status} meta={STATUS_META} />
+            <StatusPicker taskId={task.id} status={task.status} meta={STATUS_META} title={task.title} due={task.due_date} />
           </div>
 
           <div className="card px-4 py-3.5">

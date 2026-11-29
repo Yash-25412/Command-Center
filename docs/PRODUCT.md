@@ -45,6 +45,21 @@ practice lives in Life Mastery.
   (`task_occurrence`). Recurring tasks never go stale.
 - **Next action:** one line saying what happens next. An Active task without one is
   flagged "No next action".
+- **Review = delivered.** Moving a task into Review (status picker or board drag) opens a
+  popup: *reviewed by* (free text), *delivered on* (default today) and a *chase reviewer
+  on* date (default +2 days). It stamps `delivered_at` and `review_with`; the chase date
+  reuses `follow_up_on`. While in Review the deadline clock is stopped: the task is off the
+  runway (no Vault, Today or day columns), never overdue, carried or stale, and doesn't
+  block the day-cleared streak. It shows "Delivered <date>" as its due label, sits in
+  *Needs attention* as "With <reviewer>" (teal), and on the chase date appears in
+  Follow-ups with **Chased · +2d**, **Approved · done** and **Changes requested**.
+  - **Approved** (Review → Done) closes it normally; the delivery date is kept, so
+    on-time / breach are judged on delivery, not approval. Recurring tasks roll forward,
+    with the occurrence's `delivered_at` = the review hand-over.
+  - **Changes requested** (Review → any status except Done) asks for the **new due date**
+    (and an optional note), logs "Changes requested by …, new due date …" in the journey,
+    and the earlier delivery stands. Re-delivering later overwrites `delivered_at`.
+  - Done straight from any other status also stamps `delivered_at` (= completion).
 - **Waiting:** who you're waiting on, since when, and a follow-up date. *Followed up* pushes
   the follow-up date out 2 days; *Got it, resume* moves the task back to Active.
 - **Flags:** "Follow-up required" or "Update required", each with a date and a note. They
@@ -143,10 +158,12 @@ All / Me / Team / Flagged / a single person, plus search.
 - **Team (performance):** a comparison table of everyone (open, overdue now, finished,
   on-time %, breaches, average TAT, projects) for 30 / 90 days / all time. Selecting a
   person shows their KPI tiles, a 12-week finished-vs-breached chart, the projects they're
-  in, every finished task (due, finished, TAT, on time or N days late, recurring
-  deliveries included) and their open work by urgency. **TAT** = created → done for tasks,
-  activated → delivered for recurring occurrences. **Breach** = finished after its due
-  date. Team management (add, rename, set role, remove or restore) sits below.
+  in, every finished task (due, delivered, TAT, review time, on time or N days late,
+  recurring deliveries included) and their open work by urgency. **Delivered** = handed
+  over (moved to Review, else marked Done). **TAT** = created → delivered for tasks,
+  activated → delivered for recurring occurrences. **Review time** = delivered → approved,
+  with its own KPI tile (average, number reviewed, number in review now). **Breach** =
+  delivered after its due date. Team management (add, rename, set role, remove or restore) sits below.
 
 ## Life · Mastery (`/mastery`)
 
@@ -222,5 +239,6 @@ merge or cross-link them without asking.
 | 2026-11-16 | Reminders live only in the Reminders card, not in the Vault or day columns. |
 | 2026-11-22 | Recurring tasks: a status plus occurrences (activated / delivered), not copies of the task. |
 | 2026-11-22 | Long board columns cap at 5 with "+N more" per column, instead of scrolling forever. |
+| 2026-11-29 | Review counts as delivered: the deadline is judged on hand-over, not on the reviewer's approval; changes requested come back with a new due date and the earlier delivery stands. |
 | 2026-11-29 | Hybrid Athlete Quest added as a third mode, Athlete (`/athlete`), separate from Life Mastery; restyled in Runway; started fresh (no import from the artifact). |
 | 2026-11-21 | Life programme content is edited in the "Handstand, Flag & Marathon" artifact and synced into `data/physical.json` (same schema). |

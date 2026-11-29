@@ -43,12 +43,12 @@ export async function loadWorkspace() {
 
   const decorated: DecoratedTask[] = (tasks || []).map((t) => {
     const isOpen = t.status !== "done" && t.status !== "cancelled";
-    const due = taskDueLabel(t.status, t.due_date);
+    const due = taskDueLabel(t.status, t.due_date, (t as any).delivered_at);
     const lastActivityDays = Math.max(0, daysBetween(today, new Date(t.last_activity_at)));
     const overdue = isOpen && due.overdue;
     const priorityThreshold = t.priority === "high" ? 3 : 7;
-    // Planned and Recurring tasks are idle by design, so they never go "stale".
-    const stale = isOpen && t.status !== "planned" && t.status !== "recurring" && lastActivityDays >= priorityThreshold;
+    // Planned, Recurring and Review tasks are idle by design (Review has a chase date instead), so they never go "stale".
+    const stale = isOpen && t.status !== "planned" && t.status !== "recurring" && t.status !== "review" && lastActivityDays >= priorityThreshold;
     const noNextFlag = isOpen && t.status === "active" && !t.next_action;
 
     const reasons: { label: string; cls: string }[] = [];
@@ -61,6 +61,8 @@ export async function loadWorkspace() {
         daysBetween(new Date(t.follow_up_on), today) <= 0
       )
         reasons.push({ label: "Follow up now", cls: "chip-amber" });
+      if (t.status === "review" && t.follow_up_on && daysBetween(new Date(t.follow_up_on), today) <= 0)
+        reasons.push({ label: "Chase review", cls: "chip-amber" });
       if (stale) reasons.push({ label: `Stale ${lastActivityDays}d`, cls: "chip-amber" });
       if (noNextFlag) reasons.push({ label: "No next action", cls: "chip-amber" });
       if (t.flag_date && daysBetween(new Date(t.flag_date), today) <= 0) {

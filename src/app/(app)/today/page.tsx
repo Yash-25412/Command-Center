@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { loadCockpit, CTask } from "@/lib/cockpit";
 import { fmtDateWeekday } from "@/lib/format";
-import { clearTaskFlag, dismissCapture, followUp, resumeFromWaiting } from "@/app/actions/tasks";
+import { changeStatus, clearTaskFlag, dismissCapture, followUp, resumeFromWaiting } from "@/app/actions/tasks";
+import { chaseReview } from "@/app/actions/review";
+import { ChangesRequestedButton } from "@/components/ReviewDialog";
 import { Dock, MakeTaskButton, ReminderComposer, ReminderItem, TaskCard } from "@/components/cockpit/CockpitItems";
 
 export const dynamic = "force-dynamic";
@@ -22,8 +24,13 @@ function Label({ children, tone = "ink3" }: { children: React.ReactNode; tone?: 
 
 function FollowUpCard({ t, today }: { t: CTask; today: string }) {
   const isFlag = !!(t.flagType && t.flagDate && t.flagDate <= today);
-  const label = isFlag ? (t.flagType === "update" ? "Update due" : "Follow-up due") : "Follow up now";
-  const note = isFlag ? t.flagNote || t.projectName : `Waiting on ${t.waitingOn || "someone"}`;
+  const isReview = !isFlag && t.inReview;
+  const label = isFlag ? (t.flagType === "update" ? "Update due" : "Follow-up due") : isReview ? "Chase review" : "Follow up now";
+  const note = isFlag
+    ? t.flagNote || t.projectName
+    : isReview
+    ? `With ${t.reviewWith || "reviewer"}${t.deliveredOn ? ` · delivered ${fmtDateWeekday(t.deliveredOn)}` : ""}`
+    : `Waiting on ${t.waitingOn || "someone"}`;
   return (
     <div className="flex flex-col gap-2 rounded-[14px] border border-[var(--glass-line)] p-3 shadow-[inset_2px_0_0_var(--amber)]">
       <Link href={`/task/${t.id}`} className="flex flex-col gap-0.5 hover:text-white">
@@ -38,6 +45,20 @@ function FollowUpCard({ t, today }: { t: CTask; today: string }) {
             <input type="hidden" name="taskId" value={t.id} />
             <button className="btn btn-sm">Done · clear flag</button>
           </form>
+        ) : isReview ? (
+          <>
+            <form action={chaseReview}>
+              <input type="hidden" name="taskId" value={t.id} />
+              <button className="btn btn-sm">Chased · +2d</button>
+            </form>
+            <form action={changeStatus}>
+              <input type="hidden" name="taskId" value={t.id} />
+              <input type="hidden" name="from" value="review" />
+              <input type="hidden" name="to" value="done" />
+              <button className="btn btn-sm">Approved · done</button>
+            </form>
+            <ChangesRequestedButton taskId={t.id} title={t.title} due={t.due} />
+          </>
         ) : (
           <>
             <form action={followUp}>
@@ -196,14 +217,14 @@ export default async function CockpitPage() {
           {c.attention.length === 0 && <span className="text-[13px] text-ink3">Nothing stuck, stale or missing a next action.</span>}
           {c.attention.map((x) => (
             <Link key={x.id} href={`/task/${x.id}`} className="row-hover flex items-center gap-3 rounded-[12px] px-2 py-2.5">
-              <span className={`h-2 w-2 flex-none rounded-full ${x.status === "blocked" ? "bg-red" : "bg-amber"}`} />
+              <span className={`h-2 w-2 flex-none rounded-full ${x.status === "blocked" ? "bg-red" : x.inReview ? "bg-teal" : "bg-amber"}`} />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate font-medium">{x.title}</span>
                 <span className="text-[12px] text-ink3">
                   {x.code} · {x.who}
                 </span>
               </span>
-              <span className={`whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] ${x.status === "blocked" ? "border-red text-red" : "border-amber text-amber"}`}>
+              <span className={`whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] ${x.status === "blocked" ? "border-red text-red" : x.inReview ? "border-teal text-teal" : "border-amber text-amber"}`}>
                 {x.reason}
               </span>
             </Link>

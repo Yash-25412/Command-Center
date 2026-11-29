@@ -63,6 +63,12 @@ export async function deliverOccurrence(taskId: string, from: string) {
   if (!t?.recur_every) return;
   const now = new Date().toISOString();
   const today = istToday();
+  // Approved after review: the occurrence was delivered when it went to review.
+  let deliveredAt = now;
+  if (from === "review") {
+    const { data: dv } = await supabase.from("task").select("delivered_at").eq("id", taskId).maybeSingle();
+    if ((dv as any)?.delivered_at) deliveredAt = (dv as any).delivered_at;
+  }
   const { data: open } = await supabase
     .from("task_occurrence")
     .select("id")
@@ -71,7 +77,7 @@ export async function deliverOccurrence(taskId: string, from: string) {
     .order("created_at", { ascending: false })
     .limit(1);
   if (open && open.length) {
-    await supabase.from("task_occurrence").update({ delivered_at: now }).eq("id", open[0].id);
+    await supabase.from("task_occurrence").update({ delivered_at: deliveredAt }).eq("id", open[0].id);
   } else {
     // Ticked straight from Recurring without activating: record it as started and finished now.
     await supabase.from("task_occurrence").insert({ task_id: taskId, due_on: t.due_date || today, activated_at: now, delivered_at: now });
@@ -79,8 +85,10 @@ export async function deliverOccurrence(taskId: string, from: string) {
   const next = nextRecurrence(t.due_date, t.recur_every, today);
   await supabase
     .from("task")
-    .update({ status: "recurring", due_date: next, completed_at: now, last_activity_at: now })
+    .update({ status: "recurring", due_date: next, completed_at: now, last_activity_at: now, follow_up_on: null })
     .eq("id", taskId);
+  // The next occurrence starts with a clean review state (no-op before migration-review.sql).
+  await supabase.from("task").update({ delivered_at: null, review_with: null }).eq("id", taskId);
   await supabase.from("entry").insert({
     task_id: taskId,
     kind: "update",

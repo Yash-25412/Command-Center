@@ -6,6 +6,7 @@ import TaskRow, { RowTask } from "@/components/TaskRow";
 import { STATUS_META, STATUS_ORDER, FLAG_META, recurLabel } from "@/lib/format";
 import { changeStatus } from "@/app/actions/tasks";
 import QuickEdit from "@/components/QuickEdit";
+import ReviewDialog, { ReviewMove, needsReviewDialog } from "@/components/ReviewDialog";
 
 const COLUMN_CAP = 5;
 const LIST_CAP = 8;
@@ -86,6 +87,7 @@ export default function WorkView({ initialView, rows }: { initialView: "list" | 
   // Board columns show COLUMN_CAP cards; "+N more" opens that column only.
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [overColumn, setOverColumn] = useState<string | null>(null);
+  const [reviewMove, setReviewMove] = useState<ReviewMove | null>(null);
   const [, startTransition] = useTransition();
 
   function handleDrop(newStatus: string) {
@@ -97,6 +99,11 @@ export default function WorkView({ initialView, rows }: { initialView: "list" | 
     if (!task || task.status === newStatus) return;
 
     const from = task.status;
+    // Into or out of Review asks for delivery / new-due details first.
+    if (needsReviewDialog(from, newStatus)) {
+      setReviewMove({ taskId: id, title: task.title, from, to: newStatus, due: task.due_date });
+      return;
+    }
     setLocalRows((rs) => rs.map((r) => (r.id === id ? { ...r, status: newStatus } : r)));
     const fd = new FormData();
     fd.set("taskId", id);
@@ -115,6 +122,17 @@ export default function WorkView({ initialView, rows }: { initialView: "list" | 
 
   return (
     <div className="flex flex-col gap-5">
+      {reviewMove && (
+        <ReviewDialog
+          move={reviewMove}
+          onCancel={() => setReviewMove(null)}
+          onDone={() => {
+            const m = reviewMove;
+            setLocalRows((rs) => rs.map((r) => (r.id === m.taskId ? { ...r, status: m.to } : r)));
+            setReviewMove(null);
+          }}
+        />
+      )}
       <div className="inline-flex w-fit gap-0.5 rounded-[10px] bg-sunk p-[3px]">
         <button
           type="button"

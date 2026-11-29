@@ -28,7 +28,7 @@ export interface RowTask {
 }
 
 export default function TaskRow({ t }: { t: RowTask }) {
-  const due = taskDueLabel(t.status, t.due_date);
+  const due = taskDueLabel(t.status, t.due_date, (t as any).delivered_at);
   const shown = t.assignees.slice(0, 3);
   const extra = t.assignees.length - shown.length;
   return (

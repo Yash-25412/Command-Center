@@ -10,8 +10,10 @@ import { addDaysISO, diffDaysISO, fmtDateWeekday, initials, istDate, istToday } 
 //
 // Definitions (keep in sync with docs/PRODUCT.md):
 //   Finished   tasks marked Done in the window, plus delivered recurring occurrences
-//   TAT        turnaround: created → done for tasks, activated → delivered for occurrences
-//   Breach     finished after its due date (tasks without a due date can't breach)
+//   Delivered  when the work was handed over: moved to Review (delivered_at), else marked Done
+//   TAT        turnaround: created → delivered for tasks, activated → delivered for occurrences
+//   Review     delivered → approved (Done), for tasks that went through Review
+//   Breach     delivered after its due date (tasks without a due date can't breach)
 //   On-time %  on-time ÷ finished-with-a-due-date
 
 type Finished = {
@@ -23,6 +25,7 @@ type Finished = {
   due: string | null;
   finishedOn: string;
   tatDays: number | null;
+  reviewDays: number | null; // delivered → approved, when it went through Review
   lateDays: number | null; // >0 = breached by N days
   recurring: boolean;
 };
@@ -66,7 +69,10 @@ export default async function TeamView({ personId, range = "90" }: { personId?: 
     const out: Finished[] = [];
     tasks.forEach((t) => {
       if (!assigned(t, pid) || t.status !== "done" || !t.completed_at) return;
-      const on = istDate(t.completed_at)!;
+      // Judge the deadline on hand-over, not on the reviewer's approval.
+      const handed = (t as any).delivered_at && (t as any).delivered_at < t.completed_at ? (t as any).delivered_at : t.completed_at;
+      const on = istDate(handed)!;
+      const review = handed !== t.completed_at ? days(t.completed_at, handed) : null;
       out.push({
         key: t.id,
         taskId: t.id,
@@ -75,7 +81,8 @@ export default async function TeamView({ personId, range = "90" }: { personId?: 
         projectId: t.project_id,
         due: t.due_date,
         finishedOn: on,
-        tatDays: t.created_at ? Math.max(0, days(t.completed_at, t.created_at)) : null,
+        tatDays: t.created_at ? Math.max(0, days(handed, t.created_at)) : null,
+        reviewDays: review,
         lateDays: t.due_date ? diffDaysISO(on, t.due_date) : null,
         recurring: false
       });
@@ -93,6 +100,7 @@ export default async function TeamView({ personId, range = "90" }: { personId?: 
         due: o.due_on,
         finishedOn: on,
         tatDays: o.activated_at ? Math.max(0, days(o.delivered_at, o.activated_at)) : null,
+        reviewDays: null,
         lateDays: o.due_on ? diffDaysISO(on, o.due_on) : null,
         recurring: true
       });
@@ -108,6 +116,8 @@ export default async function TeamView({ personId, range = "90" }: { personId?: 
     const open = tasks.filter((t) => t.isOpen && assigned(t, pid));
     const overdueNow = open.filter((t) => t.overdue);
     const tats = fin.map((f) => f.tatDays).filter((x): x is number => x !== null);
+    const reviews = fin.map((f) => f.reviewDays).filter((x): x is number => x !== null);
+    const inReview = tasks.filter((t) => t.status === "review" && assigned(t, pid));
     const projects = new Map<string, { id: string | null; name: string; open: number; done: number }>();
     tasks
       .filter((t) => assigned(t, pid))
@@ -126,6 +136,9 @@ export default async function TeamView({ personId, range = "90" }: { personId?: 
       avgTat: avg(tats),
       medTat: median(tats),
       avgLate: avg(breached.map((b) => b.lateDays || 0)),
+      avgReview: avg(reviews),
+      reviewed: reviews.length,
+      inReview,
       open,
       overdueNow,
       projects: Array.from(projects.values()).sort((a, b) => b.open + b.done - (a.open + a.done))
@@ -232,6 +245,7 @@ export default async function TeamView({ personId, range = "90" }: { personId?: 
               { k: "On-time", v: selected.s.onTimePct === null ? "—" : `${selected.s.onTimePct}%`, note: "of finished with a due date" },
               { k: "Breaches", v: String(selected.s.breached.length), note: selected.s.avgLate === null ? "none in this window" : `avg ${selected.s.avgLate.toFixed(1)}d late`, tone: selected.s.breached.length ? "amber" : "" },
               { k: "Avg TAT", v: fmtTat(selected.s.avgTat), note: `median ${fmtTat(selected.s.medTat)}` },
+              { k: "Review time", v: fmtTat(selected.s.avgReview), note: `${selected.s.reviewed} reviewed · ${selected.s.inReview.length} in review now` },
               { k: "Open now", v: String(selected.s.open.length), note: "assigned and not done" },
               { k: "Overdue now", v: String(selected.s.overdueNow.length), note: "past due, still open", tone: selected.s.overdueNow.length ? "red" : "" }
             ].map((t) => (
@@ -288,7 +302,7 @@ export default async function TeamView({ personId, range = "90" }: { personId?: 
               <table className="w-full min-w-[720px] text-[13px]">
                 <thead>
                   <tr className="text-left">
-                    {["Task", "Project", "Due", "Finished", "TAT", "Result"].map((h) => (
+                    {["Task", "Project", "Due", "Delivered", "TAT", "Review", "Result"].map((h) => (
                       <th key={h} className="px-5 py-2 text-[11px] font-normal uppercase tracking-[0.12em] text-ink3">
                         {h}
                       </th>
@@ -308,6 +322,7 @@ export default async function TeamView({ personId, range = "90" }: { personId?: 
                       <td className="px-5 py-2.5 font-mono text-ink2">{f.due ? fmtDateWeekday(f.due) : "—"}</td>
                       <td className="px-5 py-2.5 font-mono text-ink2">{fmtDateWeekday(f.finishedOn)}</td>
                       <td className="px-5 py-2.5 font-mono">{fmtTat(f.tatDays)}</td>
+                      <td className="px-5 py-2.5 font-mono text-ink2">{f.reviewDays === null ? "—" : fmtTat(f.reviewDays)}</td>
                       <td className="px-5 py-2.5">
                         {f.lateDays === null ? (
                           <span className="text-ink3">No due date</span>
@@ -321,7 +336,7 @@ export default async function TeamView({ personId, range = "90" }: { personId?: 
                   ))}
                   {selected.s.fin.length === 0 && (
                     <tr>
-                      <td colSpan={6} className="px-5 py-5 text-ink3">
+                      <td colSpan={7} className="px-5 py-5 text-ink3">
                         Nothing finished in this window.
                       </td>
                     </tr>

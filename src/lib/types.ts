@@ -69,6 +69,9 @@ export interface Task {
   last_activity_at: string;
   completed_at: string | null;
   created_at: string;
+  // Review hand-over (migration-review.sql). Optional: absent until the migration runs.
+  delivered_at?: string | null;
+  review_with?: string | null;
 }
 
 export interface Entry {

@@ -79,6 +79,10 @@ read whichever of `docs/` applies to your task.
 - **Recurring tasks don't sit in Done.** Finishing one delivers the occurrence and moves
   `due_date` forward (`deliverOccurrence`). Any new code path that marks a task done must
   go through `setTaskDone` / `changeStatus`, not a raw update.
+- **Review = delivered.** A task in Review was handed over on `delivered_at`: it's never
+  overdue or carried, and on-time / breach / TAT use the delivery date, not approval.
+  Moving into or out of Review goes through `ReviewDialog` (reviewer + chase date in;
+  new due date out); don't bypass it in new UI.
 - **Single user.** `person` rows are the team Yash tracks, not users. Only emails in
   `ALLOWED_EMAILS` can sign in.
 

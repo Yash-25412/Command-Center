@@ -165,7 +165,7 @@ export async function changeStatus(formData: FormData) {
     patch.waiting_on = null;
     patch.waiting_since = null;
     patch.expected_by = null;
-    patch.follow_up_on = null;
+    if (to !== "review") patch.follow_up_on = null;
   }
   if (to === "waiting") {
     const { data: current } = await supabase.from("task").select("waiting_on").eq("id", taskId).single();
@@ -176,6 +176,7 @@ export async function changeStatus(formData: FormData) {
   }
 
   await supabase.from("task").update(patch).eq("id", taskId);
+  await stampHandover(taskId, from, to);
   await supabase.from("entry").insert({
     task_id: taskId,
     kind: "status",
@@ -187,6 +188,20 @@ export async function changeStatus(formData: FormData) {
   revalidatePath(`/task/${taskId}`);
   revalidatePath("/work");
   revalidatePath("/today");
+  revalidatePath("/dashboard");
+}
+
+// Review hand-over bookkeeping (migration-review.sql columns; a missing
+// column just makes this a no-op). delivered_at = the latest hand-over:
+// moving into Review, or Done straight from any other status. Approving
+// (Review -> Done) keeps the delivery date, so the deadline is judged on it.
+async function stampHandover(taskId: string, from: string, to: string) {
+  const supabase = createClient();
+  const now = new Date().toISOString();
+  if (to === "review" && from !== "review") await supabase.from("task").update({ delivered_at: now }).eq("id", taskId);
+  else if (to === "done" && from !== "review") await supabase.from("task").update({ delivered_at: now, review_with: null }).eq("id", taskId);
+  else if (to === "done") await supabase.from("task").update({ review_with: null }).eq("id", taskId);
+  else if (from === "review") await supabase.from("task").update({ review_with: null }).eq("id", taskId);
 }
 
 export async function followUp(formData: FormData) {
@@ -464,6 +479,7 @@ export async function setTaskDone(taskId: string, done: boolean, from: string) {
     .from("task")
     .update({ status: to, completed_at: done ? now : null, last_activity_at: now })
     .eq("id", taskId);
+  await stampHandover(taskId, from, to);
   await supabase.from("entry").insert({ task_id: taskId, kind: "status", body: "", status_from: from, status_to: to });
   revalidatePath("/today");
   revalidatePath("/work");

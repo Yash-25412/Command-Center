@@ -41,6 +41,9 @@ export interface CTask {
   followUpOn: string | null;
   reason: string | null;
   recurring: string | null; // cadence, when the task repeats
+  inReview: boolean; // delivered, waiting for a reviewer's go-ahead
+  deliveredOn: string | null;
+  reviewWith: string | null;
 }
 
 export interface CReminder {
@@ -57,7 +60,9 @@ function toCTask(t: DecoratedTask, today: string): CTask {
   const done = t.status === "done";
   const completed = istDate(t.completed_at);
   const reason =
-    t.status === "blocked"
+    t.status === "review"
+      ? `With ${(t as any).review_with || "reviewer"}`
+      : t.status === "blocked"
       ? "Blocked — needs you"
       : t.stale
       ? `Stale ${t.lastActivityDays}d`
@@ -85,7 +90,10 @@ function toCTask(t: DecoratedTask, today: string): CTask {
     waitingOn: t.waiting_on,
     followUpOn: t.follow_up_on,
     reason,
-    recurring: (t as any).recur_every || null
+    recurring: (t as any).recur_every || null,
+    inReview: t.status === "review",
+    deliveredOn: istDate((t as any).delivered_at),
+    reviewWith: (t as any).review_with || null
   };
 }
 
@@ -108,8 +116,11 @@ function taskOpenAt(t: DecoratedTask, d: string): boolean {
   if (t.status === "cancelled" || !t.due_date || t.due_date > d) return false;
   const created = istDate(t.created_at);
   if (created && created > d) return false;
+  // Delivered for review = handed over; the deadline clock stopped then.
+  const delivered = istDate((t as any).delivered_at);
+  if (t.status === "review") return !!delivered && delivered > d;
   if (t.status === "done") {
-    const c = istDate(t.completed_at);
+    const c = delivered || istDate(t.completed_at);
     if (!c) return false; // done before completion times were recorded
     return c > d;
   }
@@ -175,14 +186,18 @@ export async function loadCockpit() {
   const all = ws.tasks.filter((t) => t.status !== "cancelled");
   const cts = all.map((t) => toCTask(t, today));
   const open = cts.filter((t) => !t.done);
+  // Tasks in Review are delivered: off the runway (no Vault, Today or day
+  // columns), listed in Needs attention, and back in Follow-ups on the chase date.
+  const runway = cts.filter((t) => !t.inReview);
+  const openRunway = runway.filter((t) => !t.done);
 
-  const carried = cts
+  const carried = runway
     .filter((t) => t.late !== null && t.late > 0 && (!t.done || t.doneToday))
     .sort((a, b) => Number(a.done) - Number(b.done) || (b.late || 0) - (a.late || 0));
-  const dueToday = cts
+  const dueToday = runway
     .filter((t) => t.late === 0 && (!t.done || t.doneToday))
     .sort((a, b) => Number(a.done) - Number(b.done));
-  const focusExtra = open.filter(
+  const focusExtra = openRunway.filter(
     (t) => all.find((x) => x.id === t.id)?.focus_on === today && t.late !== 0 && !(t.late && t.late > 0)
   );
   const todayList = dueToday.concat(focusExtra);
@@ -190,7 +205,7 @@ export async function loadCockpit() {
   const followUps = open.filter(
     (t) =>
       (t.flagType && t.flagDate && t.flagDate <= today) ||
-      (t.status === "waiting" && t.followUpOn && t.followUpOn <= today)
+      ((t.status === "waiting" || t.status === "review") && t.followUpOn && t.followUpOn <= today)
   );
 
   const shown = new Set(carried.concat(todayList, followUps).map((t) => t.id));
@@ -209,7 +224,7 @@ export async function loadCockpit() {
     const d = addDaysISO(today, n);
     return {
       date: d,
-      tasks: open.filter((t) => t.due === d),
+      tasks: openRunway.filter((t) => t.due === d),
       reminders: rems.filter((r) => r.on === d && !r.done)
     };
   });
@@ -288,6 +303,8 @@ export async function loadMetrics() {
 
   const completedOn = (t: DecoratedTask) => (t.status === "done" ? istDate(t.completed_at) : null);
   const inRange = (d: string | null, from: string, to: string) => !!d && d >= from && d <= to;
+  // When the work was handed over: delivered for review, else completed.
+  const handedOn = (t: DecoratedTask) => istDate((t as any).delivered_at) || completedOn(t);
 
   // Velocity, last 14 days
   const velocity = Array.from({ length: 14 }, (_, i) => {
@@ -305,10 +322,10 @@ export async function loadMetrics() {
   const closedLastWeek = all.filter((t) => inRange(completedOn(t), lastWeekStart, addDaysISO(weekStart, -1))).length;
 
   // On-time rate, 30 days: of tasks completed in the window that had a due date,
-  // how many were completed on or before it.
+  // how many were delivered (handed to review, or completed) on or before it.
   const from30 = addDaysISO(today, -29);
   const completed30 = all.filter((t) => t.due_date && inRange(completedOn(t), from30, today));
-  const onTime30 = completed30.filter((t) => (completedOn(t) || "") <= (t.due_date || ""));
+  const onTime30 = completed30.filter((t) => (handedOn(t) || "") <= (t.due_date || ""));
   const onTimeRate = completed30.length ? Math.round((onTime30.length / completed30.length) * 100) : null;
 
   // Cycle time, 30 days (created -> done)
@@ -325,6 +342,10 @@ export async function loadMetrics() {
       const created = istDate(t.created_at);
       if (!t.due_date || (created && created > end)) return false;
       const c = completedOn(t);
+      if (t.status === "review") {
+        const h = istDate((t as any).delivered_at);
+        return !(!h || h <= end);
+      }
       return !(t.status === "done" && (!c || c <= end));
     });
     const late = openAt.filter((t) => (t.due_date || "") < end).length;
@@ -332,7 +353,7 @@ export async function loadMetrics() {
   });
 
   const history = dayHistory(all, reminders, today, 85);
-  const carriedTasks = open.filter((t) => t.due_date && t.due_date < today);
+  const carriedTasks = open.filter((t) => t.status !== "review" && t.due_date && t.due_date < today);
   const carriedRems = reminders.filter((r) => !r.done_at && r.remind_on < today);
   const ages = carriedTasks.map((t) => diffDaysISO(today, t.due_date!)).concat(carriedRems.map((r) => diffDaysISO(today, r.remind_on)));
   const aging = [

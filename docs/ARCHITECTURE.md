@@ -50,7 +50,7 @@ for Capture and renders `RunwayNav` (the pill nav, Work · Life · Athlete switc
 | `category` | Task categories (used by the `#tag` in quick add). |
 | `project` | name, objective, status, target_date, pinned, archived_at. |
 | `milestone` | project_id, name, date, done_at. |
-| `task` | title, context, status (7 values), priority (high/med/low), due_date, focus_on, project_id (**null = Ad Hoc**), category_id, next_action, waiting_on / waiting_since / follow_up_on, flag_type / flag_date / flag_note, created_at, completed_at, last_activity_at. |
+| `task` | title, context, status (7 values), priority (high/med/low), due_date, focus_on, project_id (**null = Ad Hoc**), category_id, next_action, waiting_on / waiting_since / follow_up_on, flag_type / flag_date / flag_note, created_at, completed_at, last_activity_at, delivered_at / review_with (Review hand-over; `follow_up_on` doubles as the chase date while in Review). |
 | `task_assignee` | Many-to-many link between task and person (`migration-multi-assignee.sql`). Older `doer_id` is a fallback. |
 | `entry` | The journey: kind (update/meeting/decision/status/system), body, reason, status_from/to. |
 | `link` | URLs attached to tasks. |
@@ -63,7 +63,7 @@ for Capture and renders `RunwayNav` (the pill nav, Work · Life · Athlete switc
 
 **Migration order** for an existing database: `migration-task-flags.sql`,
 `migration-multi-assignee.sql`, `migration-mastery-os.sql`, `migration-reminders.sql`,
-`migration-recurring.sql`, `migration-athlete.sql`.
+`migration-recurring.sql`, `migration-athlete.sql`, `migration-review.sql`.
 (`migration-life-mode.sql` is optional and unused.) All of them are idempotent.
 
 ## Server-side libraries (`src/lib/`)
@@ -87,6 +87,7 @@ for Capture and renders `RunwayNav` (the pill nav, Work · Life · Athlete switc
 | `projects.ts` | `createProject`, `updateProjectField`, `setTaskProject`, `addMilestone`, `toggleMilestone`. |
 | `people.ts` | Add, rename and set the role of people; remove or restore them. |
 | `mastery.ts` | `loadMasteryState`, `saveMasteryState`. |
+| `review.ts` | `sendToReview`, `sendBackFromReview`, `chaseReview`: the Review hand-over (writes retry without the new columns if `migration-review.sql` hasn't run). `changeStatus` / `setTaskDone` also stamp `delivered_at` via `stampHandover`. |
 | `athlete.ts` | `loadAthleteState`, `saveAthleteState` (returns false on error, e.g. table missing). |
 
 Every action ends with `revalidatePath(...)` for each page that shows the changed data.
@@ -105,6 +106,7 @@ Every action ends with `revalidatePath(...)` for each page that shows the change
   `DeleteTaskButton`.
 - `life/mastery/MasteryOS.tsx`: all of Life Mastery (store, debounced Supabase save, tools,
   log modal, week view).
+- `ReviewDialog.tsx`: the popup for moving into Review (reviewer, delivered on, chase date) and out of it with changes (new due date); used by `StatusPicker`, the board drag and `ChangesRequestedButton`.
 - `athlete/HybridQuest.tsx` + `athlete/questData.ts`: Athlete mode (six tabs; plan content
   and the `mission()` / `stepsFor()` logic in the data file).
 

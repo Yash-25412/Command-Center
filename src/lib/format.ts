@@ -73,7 +73,12 @@ export function dueLabel(due: string | null): { label: string; overdue: boolean;
 // sense while a task is still actively being worked. Once it's Done or
 // Blocked, the clock stops: Done shows a plain "Done" chip, Blocked shows
 // the due date without an escalating lateness count.
-export function taskDueLabel(status: string, due: string | null): { label: string; overdue: boolean; cls: string } {
+// A task in Review was delivered: the deadline clock stops at delivered_at.
+export function taskDueLabel(status: string, due: string | null, delivered?: string | null): { label: string; overdue: boolean; cls: string } {
+  if (status === "review") {
+    const d = istDate(delivered || null);
+    return { label: d ? `Delivered ${fmtDateWeekday(d)}` : "In review", overdue: false, cls: "chip-teal" };
+  }
   if (status === "done") return { label: "Done", overdue: false, cls: "chip-green" };
   if (status === "cancelled") return { label: "Cancelled", overdue: false, cls: "chip-gray" };
   if (status === "blocked") {

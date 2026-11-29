@@ -14,6 +14,7 @@
 | 2026-11-22 | Quick-edit inputs fixed (focus was being cancelled) and title editing; inbox → task opens a pre-filled form; recurring tasks with occurrences; board/list caps with "+N more"; Dashboard Team tab rebuilt as team performance (TAT, breaches, drill-down). |
 | 2026-11-21 | Life data synced from the "Handstand, Flag & Marathon" artifact: handstand v1.1 (how-to steps, should-feel, form-break signs, gate pass/not-yet), clearer marathon run-walk progression; Life UI shows the new fields. |
 | 2026-11-29 | **Athlete mode**: the Hybrid Athlete Quest artifact ported to `/athlete` as a third mode (Work · Life · Athlete), Runway-styled, stored in `athlete_state` (`migration-athlete.sql`). Kept separate from Life Mastery while Yash compares them. |
+| 2026-11-29 | **Review = delivered**: moving to Review stamps `delivered_at` and the reviewer, stops the deadline clock (off the runway, not overdue, no breach), adds a chase date; changes requested ask for a new due date. Team view judges TAT / breach on delivery and shows review time (`migration-review.sql`). |
 
 ## Next (agreed direction, not built yet)
 
