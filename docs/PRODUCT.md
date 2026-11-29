@@ -180,6 +180,34 @@ content is JSON in `src/components/life/mastery/data/`.
 - **Persistence:** the whole store is one JSON row (`mastery_state`), saved with a short
   delay after each change. It can be exported and imported as JSON.
 
+## Athlete · Hybrid Athlete Quest (`/athlete`)
+
+A third mode in the top switch (**Work · Life · Athlete**). It is the season plan from Yash's
+"Hybrid Athlete Quest" artifact (https://claude.ai/artifact/28mXaG5ZZtU1YcfvsTQssn), ported
+into Runway. It is deliberately **separate from Life Mastery** even though both cover
+handstand, dragon flag and running: Yash is using both to decide later which to keep. Don't
+merge or cross-link them without asking.
+
+- **Season:** race block 30 Nov 2026 to 24 Jan 2027 (8 weeks, half marathon on the Sunday of
+  week 8), recovery week, then Athletic foundation, Power conversion and Lean mass blocks.
+- **Today:** date navigation, a Mon–Sun strip (teal dot = complete, amber = partial), the
+  day's mission (session, week/block label, modifiers such as deload, boss test day,
+  taper, race week, strides, peak), a step list with ticks and *How* details (feels like,
+  cues, why), a shin check (green / amber / red; amber and red add a warning to the
+  mission), and the trophy cabinet.
+- **XP:** 10 per ticked step, +50 for a complete session, +5 for logging the shin, +100 per
+  boss test. Nine levels, Rookie to Hybrid Legend. Eight badges.
+- **Other tabs:** Protocols (every session, browsable), Season map (levels, blocks, weekly
+  layout), Why it works, Guardrails (traffic lights, house rules, fuel, desk habits),
+  Boss tests (log results, progress to the 24 Jan and 9 May targets, history).
+- **Content and logic** live in `src/components/athlete/questData.ts` (weeks, exercise
+  library, sessions, `mission()`, `stepsFor()`, XP, badges, tests). Edits to the plan go
+  there, kept in sync with the artifact.
+- **Persistence:** one JSON row in `athlete_state` (`{ log, tests }`), saved with a short
+  delay after each change, plus an on-device copy in localStorage. Before
+  `migration-athlete.sql` has run, progress stays on the device and the page says so.
+- Dates are local (client) time, like Life.
+
 ## Decisions log
 
 | Date | Decision |
@@ -194,4 +222,5 @@ content is JSON in `src/components/life/mastery/data/`.
 | 2026-11-16 | Reminders live only in the Reminders card, not in the Vault or day columns. |
 | 2026-11-22 | Recurring tasks: a status plus occurrences (activated / delivered), not copies of the task. |
 | 2026-11-22 | Long board columns cap at 5 with "+N more" per column, instead of scrolling forever. |
+| 2026-11-29 | Hybrid Athlete Quest added as a third mode, Athlete (`/athlete`), separate from Life Mastery; restyled in Runway; started fresh (no import from the artifact). |
 | 2026-11-21 | Life programme content is edited in the "Handstand, Flag & Marathon" artifact and synced into `data/physical.json` (same schema). |

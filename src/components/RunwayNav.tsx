@@ -13,6 +13,12 @@ const NAV = [
   { href: "/dashboard", label: "Dashboard", match: ["/dashboard"] }
 ];
 
+const MODES = [
+  { id: "work", label: "Work", href: "/today" },
+  { id: "life", label: "Life", href: "/mastery" },
+  { id: "athlete", label: "Athlete", href: "/athlete" }
+] as const;
+
 // Opens Capture from anywhere. With a prefill (an inbox capture), it opens the
 // task form pre-filled from that note and removes the capture once saved.
 export function openCapture(tab: CaptureTab = "task", prefill?: CapturePrefill) {
@@ -29,7 +35,9 @@ export default function RunwayNav({
   projects: { id: string; name: string }[];
 }) {
   const pathname = usePathname() || "";
-  const isLife = pathname.startsWith("/mastery");
+  // Three modes share the shell. Work shows the work nav; Life (/mastery) and
+  // Athlete (/athlete) are self-contained pages with their own tabs.
+  const mode: "work" | "life" | "athlete" = pathname.startsWith("/mastery") ? "life" : pathname.startsWith("/athlete") ? "athlete" : "work";
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<CaptureTab>("task");
   const [prefill, setPrefill] = useState<CapturePrefill | undefined>(undefined);
@@ -67,22 +75,19 @@ export default function RunwayNav({
             <span className="h-7 w-7 rounded-full bg-[#0c0d10]" />
           </Link>
           <div className="flex gap-0.5 rounded-full border border-[var(--glass-line)] p-0.5">
-            {isLife ? (
-              <TransitionLink href="/today" className="seg inline-flex items-center">
-                Work
-              </TransitionLink>
-            ) : (
-              <span className="seg seg-on inline-flex items-center">Work</span>
-            )}
-            {isLife ? (
-              <span className="seg seg-on inline-flex items-center">Life</span>
-            ) : (
-              <TransitionLink href="/mastery" className="seg inline-flex items-center">
-                Life
-              </TransitionLink>
+            {MODES.map((m) =>
+              m.id === mode ? (
+                <span key={m.id} className="seg seg-on inline-flex items-center">
+                  {m.label}
+                </span>
+              ) : (
+                <TransitionLink key={m.id} href={m.href} className="seg inline-flex items-center">
+                  {m.label}
+                </TransitionLink>
+              )
             )}
           </div>
-          {!isLife && (
+          {mode === "work" && (
           <nav aria-label="Primary" className="flex flex-wrap gap-0.5">
             {NAV.map((n) => {
               const on = n.match.some((m) => pathname.startsWith(m));

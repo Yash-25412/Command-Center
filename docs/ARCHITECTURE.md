@@ -34,12 +34,13 @@ Environment variables (`.env.example`): `NEXT_PUBLIC_SUPABASE_URL`,
 | `/project/[id]` | `src/app/(app)/project/[id]/page.tsx` | `id === "adhoc"` renders the Ad Hoc view. |
 | `/task/[id]` | `src/app/(app)/task/[id]/page.tsx` | Full task detail (a page, not a panel yet). |
 | `/dashboard` | `src/app/(app)/dashboard/page.tsx` | `?tab=overview/review/journal/team`; `?kind=` for journal filtering. Tabs render `src/components/views/*View.tsx`. |
+| `/athlete` | `src/app/(app)/athlete/page.tsx` | Server-loads `athlete_state` and renders the client `HybridQuest`. |
 | `/mastery` | `src/app/(app)/mastery/page.tsx` | Server-loads `mastery_state` and renders the client `MasteryOS`. |
 | `/inbox`, `/waiting`, `/review`, `/journal`, `/people` | redirect stubs | Kept so old bookmarks still work. |
 | `/login`, `/auth/callback` | outside `(app)` | No shell. |
 
 `src/app/(app)/layout.tsx` is the signed-in shell. It loads people, categories and projects
-for Capture and renders `RunwayNav` (the pill nav, Work/Life switch and Capture modal).
+for Capture and renders `RunwayNav` (the pill nav, Work · Life · Athlete switch and Capture modal).
 
 ## Data model (`supabase/schema.sql` + migrations)
 
@@ -56,12 +57,13 @@ for Capture and renders `RunwayNav` (the pill nav, Work/Life switch and Capture 
 | `capture` | Inbox notes. |
 | `task_occurrence` | One row per occurrence of a recurring task: due_on, activated_at, delivered_at (`migration-recurring.sql`). The task itself has `recur_every` (daily/weekdays/weekly/fortnightly/monthly) and status `recurring` between occurrences. |
 | `reminder` | Dated nudges: title, remind_on, project_id?, person_id?, done_at (`migration-reminders.sql`). |
+| `athlete_state` | A single JSON row holding Hybrid Athlete Quest progress: per-day ticks and shin status, boss test results (`migration-athlete.sql`). |
 | `mastery_state` | A single JSON row holding the whole Life Mastery store (`migration-mastery-os.sql`). |
 | `routine`, `habit`, `habit_log`, `skill`, `skill_practice_log`, `trade`, `trade_image`, `side_hustle_idea` | **Unused** leftovers from an earlier "life mode" (`migration-life-mode.sql`). No UI reads them. |
 
 **Migration order** for an existing database: `migration-task-flags.sql`,
 `migration-multi-assignee.sql`, `migration-mastery-os.sql`, `migration-reminders.sql`,
-`migration-recurring.sql`.
+`migration-recurring.sql`, `migration-athlete.sql`.
 (`migration-life-mode.sql` is optional and unused.) All of them are idempotent.
 
 ## Server-side libraries (`src/lib/`)
@@ -85,6 +87,7 @@ for Capture and renders `RunwayNav` (the pill nav, Work/Life switch and Capture 
 | `projects.ts` | `createProject`, `updateProjectField`, `setTaskProject`, `addMilestone`, `toggleMilestone`. |
 | `people.ts` | Add, rename and set the role of people; remove or restore them. |
 | `mastery.ts` | `loadMasteryState`, `saveMasteryState`. |
+| `athlete.ts` | `loadAthleteState`, `saveAthleteState` (returns false on error, e.g. table missing). |
 
 Every action ends with `revalidatePath(...)` for each page that shows the changed data.
 
@@ -102,6 +105,8 @@ Every action ends with `revalidatePath(...)` for each page that shows the change
   `DeleteTaskButton`.
 - `life/mastery/MasteryOS.tsx`: all of Life Mastery (store, debounced Supabase save, tools,
   log modal, week view).
+- `athlete/HybridQuest.tsx` + `athlete/questData.ts`: Athlete mode (six tabs; plan content
+  and the `mission()` / `stepsFor()` logic in the data file).
 
 ## Styling
 

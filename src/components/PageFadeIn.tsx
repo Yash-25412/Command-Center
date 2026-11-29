@@ -13,10 +13,12 @@ import { useEffect, useState } from "react";
 // in on top of whatever the View Transitions API already does, so there's
 // always SOME visible transition regardless of browser support.
 //
-// It only reacts to crossing the Work <-> Life Mastery boundary (not every
+// It only reacts to crossing a mode boundary (Work, Life, Athlete) (not every
 // ordinary click inside Work), so normal in-section navigation is untouched.
-function sectionOf(pathname: string | null): "life" | "work" {
-  return pathname?.startsWith("/mastery") ? "life" : "work";
+function sectionOf(pathname: string | null): "life" | "athlete" | "work" {
+  if (pathname?.startsWith("/mastery")) return "life";
+  if (pathname?.startsWith("/athlete")) return "athlete";
+  return "work";
 }
 
 export default function PageFadeIn({ children }: { children: React.ReactNode }) {

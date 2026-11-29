@@ -8,7 +8,8 @@ read whichever of `docs/` applies to your task.
 ## 1. Orientation in 60 seconds
 
 - **What it is:** a daily cockpit for tasks, projects, dated reminders and team follow-ups,
-  plus a Life Mastery side for skill practice. See `README.md` for the screen map and
+  plus a Life Mastery side for skill practice and an Athlete side (Hybrid Athlete Quest,
+  a dated training season). See `README.md` for the screen map and
   `docs/PRODUCT.md` for every concept.
 - **Stack:** Next.js 14 App Router with **server components + server actions** (no API
   routes, no client data layer), React 18, TypeScript, Tailwind 3, Supabase
@@ -21,6 +22,7 @@ read whichever of `docs/` applies to your task.
     day-cleared history, streaks, metrics)
   - `src/components/RunwayNav.tsx`: top navigation and Capture (⌘K)
   - `src/components/life/mastery/MasteryOS.tsx`: all of Life Mastery (client component)
+  - `src/components/athlete/`: Athlete mode (`HybridQuest.tsx` UI, `questData.ts` plan + logic)
   - `supabase/`: `schema.sql` (fresh install) plus `migration-*.sql` (incremental changes)
 - **Design language:** "Runway". Read `docs/DESIGN.md` before touching UI. Use the existing
   classes (`glass`, `eyebrow`, `seg`, `pill`, `chk`, `carried`, `btn`, `field`, `card`);
@@ -113,6 +115,7 @@ read whichever of `docs/` applies to your task.
 | Add an instant-feeling toggle | Client component plus local state and an action call, like `TaskCard` / `ReminderItem` in `CockpitItems.tsx`. |
 | Add a metric | Compute it in `loadMetrics()` (`src/lib/cockpit.ts`) from real history, never fake data, and render it as a `Tile` or a `glass` section in `/dashboard`. |
 | Open Capture from code | `openCapture("task" | "reminder" | "inbox")` from `RunwayNav.tsx` (client only). |
+| Change Athlete mode | Plan content and day logic are in `src/components/athlete/questData.ts`, ported from the "Hybrid Athlete Quest" artifact (https://claude.ai/artifact/28mXaG5ZZtU1YcfvsTQssn); the UI is `HybridQuest.tsx`. Progress is one JSON row in `athlete_state` (`{ log, tests }`), so keep old keys readable. It's separate from Life Mastery on purpose; don't merge them unless Yash asks. |
 | Change Life Mastery | Everything is in `MasteryOS.tsx`. Programme content is JSON in `src/components/life/mastery/data/`. The physical programmes are authored in Yash's "Handstand, Flag & Marathon" artifact (https://claude.ai/artifact/ThjzgFfpghPgTkpzVdP4Fw): its `<script id="seed" type="application/json">` has the same schema as `physical.json`, so syncing means extracting it and replacing the file (keep it one line). The store shape is persisted as one JSON row in `mastery_state`, so keep old keys readable. |
 
 ## 6. Related artifacts outside the repo
