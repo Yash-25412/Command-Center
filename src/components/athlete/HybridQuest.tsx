@@ -168,7 +168,7 @@ export default function HybridQuest({ initialState }: { initialState: any | null
     const k = key(viewDate);
     const ctx = mission(viewDate);
     const sess = SESS[ctx.sid];
-    const steps = stepsFor(ctx);
+    const steps = stepsFor(ctx, S.tests);
     const L: Partial<DayLog> = S.log[k] || {};
     const done = new Set<number>(L.sid === ctx.sid ? L.done || [] : []);
     const shin = L.shin || "";
@@ -306,7 +306,7 @@ export default function HybridQuest({ initialState }: { initialState: any | null
   const viewProtocols = () => {
     const order = ["UA", "UB", "UC", "LA", "TH", "LR", "RS", "LB", "RQ"];
     const s = SESS[proto];
-    const steps = stepsFor({ sid: proto, plyo: proto === "LB" ? null : "B", run: proto === "LR" ? "6.5–14" : null });
+    const steps = stepsFor({ sid: proto, plyo: proto === "LB" ? null : "B", run: proto === "LR" ? "6.5–14" : null }, S.tests);
     const when: Record<string, string> = { UA: "Mon now · Tue after the race", UB: "Wed", UC: "Fri", LA: "Tue now · Mon after the race", TH: "Thu until the race", LR: "Sun until the race", RS: "Sat now · Sun after the race", LB: "Thu after the race", RQ: "Sat after the race" };
     return (
       <div className="flex flex-col gap-5">
@@ -531,7 +531,7 @@ export default function HybridQuest({ initialState }: { initialState: any | null
   };
   const viewBosses = () => (
     <div className="flex flex-col gap-5">
-      <Lead>Boss fights happen on 1–3 Dec (week 1), 21–27 Dec (deload), 24 Jan (race), 22–28 Feb and 3–9 May. Log each result here to earn XP and watch the bars fill.</Lead>
+      <Lead>Boss fights happen on 1–3 Dec (week 1), 21–27 Dec (deload), 24 Jan (race), 22–28 Feb and 3–9 May. Your latest result changes your missions automatically: pull-up volume, when dips get weighted, extra calf sets, your Dragon Flag phase and your next Handstand phase.</Lead>
       <Card className="gap-0 p-2 sm:p-4">
         {TESTS.map((t) => {
           const a = S.tests[t.k] || [];

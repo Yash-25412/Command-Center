@@ -217,6 +217,11 @@ merge or cross-link them without asking.
 - **Other tabs:** Protocols (every session, browsable), Season map (levels, blocks, weekly
   layout), Why it works, Guardrails (traffic lights, house rules, fuel, desk habits),
   Boss tests (log results, progress to the 24 Jan and 9 May targets, history).
+- **Tests drive the missions:** the latest boss-test result rewrites the day's steps
+  (`stepsFor(ctx, tests)`): pull-up volume = tested max − 2, pull-up eccentrics drop out at
+  10+ strict reps, dips go weighted at 20+, extra calf sets for the weaker leg (under 20 reps
+  or >10% gap), Dragon Flag phase from the hollow hold, Handstand Phase 3 after 60 s
+  chest-to-wall. Lower A runs lifts → easy run → calf and shin work.
 - **Content and logic** live in `src/components/athlete/questData.ts` (weeks, exercise
   library, sessions, `mission()`, `stepsFor()`, XP, badges, tests). Edits to the plan go
   there, kept in sync with the artifact.

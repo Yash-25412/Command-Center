@@ -114,7 +114,7 @@ export const SESS: Record<string, { name: string; sub: string; steps: string[] }
   UA: { name: "Upper A", sub: "Strength and skill", steps: ["wu_up", "hs_main", "pu_str", "pu_iso", "pu_ecc", "inc_db", "ohp_db", "row_db", "dips", "df_a"] },
   UB: { name: "Upper B", sub: "Hypertrophy · badminton tonight", steps: ["wu_up", "hs_light", "lat_pd", "bench", "row_c", "fly", "sapd", "lat_r", "arms_b", "bad"] },
   UC: { name: "Upper C", sub: "Shoulders, V-taper and arms · badminton tonight", steps: ["wu_up", "pike", "pu_vol", "fe_pu", "sa_pd", "lat_r4", "rdf", "arms_c", "fp", "bad"] },
-  LA: { name: "Lower A", sub: "Athletic strength, tendons and an easy run", steps: ["wu_lo", "plyo", "mtp", "bss", "rdl", "sol", "slcr", "tib", "cop", "run_e"] },
+  LA: { name: "Lower A", sub: "One session: lifts → easy run → calf and shin work", steps: ["wu_lo", "plyo", "mtp", "bss", "rdl", "cop", "run_e", "sol", "slcr", "tib"] },
   LB: { name: "Lower B", sub: "Reactive work, single-leg strength and an easy run", steps: ["wu_lo", "rplyo", "decel", "ssiso", "stepup", "ham", "sol", "tib", "pallof", "run_e"] },
   TH: { name: "Easy run + durability", sub: "A low day to keep the shins happy", steps: ["wu_lo", "run_e", "sol", "tib", "airplane", "df_b", "couch"] },
   LR: { name: "Long run", sub: "The key session of the race block", steps: ["wu_lo", "long", "cool"] },
@@ -122,7 +122,7 @@ export const SESS: Record<string, { name: string; sub: string; steps: string[] }
   RS: { name: "Rest day", sub: "Recovery buff: logging it keeps your streak", steps: ["rest"] },
   RACE: { name: "Race day", sub: "The final boss", steps: ["race", "cool"] },
   PRE: { name: "Pre-season", sub: "Day 0: tomorrow the season starts", steps: ["pre", "rest"] },
-  LAT: { name: "Lower A (taper)", sub: "Isometrics and calves only", steps: ["wu_lo", "plyo", "mtp", "sol", "slcr", "tib", "run_e"] },
+  LAT: { name: "Lower A (taper)", sub: "Isometrics and calves only", steps: ["wu_lo", "plyo", "mtp", "run_e", "sol", "slcr", "tib"] },
   L8: { name: "Shake-out run", sub: "Race week: keep it short and sharp", steps: ["wu_lo", "run_e", "sol", "tib"] },
   REC: { name: "Recovery", sub: "Walks and mobility. No running.", steps: ["rest", "couch"] }
 };
@@ -186,16 +186,46 @@ export function mission(input: Date): Ctx {
   return ctx;
 }
 
-// The session's steps with the day's run distance and plyo dose filled in.
-export function stepsFor(ctx: { sid: string; run: number | string | null; plyo: string | null }): Step[] {
+// The session's steps with the day's run distance and plyo dose filled in,
+// adjusted by your latest boss-test results (pull-up volume, weighted dips,
+// extra calf sets, Dragon Flag phase, next Handstand phase).
+export function stepsFor(ctx: { sid: string; run: number | string | null; plyo: string | null }, tests: QuestState["tests"] = {}): Step[] {
+  const LAST = (k: string) => {
+    const a = tests[k] || [];
+    return a.length ? a[a.length - 1].v : null;
+  };
   let ids = SESS[ctx.sid].steps.slice();
   if (ctx.sid === "LA" && ctx.run == null) ids = ids.filter((i) => i !== "run_e");
   if (ctx.plyo === "none") ids = ids.filter((i) => i !== "plyo");
+  const pu = LAST("pullups");
+  if (pu != null && pu >= 10) ids = ids.filter((i) => i !== "pu_ecc");
   return ids.map((id) => {
     const e: Step = { id, ...X[id] };
     if (id === "plyo") e.rx = PLYO[ctx.plyo || "A"];
     if (id === "run_e") e.rx = (ctx.run ? ctx.run + " km" : "4–5 km") + " · easy, conversational · run-walk is fine";
     if (id === "long") e.rx = (ctx.run || "—") + " km · run 4 min / walk 1 min · about 7:00–7:30 per km";
+    if (id === "run_e" && (ctx.sid === "LA" || ctx.sid === "LAT" || ctx.sid === "LB")) e.rx += " · straight after the lifts, before the calf work";
+    if (id === "pu_vol" && pu != null) e.rx = "4 × " + Math.max(1, pu - 2) + " (your tested max " + pu + " − 2) · RIR 2 · rest 2 min";
+    if (id === "dips") {
+      const dp = LAST("dips");
+      if (dp != null && dp >= 20) e.rx = "3 × 8–12 holding a 5 kg dumbbell between your feet · RIR 2 · rest 2 min (you tested " + dp + " bodyweight reps)";
+    }
+    if (id === "slcr") {
+      const r = LAST("calf_r"), l = LAST("calf_l");
+      if (r != null && l != null) {
+        const lo = Math.min(r, l), gap = Math.abs(r - l) / Math.max(r, l, 1);
+        if (lo < 20 || gap > 0.1) e.rx = "4 sets: weaker leg first, plus 1 extra set on it · 10–12 reps, 3 s up / 3 s down · RIR 1 (test: R " + r + ", L " + l + ")";
+        else if (lo >= 25) e.rx = "3 × 10–12 each leg, holding a heavier dumbbell · 3 s up / 3 s down · RIR 1 (test passed: R " + r + ", L " + l + ")";
+      }
+    }
+    if (id === "df_a" || id === "df_b") {
+      const h = LAST("df_hollow");
+      if (h != null) e.rx = "10 min · Dragon Flag Phase " + (h < 45 ? "1 (hollow body and pelvic control)" : "2 (tuck flag), or Phase 3 if you managed 5 controlled tuck negatives") + " · hollow test " + h + " s";
+    }
+    if (id === "hs_main") {
+      const c = LAST("hs_ctw");
+      if (c != null && c >= 60) e.rx = "12 min · you passed 60 s chest-to-wall: move to Handstand Phase 3 (tuck and scissor entries) + 2 × 45 s line holds";
+    }
     return e;
   });
 }
