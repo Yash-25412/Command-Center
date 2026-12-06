@@ -112,6 +112,13 @@ One door for everything that comes in:
   shows how it was parsed. Every part is optional.
 - **Task, form:** title, several assignees, project (defaults to Ad Hoc), category,
   priority, due date.
+- **Missed task (backdating):** *Happened earlier? Log it with past dates* in the form (or
+  **Log a missed task** on All work, which opens it ready) adds *Assigned on* (becomes
+  `created_at`) and where it stands: **Done** on a date (`completed_at` and `delivered_at`),
+  **In review** since a date with the reviewer (`delivered_at`, `review_with`, chase in
+  2 days) or **Still open** (Active). Dates can't be in the future or before the assigned
+  date. The journey logs "Logged later: …". TAT, on-time, breaches and day-cleared history
+  use these dates, so a late backfill can change past days' cleared state.
 - **Reminder:** text, with when (Today / Tomorrow / Next Mon / pick a date) and an optional
   project or person link.
 - **Inbox:** free text.

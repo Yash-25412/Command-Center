@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { quickAddTask, quickAddStructured, addCapture } from "@/app/actions/tasks";
 import { addReminder } from "@/app/actions/reminders";
-import { parseQuickAdd, fmtDateWeekday } from "@/lib/format";
+import { parseQuickAdd, fmtDateWeekday, istToday } from "@/lib/format";
 
 type Person = { id: string; name: string; is_me: boolean };
 type Category = { id: string; name: string };
@@ -21,6 +21,7 @@ export default function QuickAdd({
   open,
   tab: initialTab,
   prefill,
+  backdate: startBackdated = false,
   onClose,
   people,
   categories,
@@ -29,6 +30,7 @@ export default function QuickAdd({
   open: boolean;
   tab: CaptureTab;
   prefill?: CapturePrefill;
+  backdate?: boolean;
   onClose: () => void;
   people: Person[];
   categories: Category[];
@@ -38,17 +40,22 @@ export default function QuickAdd({
   const [mode, setMode] = useState<"text" | "form">("text");
   const [text, setText] = useState("");
   const [when, setWhen] = useState("today");
+  // "Happened earlier?": log a missed task with its real (past) dates.
+  const [backdate, setBackdate] = useState(false);
+  const [outcome, setOutcome] = useState<"open" | "done" | "review">("done");
   const [pending, startTransition] = useTransition();
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (open) {
       setTab(initialTab);
-      setMode(prefill ? "form" : "text");
+      setMode(prefill || startBackdated ? "form" : "text");
+      setBackdate(startBackdated);
+      setOutcome("done");
       setText("");
       setTimeout(() => inputRef.current?.focus(), 30);
     }
-  }, [open, initialTab, prefill]);
+  }, [open, initialTab, prefill, startBackdated]);
 
   useEffect(() => {
     if (!open) return;
@@ -202,6 +209,66 @@ export default function QuickAdd({
               </select>
               <input type="date" name="dueDate" defaultValue={pre?.due || ""} aria-label="Due date" className="field h-11 text-[13.5px]" />
             </div>
+            {!backdate ? (
+              <button type="button" onClick={() => setBackdate(true)} className="self-start text-[12.5px] text-ink3 underline decoration-dotted underline-offset-4 hover:text-ink2">
+                Happened earlier? Log it with past dates
+              </button>
+            ) : (
+              <div className="flex flex-col gap-3 rounded-[14px] border border-dashed border-[var(--glass-line2)] p-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="eyebrow">Logged later · real dates</span>
+                  <button type="button" onClick={() => setBackdate(false)} className="text-[12px] text-ink3 hover:text-ink2">
+                    Remove
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-[1fr_auto]">
+                  <label className="flex flex-col gap-1.5">
+                    <span className="text-[12px] text-ink3">Assigned on</span>
+                    <input type="date" name="assignedOn" required max={istToday()} className="field h-11 text-[13.5px]" />
+                  </label>
+                  <div className="flex flex-col gap-1.5">
+                    <span className="text-[12px] text-ink3">Where it stands</span>
+                    <div className="flex gap-1">
+                      {(
+                        [
+                          ["done", "Done"],
+                          ["review", "In review"],
+                          ["open", "Still open"]
+                        ] as const
+                      ).map(([v, l]) => (
+                        <button key={v} type="button" onClick={() => setOutcome(v)} className={`pill h-11 ${outcome === v ? "pill-on" : ""}`}>
+                          {l}
+                        </button>
+                      ))}
+                    </div>
+                    <input type="hidden" name="outcome" value={outcome} />
+                  </div>
+                </div>
+                {outcome === "done" && (
+                  <label className="flex flex-col gap-1.5">
+                    <span className="text-[12px] text-ink3">Done on</span>
+                    <input type="date" name="doneOn" required max={istToday()} className="field h-11 text-[13.5px]" />
+                  </label>
+                )}
+                {outcome === "review" && (
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    <label className="flex flex-col gap-1.5">
+                      <span className="text-[12px] text-ink3">Delivered for review on</span>
+                      <input type="date" name="deliveredOn" required max={istToday()} className="field h-11 text-[13.5px]" />
+                    </label>
+                    <label className="flex flex-col gap-1.5">
+                      <span className="text-[12px] text-ink3">Reviewed by</span>
+                      <input name="reviewer" placeholder="e.g. Finance leadership" className="field h-11 text-[13.5px]" />
+                    </label>
+                  </div>
+                )}
+                <span className="text-[12px] leading-snug text-ink3">
+                  {outcome === "open"
+                    ? "It goes in as Active from that date; if the due date has passed it lands in the Vault."
+                    : "TAT and on-time are worked out from these dates, so the team dashboard and your history stay accurate."}
+                </span>
+              </div>
+            )}
             <div className="flex justify-end gap-2">
               <button type="button" className="btn" onClick={onClose}>
                 Cancel

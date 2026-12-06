@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { activateOccurrence, deliverOccurrence } from "./recurring";
 import { redirect } from "next/navigation";
-import { parseQuickAdd, todayISO } from "@/lib/format";
+import { addDaysISO, istToday, parseQuickAdd, todayISO } from "@/lib/format";
 
 export async function quickAddTask(formData: FormData) {
   const raw = String(formData.get("text") || "").trim();
@@ -398,23 +398,50 @@ export async function quickAddStructured(formData: FormData) {
   const description = String(formData.get("description") || "").trim() || null;
   const captureId = String(formData.get("captureId") || "") || null;
 
+  // Backdating ("Happened earlier?"): a task that was missed when it happened,
+  // logged now with its real dates so TAT, on-time and history are right.
+  //   assignedOn -> created_at; outcome open | done (doneOn) | review (deliveredOn, reviewer)
+  const today = istToday();
+  const clampDay = (v: FormDataEntryValue | null) => {
+    const d = String(v || "");
+    return /^\d{4}-\d{2}-\d{2}$/.test(d) ? (d > today ? today : d) : null;
+  };
+  const assignedOn = clampDay(formData.get("assignedOn"));
+  const outcome = assignedOn ? String(formData.get("outcome") || "open") : null;
+  const atDay = (d: string) => (d >= today ? new Date().toISOString() : new Date(`${d}T12:00:00+05:30`).toISOString());
+  const notBefore = (d: string | null) => (d && assignedOn && d < assignedOn ? assignedOn : d) || today;
+  const doneOn = outcome === "done" ? notBefore(clampDay(formData.get("doneOn"))) : null;
+  const deliveredOn = outcome === "review" ? notBefore(clampDay(formData.get("deliveredOn"))) : null;
+  const reviewer = String(formData.get("reviewer") || "").trim() || "reviewer";
+
+  const row: Record<string, unknown> = {
+    title: title.charAt(0).toUpperCase() + title.slice(1),
+    doer_id: personIds[0] || null,
+    category_id: categoryId,
+    priority,
+    due_date: dueDate,
+    project_id: projectId,
+    description,
+    status: "planned"
+  };
+  if (assignedOn) {
+    row.created_at = atDay(assignedOn);
+    row.status = outcome === "done" ? "done" : outcome === "review" ? "review" : "active";
+    if (doneOn) {
+      row.completed_at = atDay(doneOn);
+      row.last_activity_at = row.completed_at;
+    }
+    if (deliveredOn) row.follow_up_on = addDaysISO(today, 2);
+  }
+
   const supabase = createClient();
-  const { data: task, error } = await supabase
-    .from("task")
-    .insert({
-      title: title.charAt(0).toUpperCase() + title.slice(1),
-      doer_id: personIds[0] || null,
-      category_id: categoryId,
-      priority,
-      due_date: dueDate,
-      project_id: projectId,
-      description,
-      status: "planned"
-    })
-    .select("id")
-    .single();
+  const { data: task, error } = await supabase.from("task").insert(row).select("id").single();
 
   if (error) throw new Error(error.message);
+
+  // Hand-over columns (migration-review.sql); a no-op if it hasn't run.
+  if (doneOn) await supabase.from("task").update({ delivered_at: row.completed_at }).eq("id", task.id);
+  if (deliveredOn) await supabase.from("task").update({ delivered_at: atDay(deliveredOn), review_with: reviewer }).eq("id", task.id);
 
   if (personIds.length > 0) {
     await supabase.from("task_assignee").insert(personIds.map((personId) => ({ task_id: task.id, person_id: personId })));
@@ -425,10 +452,18 @@ export async function quickAddStructured(formData: FormData) {
     kind: "system",
     body: captureId ? "Task created from an inbox capture." : "Task created with Quick add."
   });
+  if (assignedOn) {
+    await supabase.from("entry").insert({
+      task_id: task.id,
+      kind: "update",
+      body: `Logged later: assigned on ${assignedOn}${doneOn ? `, done on ${doneOn}` : deliveredOn ? `, delivered for review on ${deliveredOn}, with ${reviewer}` : ", still open"}.`
+    });
+  }
   if (captureId) await supabase.from("capture").delete().eq("id", captureId);
 
   revalidatePath("/work");
   revalidatePath("/today");
+  revalidatePath("/dashboard");
 }
 
 export async function resumeFromWaiting(formData: FormData) {

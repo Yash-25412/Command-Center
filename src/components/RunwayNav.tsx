@@ -21,8 +21,9 @@ const MODES = [
 
 // Opens Capture from anywhere. With a prefill (an inbox capture), it opens the
 // task form pre-filled from that note and removes the capture once saved.
-export function openCapture(tab: CaptureTab = "task", prefill?: CapturePrefill) {
-  window.dispatchEvent(new CustomEvent("cc:capture", { detail: { tab, prefill } }));
+// With backdate, it opens the task form with "Happened earlier?" already open.
+export function openCapture(tab: CaptureTab = "task", prefill?: CapturePrefill, backdate = false) {
+  window.dispatchEvent(new CustomEvent("cc:capture", { detail: { tab, prefill, backdate } }));
 }
 
 export default function RunwayNav({
@@ -41,6 +42,7 @@ export default function RunwayNav({
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<CaptureTab>("task");
   const [prefill, setPrefill] = useState<CapturePrefill | undefined>(undefined);
+  const [backdate, setBackdate] = useState(false);
   const close = useCallback(() => setOpen(false), []);
 
   useEffect(() => {
@@ -49,6 +51,7 @@ export default function RunwayNav({
         e.preventDefault();
         setTab("task");
         setPrefill(undefined);
+        setBackdate(false);
         setOpen(true);
       }
     };
@@ -56,6 +59,7 @@ export default function RunwayNav({
       const d = (e as CustomEvent).detail;
       const t: CaptureTab = typeof d === "string" ? (d as CaptureTab) : d?.tab || "task";
       setPrefill(typeof d === "object" && d ? d.prefill : undefined);
+      setBackdate(!!(typeof d === "object" && d && d.backdate));
       setTab(t);
       setOpen(true);
     };
@@ -116,7 +120,7 @@ export default function RunwayNav({
           </button>
         </div>
       </header>
-      <QuickAdd open={open} tab={tab} prefill={prefill} onClose={close} people={people} categories={categories} projects={projects} />
+      <QuickAdd open={open} tab={tab} prefill={prefill} backdate={backdate} onClose={close} people={people} categories={categories} projects={projects} />
     </>
   );
 }

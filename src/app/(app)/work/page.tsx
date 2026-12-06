@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
 import { RowTask } from "@/components/TaskRow";
 import WorkView from "@/components/WorkView";
+import LogMissedButton from "@/components/LogMissedButton";
 
 export const dynamic = "force-dynamic";
 
@@ -83,7 +84,10 @@ export default async function WorkPage({
       <div className="flex items-center gap-4">
         <h1 className="text-[clamp(30px,3.8vw,52px)] font-light leading-none tracking-[-0.03em]">All work</h1>
         <span className="text-ink3">{rows.length} item{rows.length === 1 ? "" : "s"}</span>
-        <form action="/work" className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-2">
+          <LogMissedButton />
+        </div>
+        <form action="/work" className="flex items-center gap-2">
           {scope !== "all" && <input type="hidden" name="scope" value={scope} />}
           <input
             name="q"

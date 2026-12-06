@@ -16,6 +16,7 @@
 | 2026-11-29 | **Athlete mode**: the Hybrid Athlete Quest artifact ported to `/athlete` as a third mode (Work · Life · Athlete), Runway-styled, stored in `athlete_state` (`migration-athlete.sql`). Kept separate from Life Mastery while Yash compares them. |
 | 2026-11-29 | **Review = delivered**: moving to Review stamps `delivered_at` and the reviewer, stops the deadline clock (off the runway, not overdue, no breach), adds a chase date; changes requested ask for a new due date. Team view judges TAT / breach on delivery and shows review time (`migration-review.sql`). |
 | 2026-11-30 | Athlete synced with the updated artifact: Lower A reordered (lifts → run → calf/shin), taper Lower A likewise, and boss-test results now personalise missions (pull-up volume, weighted dips, calf sets, Dragon Flag and Handstand phases). |
+| 2026-12-06 | **Log a missed task**: Capture's task form can backdate a task (assigned on, done on / in review since / still open) so history and team metrics use the real dates. Button on All work. |
 
 ## Next (agreed direction, not built yet)
 
