@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import PIANO_DATA from "./data/piano.json";
 import PHYSICAL_DATA from "./data/physical.json";
+import PIANO_DEMOS from "./data/piano-demos.json";
 import { saveMasteryState } from "@/app/actions/mastery";
 
 /*
@@ -155,6 +156,167 @@ function useDrone(on: boolean, freq = 261.63) {
   }, [on, freq]);
 }
 
+/* ------------------------------------------------------- piano demos
+  Sound examples from the Piano Mastery Curriculum artifact, played with a
+  simple synthesised piano tone. Notation per track (space-separated):
+  C4 = note, C4+E4 = chord, :2 = beats, !0.3 = velocity, - = rest,
+  X / o / x = loud / mid / soft click. One demo plays at a time. */
+const NI: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+function noteFreq(n: string) {
+  const m = /^([A-G])(#|b)?(-?\d)$/.exec(n);
+  if (!m) return null;
+  const s = NI[m[1]] + (m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0);
+  const midi = (+m[3] + 1) * 12 + s;
+  return 440 * Math.pow(2, (midi - 69) / 12);
+}
+let _playing: OscillatorNode[] = [];
+let _demoTimer: any = null;
+const DEMO_EVENT = "cc:piano-demo";
+function stopDemo() {
+  _playing.forEach((o) => {
+    try {
+      o.stop();
+    } catch (e) {}
+  });
+  _playing = [];
+  clearTimeout(_demoTimer);
+  window.dispatchEvent(new CustomEvent(DEMO_EVENT, { detail: null }));
+}
+function playDemo(id: string) {
+  const d = (PIANO_DEMOS as Record<string, { bpm: number; tracks: string[] }>)[id];
+  const c = ctx();
+  if (!d || !c) return;
+  stopDemo();
+  if (c.state === "suspended") c.resume();
+  const master = c.createGain();
+  master.gain.value = 0.5;
+  const comp = c.createDynamicsCompressor();
+  master.connect(comp);
+  comp.connect(c.destination);
+  const tone = (f: number, t: number, dur: number, vel: number) => {
+    const g = c.createGain(), o1 = c.createOscillator(), o2 = c.createOscillator(), g2 = c.createGain(), lp = c.createBiquadFilter();
+    o1.type = "triangle";
+    o1.frequency.value = f;
+    o2.type = "sine";
+    o2.frequency.value = f * 2;
+    g2.gain.value = 0.25;
+    lp.type = "lowpass";
+    lp.frequency.value = Math.min(1200 + vel * 5000, 9000);
+    const peak = 0.06 + vel * 0.32, rel = Math.max(dur, 0.15) + 0.9;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(peak * 0.45, t + 0.25);
+    g.gain.setValueAtTime(peak * 0.45, t + Math.max(dur, 0.26));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + rel);
+    o1.connect(g);
+    o2.connect(g2);
+    g2.connect(g);
+    g.connect(lp);
+    lp.connect(master);
+    o1.start(t);
+    o2.start(t);
+    o1.stop(t + rel + 0.05);
+    o2.stop(t + rel + 0.05);
+    _playing.push(o1, o2);
+  };
+  const tick = (t: number, lvl: number) => {
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = "square";
+    o.frequency.value = lvl === 2 ? 1800 : lvl === 1 ? 1300 : 1000;
+    const p = lvl === 2 ? 0.25 : lvl === 1 ? 0.13 : 0.07;
+    g.gain.setValueAtTime(p, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+    o.connect(g);
+    g.connect(master);
+    o.start(t);
+    o.stop(t + 0.06);
+    _playing.push(o);
+  };
+  const spb = 60 / d.bpm, t0 = c.currentTime + 0.08;
+  let end = 0;
+  d.tracks.forEach((tr) => {
+    let t = 0;
+    tr.trim().split(/\s+/).forEach((raw) => {
+      let tok = raw, vel = 0.6, beats = 1;
+      const vi = tok.indexOf("!");
+      if (vi >= 0) {
+        vel = parseFloat(tok.slice(vi + 1));
+        tok = tok.slice(0, vi);
+      }
+      const ci = tok.indexOf(":");
+      if (ci >= 0) {
+        beats = parseFloat(tok.slice(ci + 1));
+        tok = tok.slice(0, ci);
+      }
+      const at = t0 + t * spb, dur = beats * spb;
+      if (tok === "X") tick(at, 2);
+      else if (tok === "o") tick(at, 1);
+      else if (tok === "x") tick(at, 0);
+      else if (tok !== "-")
+        tok.split("+").forEach((n) => {
+          const f = noteFreq(n);
+          if (f) tone(f, at, dur * 0.95, vel);
+        });
+      t += beats;
+    });
+    end = Math.max(end, t * spb);
+  });
+  window.dispatchEvent(new CustomEvent(DEMO_EVENT, { detail: id }));
+  _demoTimer = setTimeout(() => window.dispatchEvent(new CustomEvent(DEMO_EVENT, { detail: null })), (end + 0.6) * 1000);
+}
+function useNowPlaying() {
+  const [id, setId] = useState<string | null>(null);
+  useEffect(() => {
+    const on = (e: Event) => setId((e as CustomEvent).detail);
+    window.addEventListener(DEMO_EVENT, on);
+    return () => window.removeEventListener(DEMO_EVENT, on);
+  }, []);
+  return id;
+}
+function DemoButtons({ demos }: { demos: [string, string][] }) {
+  const now = useNowPlaying();
+  if (!demos?.length) return null;
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {demos.map(([id, label]) => (
+        <button key={id + label} type="button" onClick={() => (now === id ? stopDemo() : playDemo(id))} className={`pill inline-flex items-center gap-2 text-left ${now === id ? "pill-on" : ""}`}>
+          <span aria-hidden="true" className="font-mono text-[10px]">{now === id ? "■" : "▶"}</span>
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+// The beginner layer on a theory idea or a drill: plain words, feel, sound,
+// playable examples and YouTube searches. Collapsed by default.
+function PianoBeginner({ item, drill = false }: { item: any; drill?: boolean }) {
+  if (!item?.plain) return null;
+  return (
+    <details className="group mt-1">
+      <summary className="w-fit cursor-pointer list-none font-mono text-[11px] tracking-[0.08em] text-accent hover:text-white">
+        <span className="group-open:hidden">+ In plain words · {drill ? "how it should feel" : "feel · sound"}</span>
+        <span className="hidden group-open:inline">− Hide</span>
+      </summary>
+      <div className="rise mt-2 flex flex-col gap-2.5 border-l-2 border-[var(--glass-line2)] pl-3.5 text-[13px] leading-relaxed text-ink2">
+        <p className="m-0"><span className="eyebrow mr-2">In plain words</span>{item.plain}</p>
+        <p className="m-0"><span className="eyebrow mr-2 text-teal">{drill ? "Should feel" : "Feels like"}</span>{item.feel}</p>
+        {item.sound && <p className="m-0"><span className="eyebrow mr-2">Sounds like</span>{item.sound}</p>}
+        <DemoButtons demos={item.demos} />
+        {item.watch?.length > 0 && (
+          <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="eyebrow">Watch</span>
+            {item.watch.map(([label, q]: [string, string]) => (
+              <a key={q} target="_blank" rel="noopener noreferrer" href={"https://www.youtube.com/results?search_query=" + encodeURIComponent(q)} className="text-[12.5px] text-ink2 underline decoration-dotted underline-offset-4 hover:text-white">
+                {label}
+              </a>
+            ))}
+          </p>
+        )}
+      </div>
+    </details>
+  );
+}
+
 /* -------------------------------------------------------------- atoms */
 const C = 2 * Math.PI * 34;
 function Ring({ p, size = 52, stroke = "#dce8ef", text }: { p: number; size?: number; stroke?: string; text?: string }) {
@@ -299,6 +461,7 @@ const TOOLS: Record<SkillId, { label: string; El: () => JSX.Element }> = {
 function Dossier({ skill, phase, store, setStore }: { skill: SkillId; phase: any; store: any; setStore: any }) {
   const [tab, setTab] = useState("focus");
   useEffect(() => setTab("focus"), [skill, phase.id]);
+  useEffect(() => () => stopDemo(), [tab, skill, phase.id]); // no sound example keeps playing after you move on
   const isPiano = skill === "piano";
   const gate = gateCriteriaOf(skill, phase);
   const gk = (i: number) => `${skill}-${phase.id}-gate-${i}`;
@@ -377,12 +540,31 @@ function Dossier({ skill, phase, store, setStore }: { skill: SkillId; phase: any
 
       {tab === "theory" && (
         <div className="rise flex flex-col gap-3">
+          {isPiano && (PIANO_DATA as any).glossary && (
+            <details className="rounded-[16px] border border-dashed border-[var(--glass-line2)] p-3.5">
+              <summary className="cursor-pointer text-[13px] font-medium text-ink2">New to this? Start here · words you will see</summary>
+              <div className="mt-3 flex flex-col gap-3">
+                <p className="m-0 text-[13px] leading-relaxed text-ink2">{(PIANO_DATA as any).startHere}</p>
+                <p className="m-0 text-[12.5px] leading-relaxed text-ink3">{(PIANO_DATA as any).keyboardMap}</p>
+                <DemoButtons demos={[["sa-scale", "Test sound: Sa to Sa'"]]} />
+                <dl className="m-0 grid gap-x-6 gap-y-2 sm:grid-cols-2">
+                  {(PIANO_DATA as any).glossary.map(([term, def]: [string, string]) => (
+                    <div key={term} className="min-w-0">
+                      <dt className="text-[13px] font-medium">{term}</dt>
+                      <dd className="m-0 text-[12.5px] text-ink3">{def}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </details>
+          )}
           {isPiano
             ? (phase.theoryConcepts || []).map((t: any, i: number) => (
                 <div key={i} className="flex flex-col gap-1.5 rounded-[16px] border border-[var(--glass-line)] p-4">
                   <span className="font-medium">{t.title}</span>
                   <span className="text-[13.5px] leading-relaxed text-ink2">{t.explanation}</span>
                   {t.bridge && <span className="rounded-[12px] bg-white/[0.03] px-3 py-2 text-[12.5px] text-teal">Sargam bridge · {t.bridge}</span>}
+                  <PianoBeginner item={t} />
                 </div>
               ))
             : (phase.formCues || []).map((f: any, i: number) => (
@@ -450,11 +632,12 @@ function Dossier({ skill, phase, store, setStore }: { skill: SkillId; phase: any
             <div className="flex flex-col gap-1">
               <span className="eyebrow mb-1">{isPiano ? "Drills" : "Checkpoints"}</span>
               {checkpoints.map((c: any, i: number) => (
-                <div key={i} className={`flex items-center gap-3 rounded-[12px] px-2 py-2 ${store.drillChecks[cpKey(i)] ? "is-done" : ""}`}>
+                <div key={i} className={`flex ${isPiano ? "items-start" : "items-center"} gap-3 rounded-[12px] px-2 py-2 ${store.drillChecks[cpKey(i)] ? "is-done" : ""}`}>
                   <Tick on={!!store.drillChecks[cpKey(i)]} onClick={() => toggleCp(i)} label={c.title} />
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="ttl text-[13.5px] font-medium">{c.title}</span>
                     <span className="text-[12.5px] text-ink3">{c.description || (c.criteria || []).join(" ")}</span>
+                    {isPiano && <PianoBeginner item={c} drill />}
                   </span>
                   {c.target && <span className="rounded-full border border-[var(--glass-line)] px-2.5 py-0.5 font-mono text-[11px] text-ink2">{c.target}</span>}
                 </div>

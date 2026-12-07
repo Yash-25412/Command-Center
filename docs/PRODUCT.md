@@ -189,6 +189,11 @@ content is JSON in `src/components/life/mastery/data/`.
     opens to step-by-step **how-to** instructions and a **should feel** line;
     Guardrails lists the **form break signs** that end a set; the gate shows
     **passing feels like** / **not yet if**
+  - Piano (from the Piano Mastery Curriculum artifact): every theory idea and drill has a
+    collapsed **In plain words · feel · sound** layer with playable **sound examples**
+    (synthesised in the browser from `data/piano-demos.json`; one plays at a time and it
+    stops when you change tab) and **Watch** links (YouTube searches). The Theory tab
+    opens with **Start here · words you will see** (glossary and keyboard map).
   - **Log today's session:** tick the phase's protocol items and add notes
   - **Body check:** green / amber / red for the relevant body part, showing the
     phase's stop rules

@@ -44,69 +44,269 @@
         {
           "title": "Keyboard geometry",
           "explanation": "The pattern of 2 and 3 black keys repeats every 12 keys. C sits just left of the 2-black-key group, F just left of the 3-group. Learn to find any key by its shape, not by counting from the bottom.",
-          "bridge": "Set Sa = C. The white keys from C to B are the seven shuddha swaras: Sa Re Ga Ma Pa Dha Ni. That is the Bilawal thaat, which is the Western C major scale."
+          "bridge": "Set Sa = C. The white keys from C to B are the seven shuddha swaras: Sa Re Ga Ma Pa Dha Ni. That is the Bilawal thaat, which is the Western C major scale.",
+          "plain": "Look at the black keys. They come in a group of 2, then a group of 3, again and again. That pattern is your map. The white key just left of every 2-group is C, and that is where Sa lives in this course. Once you can see 'C is left of the twins', you never need to count keys again.",
+          "feel": "Put your palm flat over a 2-black-key group and then a 3-group. You can find them with your eyes closed by touch, because the black keys stick up. Pianists use this to find their place without looking.",
+          "sound": "Play every white key from C to the next C. It sounds like the most basic 'do re mi' you have ever heard. Now play only the black keys: it sounds a bit like a folk tune and nothing ever clashes.",
+          "demos": [
+            [
+              "sa-scale",
+              "Sa Re Ga Ma Pa Dha Ni Sa' (C to C)"
+            ],
+            [
+              "black-penta",
+              "Black keys only (nothing sounds wrong)"
+            ]
+          ],
+          "watch": [
+            [
+              "How to find notes on the piano, beginner",
+              "how to find notes on piano keyboard beginner lesson"
+            ],
+            [
+              "Sa Re Ga Ma on keyboard explained in Hindi",
+              "sa re ga ma on keyboard for beginners hindi"
+            ]
+          ]
         },
         {
           "title": "Semitones and tones",
           "explanation": "A semitone (half step) is the very next key, black or white. A tone (whole step) skips one key. There is no black key between E–F and B–C, so those pairs are semitones.",
-          "bridge": "The black keys between the shuddha swaras are the komal and tivra swaras: komal Re (C#), komal Ga (D#), tivra Ma (F#), komal Dha (G#), komal Ni (A#). The 12 keys of one octave are the 12 swara positions of Hindustani music."
+          "bridge": "The black keys between the shuddha swaras are the komal and tivra swaras: komal Re (C#), komal Ga (D#), tivra Ma (F#), komal Dha (G#), komal Ni (A#). The 12 keys of one octave are the 12 swara positions of Hindustani music.",
+          "plain": "A semitone is the smallest step on a keyboard: from any key to the very next key, black or white, with nothing in between. A tone is two semitones, so you skip one key. Every scale and chord in this course is built from these two step sizes.",
+          "feel": "A semitone is a tiny move, often from a white key onto the black key that touches it. A tone feels like a small hop over one key. Between E and F, and between B and C, there is no black key, so those white keys are already a semitone apart.",
+          "sound": "A semitone sounds tight and tense, like the start of the Jaws theme. A tone sounds open and relaxed, like the first two notes of a 'Sa Re' warm-up.",
+          "demos": [
+            [
+              "semitone",
+              "Semitone: C to C#"
+            ],
+            [
+              "tone",
+              "Tone: C to D"
+            ]
+          ],
+          "watch": [
+            [
+              "Half steps and whole steps on piano",
+              "half steps and whole steps piano explained beginner"
+            ]
+          ]
         },
         {
           "title": "Octaves and registers",
           "explanation": "The same letter 12 keys higher is the octave: it sounds 'the same, but higher' because its frequency is doubled. Middle C (C4) is your home.",
-          "bridge": "Mandra saptak (lower octave, written with a dot below), madhya saptak (middle), taar saptak (upper, dot above). Sa' means upper Sa."
+          "bridge": "Mandra saptak (lower octave, written with a dot below), madhya saptak (middle), taar saptak (upper, dot above). Sa' means upper Sa.",
+          "plain": "Go 12 keys (12 semitones) up from any key and you reach the same letter again. That is an octave. It is the same note, only higher. In sargam it is the same swara in the next saptak.",
+          "feel": "On most adult hands, an octave is a stretch from thumb to pinky. Do not force it in Phase 1. Just notice that your hand can span it.",
+          "sound": "Two notes an octave apart blend so well they almost sound like one note. Low notes sound heavy and dark, middle notes sound like a voice, and high notes sound bright and thin.",
+          "demos": [
+            [
+              "octave",
+              "C3, C4, C5, then all three together"
+            ]
+          ],
+          "watch": [
+            [
+              "What is an octave, piano beginner",
+              "what is an octave piano beginner explained"
+            ]
+          ]
         },
         {
           "title": "Pulse, tempo and beats",
           "explanation": "Pulse is the steady heartbeat under music. Tempo is its speed in beats per minute (BPM). Quarter notes get one beat, half notes two, whole notes four, eighth notes half a beat.",
-          "bridge": "A matra is one beat of a taal. Counting '1 2 3 4' in Western music is the same act as counting matras. Saying 'Dha' on a beat is just a syllable instead of a number."
+          "bridge": "A matra is one beat of a taal. Counting '1 2 3 4' in Western music is the same act as counting matras. Saying 'Dha' on a beat is just a syllable instead of a number.",
+          "plain": "Pulse is the steady tick you tap your foot to. Tempo is how fast that tick goes, measured in BPM (beats per minute). 60 BPM is exactly one beat per second. A metronome app clicks the pulse for you so you cannot drift.",
+          "feel": "Nod your head to any song. That nod is the pulse. Playing 'with the metronome' means your finger presses the key at the same instant as the click, so the click almost disappears into your note.",
+          "sound": "Listen to 60 BPM and then 100 BPM. Same pattern, different speed. When you are perfectly on the beat, the click seems to vanish. When you are early or late, you hear two separate sounds (a 'flam').",
+          "demos": [
+            [
+              "pulse60",
+              "Pulse at 60 BPM (one per second)"
+            ],
+            [
+              "pulse100",
+              "Same pulse at 100 BPM"
+            ]
+          ],
+          "watch": [
+            [
+              "How to practise piano with a metronome",
+              "how to practice piano with a metronome beginner"
+            ],
+            [
+              "Understanding rhythm, beginner piano theory",
+              "Pianote understanding rhythm beginner piano theory"
+            ]
+          ]
         },
         {
           "title": "4/4 time and Keherwa",
           "explanation": "4/4 means four quarter-note beats per bar, with a natural accent on beat 1. Count '1 & 2 & 3 & 4 &' to feel eighth notes.",
-          "bridge": "Keherwa taal has 8 matras (Dha Ge Na Ti | Na Ke Dhi Na). It feels like one bar of 4/4 counted in eighth notes, or two bars of 4/4 in quarters. Beat 1 is the sam, the landing point."
+          "bridge": "Keherwa taal has 8 matras (Dha Ge Na Ti | Na Ke Dhi Na). It feels like one bar of 4/4 counted in eighth notes, or two bars of 4/4 in quarters. Beat 1 is the sam, the landing point.",
+          "plain": "Music groups beats into repeating cycles. In 4/4, the cycle is 4 beats long and beat 1 is the strongest. In Indian music, the cycle is called a taal. Keherwa is an 8-beat taal, and its first beat (sam) is the landing point, exactly like beat 1.",
+          "feel": "Count '1 2 3 4' out loud and stamp on 1. Then count Keherwa 'Dha Ge Na Ti Na Ke Dhi Na' and clap on Dha. You will notice they feel almost the same; Keherwa just counts twice as many smaller beats.",
+          "sound": "Beat 1 sounds like 'home'. If you hear a lot of Bollywood songs with a dholak or tabla, the bouncy 8-beat groove you hear is very often Keherwa.",
+          "demos": [
+            [
+              "four-four",
+              "4/4: loud beat 1, then 2 3 4"
+            ],
+            [
+              "keherwa",
+              "Keherwa: 8 matras, sam loud, khali (5) softer"
+            ]
+          ],
+          "watch": [
+            [
+              "Keherwa taal explained for beginners",
+              "keherwa taal 8 beats explained tabla beginners"
+            ],
+            [
+              "Time signatures explained simply",
+              "time signatures explained simply 4/4 3/4 beginner"
+            ]
+          ]
         },
         {
           "title": "Finger numbers and posture",
           "explanation": "Thumb = 1, index = 2, middle = 3, ring = 4, pinky = 5, on both hands. Hand shape: as if loosely holding a tennis ball. Play on the fingertip pad, with the nail joint firm (not collapsing).",
-          "bridge": "Fingering is fixed, unlike singing. The swara is the pitch; the finger number is the 'address' your hand uses to reach it."
+          "bridge": "Fingering is fixed, unlike singing. The swara is the pitch; the finger number is the 'address' your hand uses to reach it.",
+          "plain": "Each finger has a number so instructions can tell you which one to use: thumb 1, index 2, middle 3, ring 4, pinky 5. Left and right hand use the same numbers. Posture is how you sit and hold your hands so you can play for years without pain.",
+          "feel": "Drop your arms by your sides and let them hang. Your fingers curl naturally. That gentle curve is the shape you want on the keys. Play on the soft pad just behind the fingertip, keep the wrist level with the forearm (not sagging, not raised), and keep shoulders down. If something aches, stop: good technique never hurts.",
+          "sound": "A relaxed hand gives a round, even sound. A tense hand gives a hard, uneven sound, and the notes come out at slightly different volumes.",
+          "demos": [],
+          "watch": [
+            [
+              "Correct hand position for piano beginners",
+              "correct piano hand position beginner relaxed"
+            ],
+            [
+              "Piano posture and bench height",
+              "piano posture bench height beginners"
+            ]
+          ]
         },
         {
           "title": "Reading: letter names first, staff second",
           "explanation": "This phase you read letter names and sargam. Only learn where Middle C, the treble G line and the bass F line sit on the staff. Full staff reading is spread across later phases, so it never stalls you.",
-          "bridge": "Write melodies as sargam with octave dots (Sa Re Ga Ma) and as letters (C D E F) side by side. That dual notation is your note-taking system for the whole program."
+          "bridge": "Write melodies as sargam with octave dots (Sa Re Ga Ma) and as letters (C D E F) side by side. That dual notation is your note-taking system for the whole program.",
+          "plain": "The staff is the 5-line grid used in sheet music. You do not need it yet. For now, write songs as letters (C D E) and sargam (Sa Re Ga), and learn only three landmarks on the staff: Middle C, the treble clef G line, and the bass clef F line.",
+          "feel": "It should feel like learning just the bus stops near your home before learning the whole city map.",
+          "sound": "No sound to learn here. The point is that your ear and fingers are not waiting on your eyes.",
+          "demos": [],
+          "watch": [
+            [
+              "Landmark notes for reading music",
+              "landmark notes treble bass clef middle C beginner"
+            ]
+          ]
         }
       ],
       "drills": [
         {
           "title": "Key-finder blitz",
           "description": "Close your eyes, open them, find every F (or any named key) across the whole keyboard as fast as you can. Rotate the target key daily.",
-          "target": "All 12 keys, each found in under 2 seconds."
+          "target": "All 12 keys, each found in under 2 seconds.",
+          "plain": "Someone (or an app) names a key. You find every copy of it on the keyboard as fast as possible, using the black-key groups as landmarks.",
+          "feel": "At first you count. After a week you just 'see' F as 'left of the three black keys'. That instant recognition is the goal.",
+          "demos": [],
+          "watch": [
+            [
+              "Piano note-finding game for beginners",
+              "piano note finding exercise beginners"
+            ]
+          ]
         },
         {
           "title": "Five-finger pattern in C",
           "description": "Thumb on C, one finger per key up to G. Play 1-2-3-4-5-4-3-2-1, one hand at a time, legato (connected), then staccato (bouncing).",
-          "target": "60 BPM quarter notes, rising to 80 BPM by week 4."
+          "target": "60 BPM quarter notes, rising to 80 BPM by week 4.",
+          "plain": "Put one finger on each of C D E F G and play up and down. This is the foundation exercise for even, controlled fingers.",
+          "feel": "Each finger should press with the same weight and the others should stay resting on their keys. The thumb plays on its side corner, not flat.",
+          "demos": [
+            [
+              "five-c",
+              "C five-finger pattern"
+            ],
+            [
+              "legato-staccato",
+              "Legato (joined) then staccato (bounced)"
+            ]
+          ],
+          "watch": [
+            [
+              "Five-finger position exercise",
+              "five finger position piano exercise beginner"
+            ]
+          ]
         },
         {
           "title": "Five-finger pattern in G and F",
           "description": "Same shape starting on G (G A B C D) and on F (F G A Bb C). Notice F needs a black key under finger 4.",
-          "target": "72 BPM, hands separately, even volume."
+          "target": "72 BPM, hands separately, even volume.",
+          "plain": "Same exercise starting on G and on F. F needs one black key (Bb) under finger 4.",
+          "feel": "Your hand moves slightly forward into the black keys for F. Keep the wrist level as you do.",
+          "demos": [
+            [
+              "five-f",
+              "F pattern (finger 4 on the black key Bb)"
+            ]
+          ],
+          "watch": [
+            [
+              "Five finger patterns in different keys",
+              "five finger patterns all keys piano beginner"
+            ]
+          ]
         },
         {
           "title": "Finger-lift independence",
           "description": "Rest all five fingers on C–G. Hold four keys down silently and lift only one finger 2 cm, then tap it 4 times. Cycle through 1 to 5. Fingers 4 and 5 will feel stuck; that is the point.",
-          "target": "Each finger lifts 4 times with no other key releasing."
+          "target": "Each finger lifts 4 times with no other key releasing.",
+          "plain": "Keep four fingers resting on their keys and lift and tap only one finger. This teaches fingers to move alone.",
+          "feel": "Fingers 4 and 5 will feel weirdly stuck and the neighbours will want to lift too. That is normal: the ring finger shares tendons with its neighbours. Go slowly, never force.",
+          "demos": [],
+          "watch": [
+            [
+              "Finger independence exercises for piano",
+              "finger independence exercises piano beginner ring finger"
+            ]
+          ]
         },
         {
           "title": "Wrist drop-and-release",
           "description": "Let the whole arm fall from the elbow onto one key through a loose wrist, then let the wrist rise and float off. Do this on fingers 2, 3 and 4. It teaches arm weight on light keys.",
-          "target": "10 drops per finger with a round, full tone and no tension afterward."
+          "target": "10 drops per finger with a round, full tone and no tension afterward.",
+          "plain": "Let your arm fall from the elbow onto one key through a loose wrist, then let the wrist float up again. This teaches you to use arm weight instead of finger force.",
+          "feel": "Like dropping a heavy, relaxed hand onto a table, but catching it with one firm fingertip. The sound should be full but not banged.",
+          "demos": [],
+          "watch": [
+            [
+              "Arm weight technique, drop and lift",
+              "piano arm weight drop technique beginner"
+            ]
+          ]
         },
         {
           "title": "Hands-together mirror",
           "description": "LH finger 5 on C3, RH thumb on C4. Play the 5-finger pattern in both hands at once (LH 5-4-3-2-1 while RH 1-2-3-4-5).",
-          "target": "60 BPM, 4 clean repetitions in a row."
+          "target": "60 BPM, 4 clean repetitions in a row.",
+          "plain": "Both hands play the five-finger pattern at the same time, an octave apart.",
+          "feel": "Your brain will want one hand to lead. Go slow enough that both land at exactly the same moment. They should sound like one thicker note.",
+          "demos": [
+            [
+              "mirror",
+              "Both hands, same pattern, an octave apart"
+            ]
+          ],
+          "watch": [
+            [
+              "Hands together for beginners",
+              "piano hands together for beginners exercise"
+            ]
+          ]
         }
       ],
       "dailyPractice": [
@@ -203,64 +403,294 @@
         {
           "title": "The major scale formula",
           "explanation": "Tone-Tone-Semitone-Tone-Tone-Tone-Semitone (W W H W W W H). Start on any key, follow the recipe, and you get that key's major scale. G major needs F#; D major needs F# and C#; F major needs Bb.",
-          "bridge": "This is Bilawal thaat on any Sa. When the song's Sa is G, Sa Re Ga Ma Pa Dha Ni = G A B C D E F#."
+          "bridge": "This is Bilawal thaat on any Sa. When the song's Sa is G, Sa Re Ga Ma Pa Dha Ni = G A B C D E F#.",
+          "plain": "A major scale is 8 notes going up in a fixed pattern of step sizes: tone, tone, semitone, tone, tone, tone, semitone. If you follow that pattern from any key, you get that key's major scale. On C it uses only white keys. On G it needs one black key (F#) to keep the pattern correct.",
+          "feel": "On C, your hand walks along white keys. On G, near the top your finger has to reach forward onto a black key. That reach is the formula doing its job.",
+          "sound": "A major scale sounds bright, complete and 'finished' when you land on the top note. If you leave out the F# in G major, the top sounds wrong and sour. Try both buttons.",
+          "demos": [
+            [
+              "g-major",
+              "G major scale (with F#)"
+            ],
+            [
+              "g-wrong",
+              "Same scale with F instead of F# (sounds off at the top)"
+            ]
+          ],
+          "watch": [
+            [
+              "Major scale formula explained",
+              "major scale formula whole whole half explained piano"
+            ]
+          ]
         },
         {
           "title": "Movable Sa",
           "explanation": "A key is just where Sa lives. Transposing means moving Sa and keeping the recipe. Indian singers often choose a Sa that suits their voice (for example 'Sa at G' or 'black 1/2/3' on harmonium).",
-          "bridge": "Harmonium players call keys by Sa position, such as 'safed 5' (white key 5 = G). Western musicians would call that the key of G."
+          "bridge": "Harmonium players call keys by Sa position, such as 'safed 5' (white key 5 = G). Western musicians would call that the key of G.",
+          "plain": "Sa is not a fixed key. It is 'home', and home can be on any key. A singer picks the Sa that suits their voice. If you move Sa from C to G and keep the same steps, the tune is the same, just higher or lower.",
+          "feel": "Your hand shape changes slightly (different black keys), but the tune in your head stays identical.",
+          "sound": "Play the button: Sa Re Ga Pa on C, then on G. Your ear says 'same tune', even though every key is different. That is transposing.",
+          "demos": [
+            [
+              "movable",
+              "Sa Re Ga Pa Ga Re Sa with Sa on C, then Sa on G"
+            ]
+          ],
+          "watch": [
+            [
+              "How to transpose a song on keyboard",
+              "how to transpose a song on keyboard beginner"
+            ],
+            [
+              "Harmonium scale / Sa selection explained",
+              "how to choose sa scale harmonium keyboard for singing"
+            ]
+          ]
         },
         {
           "title": "Intervals by sound",
           "explanation": "An interval is the distance between two notes in semitones. Learn these first: major 2nd (2), major 3rd (4), perfect 4th (5), perfect 5th (7), octave (12). Then minor 3rd (3) and minor 6th (8).",
-          "bridge": "Sa–Re = major 2nd, Sa–Ga = major 3rd, Sa–Ma = perfect 4th, Sa–Pa = perfect 5th, Sa–komal Ga = minor 3rd. Sa–Pa is the tanpura's own interval, which is why it sounds so stable."
+          "bridge": "Sa–Re = major 2nd, Sa–Ga = major 3rd, Sa–Ma = perfect 4th, Sa–Pa = perfect 5th, Sa–komal Ga = minor 3rd. Sa–Pa is the tanpura's own interval, which is why it sounds so stable.",
+          "plain": "An interval is the distance between two notes. Each distance has its own sound, and you can learn to recognise them like faces. Tie each one to a song you already know, and it sticks.",
+          "feel": "Each interval also has a hand shape. A 3rd is fingers 1 and 3 on C and E. A 5th is fingers 1 and 5 on C and G. Soon your hand will know the distance before your eyes do.",
+          "sound": "Major 2nd: the first two notes of 'Happy Birthday' sound similar (Sa Re). Major 3rd: bright and sweet. Minor 3rd: soft and a bit sad. Perfect 4th: strong, like the start of 'Here Comes the Bride'. Perfect 5th: hollow and powerful, like the tanpura. Octave: the same note higher, like the first two notes of 'Somewhere Over the Rainbow'.",
+          "demos": [
+            [
+              "int-m2",
+              "Major 2nd (Sa to Re)"
+            ],
+            [
+              "int-M3",
+              "Major 3rd (Sa to Ga)"
+            ],
+            [
+              "int-m3",
+              "Minor 3rd (Sa to komal Ga)"
+            ],
+            [
+              "int-p4",
+              "Perfect 4th (Sa to Ma)"
+            ],
+            [
+              "int-p5",
+              "Perfect 5th (Sa to Pa)"
+            ],
+            [
+              "int-oct",
+              "Octave (Sa to Sa')"
+            ]
+          ],
+          "watch": [
+            [
+              "Ear training: intervals with song references",
+              "interval ear training song references beginner"
+            ],
+            [
+              "Intervals on piano explained",
+              "intervals on piano explained beginner"
+            ]
+          ]
         },
         {
           "title": "The 1-5-8 power shell",
           "explanation": "Left hand plays root (finger 5), fifth (finger 2 or 1) and octave (finger 1). It carries the bass and the harmony's frame without deciding major or minor, so it fits almost any melody.",
-          "bridge": "Sa–Pa–Sa' is exactly what a tanpura plays. The 1-5-8 shell is a 'tanpura with a beat', which is why it works under Indian melodies too."
+          "bridge": "Sa–Pa–Sa' is exactly what a tanpura plays. The 1-5-8 shell is a 'tanpura with a beat', which is why it works under Indian melodies too.",
+          "plain": "Your left hand plays three notes together: the bass note (1), the note 7 keys up (5), and the same bass note one octave higher (8). It holds up the song without choosing happy or sad, so it fits under almost any melody.",
+          "feel": "Left pinky on the low note, index finger (or thumb) on the 5th, thumb on the octave. The hand stays in one fixed shape and simply moves along the keyboard to a new bass note.",
+          "sound": "It sounds big, open and solid, a lot like a tanpura playing Sa Pa Sa. When the shell moves C to G to A to F, you hear a whole song's backbone.",
+          "demos": [
+            [
+              "shell",
+              "One 1-5-8 shell on C"
+            ],
+            [
+              "shells",
+              "Shells moving C, G, A, F"
+            ]
+          ],
+          "watch": [
+            [
+              "Left hand root fifth octave pattern",
+              "left hand root fifth octave piano beginner pattern"
+            ]
+          ]
         },
         {
           "title": "Chord names you need now",
           "explanation": "Read chord symbols on lead sheets: C, G, Am, F. A capital letter alone means major; 'm' means minor. For now, the left hand plays only the root and fifth of each symbol.",
-          "bridge": "Song chord charts on Indian sites use the same symbols. 'Am' means a chord built on Dha when Sa = C."
+          "bridge": "Song chord charts on Indian sites use the same symbols. 'Am' means a chord built on Dha when Sa = C.",
+          "plain": "A chord is several notes played together. On a song sheet, a capital letter like C or G means a major (bright) chord on that note. A small 'm' after it, like Am, means minor (darker). In this phase your left hand only plays the root and 5th of each named chord.",
+          "feel": "You read 'C' and your left hand goes to C. You read 'Am' and it goes to A. That is all for now.",
+          "sound": "C, G, Am and F played in a loop is the backbone of hundreds of pop and film songs. Press the button and you will probably recognise the 'feel' straight away.",
+          "demos": [
+            [
+              "i-v-vi-iv",
+              "C, G, Am, F (the most common pop loop)"
+            ]
+          ],
+          "watch": [
+            [
+              "4 chords that play hundreds of songs",
+              "4 chord song I V vi IV piano beginner"
+            ],
+            [
+              "Bollywood songs with 4 chords on keyboard",
+              "bollywood songs 4 chords keyboard C G Am F"
+            ]
+          ]
         },
         {
           "title": "Eighth notes, dotted rhythms and 3/4",
           "explanation": "Counting '1 & 2 &' for eighths. A dot adds half the note's value, so a dotted quarter lasts 1.5 beats. 3/4 has three beats per bar (waltz feel).",
-          "bridge": "Dadra taal (6 matras: Dha Dhi Na | Dha Ti Na) feels like 6/8: two groups of three. Many Bollywood ghazals and lullabies sit in Dadra."
+          "bridge": "Dadra taal (6 matras: Dha Dhi Na | Dha Ti Na) feels like 6/8: two groups of three. Many Bollywood ghazals and lullabies sit in Dadra.",
+          "plain": "Eighth notes split each beat into two, counted '1 and 2 and'. A dot after a note makes it last half as long again, so a dotted rhythm sounds long-short, long-short. 3/4 is a cycle of 3 beats instead of 4.",
+          "feel": "Eighths feel like walking briskly. Dotted rhythms feel like skipping. 3/4 feels like swaying side to side, ONE two three.",
+          "sound": "Straight rhythm sounds even and march-like. Dotted rhythm sounds bouncy. Dadra (6 beats) has the same rocking feel as many ghazals and lullabies.",
+          "demos": [
+            [
+              "dotted",
+              "Straight, then dotted (long-short)"
+            ],
+            [
+              "three-four",
+              "3/4: ONE two three"
+            ],
+            [
+              "dadra",
+              "Dadra: 6 matras, 3 + 3"
+            ]
+          ],
+          "watch": [
+            [
+              "Eighth notes and dotted rhythms explained",
+              "eighth notes dotted rhythm counting explained beginner"
+            ],
+            [
+              "Dadra taal explained",
+              "dadra taal 6 beats explained tabla"
+            ]
+          ]
         },
         {
           "title": "Staff reading, step 2",
           "explanation": "Read treble clef notes from Middle C to G5 and bass clef from G2 to Middle C, in steps and skips. 5 minutes a day is enough; the goal is slow, accurate reading, not speed.",
-          "bridge": "Keep writing every new melody in sargam too. You are building two parallel notations that check each other."
+          "bridge": "Keep writing every new melody in sargam too. You are building two parallel notations that check each other.",
+          "plain": "Now you start reading real notes on the staff, a few at a time. Notes either step (next line to next space) or skip (line to line). Read slowly and correctly; speed comes later.",
+          "feel": "It will feel like reading a new alphabet: slow and effortful. Five minutes a day is enough.",
+          "sound": "Play what you read, then check by ear: does it sound like the tune you expected?",
+          "demos": [],
+          "watch": [
+            [
+              "How to read sheet music, treble and bass clef",
+              "how to read sheet music piano treble bass clef beginner"
+            ]
+          ]
         }
       ],
       "drills": [
         {
           "title": "Thumb-under preparation",
           "description": "Right hand: play C with 1, D with 2, E with 3, then pass the thumb under to F while finger 3 is still holding E. Repeat the passing motion alone 10 times. Mirror it descending (finger 3 over the thumb).",
-          "target": "Thumb passes with no wrist jump or elbow flare, 10 times clean."
+          "target": "Thumb passes with no wrist jump or elbow flare, 10 times clean.",
+          "plain": "To play more than 5 notes in a row, your thumb tucks under your hand to reach the next key. This drill practises just that tuck.",
+          "feel": "The thumb travels under the palm early and quietly, while finger 3 is still holding its key. Your elbow should not swing out and your wrist should not bump up.",
+          "demos": [
+            [
+              "thumb-under",
+              "C scale, one octave up and down"
+            ]
+          ],
+          "watch": [
+            [
+              "Thumb under technique, piano scales",
+              "thumb under technique piano scales slow"
+            ]
+          ]
         },
         {
           "title": "One-octave scales",
           "description": "C, G, D and F major, one octave, hands separately, standard fingering (RH 1-2-3-1-2-3-4-5 for C, G, D). Then hands together in C and G.",
-          "target": "Hands separately 80 BPM eighths; hands together 60 BPM eighths."
+          "target": "Hands separately 80 BPM eighths; hands together 60 BPM eighths.",
+          "plain": "Play the major scales of C, G, D and F up and down using standard fingering, first each hand alone, then together.",
+          "feel": "Smooth and even, like a ball rolling down stairs. No bumps where the thumb crosses.",
+          "demos": [
+            [
+              "thumb-under",
+              "C scale, one octave up and down"
+            ],
+            [
+              "g-major",
+              "G major scale (with F#)"
+            ]
+          ],
+          "watch": [
+            [
+              "C major scale fingering, hands together",
+              "C major scale fingering hands together beginner"
+            ]
+          ]
         },
         {
           "title": "Hanon No. 1 in rhythms",
           "description": "Play Hanon exercise 1 (C to A ascending pattern) slowly, then vary the rhythm: straight eighths, long-short dotted, short-long, then triplets. The varied rhythms stop you from playing on autopilot.",
-          "target": "Each rhythm at 60 BPM, hands separately, then together."
+          "target": "Each rhythm at 60 BPM, hands separately, then together.",
+          "plain": "Hanon is a classic finger exercise. You play the same pattern in different rhythms so your fingers cannot coast on autopilot.",
+          "feel": "Each rhythm makes a different finger feel 'heavy'. That shifts the work around your hand evenly.",
+          "demos": [
+            [
+              "hanon",
+              "Hanon No. 1, first bars, straight"
+            ],
+            [
+              "hanon-dot",
+              "Same, in long-short rhythm"
+            ]
+          ],
+          "watch": [
+            [
+              "Hanon exercise 1 with rhythms",
+              "Hanon exercise 1 rhythm variations piano"
+            ]
+          ]
         },
         {
           "title": "1-5-8 shell changes",
           "description": "LH plays 1-5-8 shells on C, G, A and F, held for 4 beats each, moving without looking down. Then pulse the shell on every beat.",
-          "target": "16 bars at 70 BPM without looking at the left hand."
+          "target": "16 bars at 70 BPM without looking at the left hand.",
+          "plain": "Move the left-hand shell between C, G, A and F without looking down.",
+          "feel": "Your hand keeps the same shape, like a stamp, and just shifts along. Use touch and the black-key groups to find your landing spot.",
+          "demos": [
+            [
+              "shells",
+              "Shells moving C, G, A, F"
+            ]
+          ],
+          "watch": [
+            [
+              "Left hand root fifth octave practice",
+              "left hand root fifth octave piano"
+            ]
+          ]
         },
         {
           "title": "Two-hand engine",
           "description": "LH holds the shell for a whole bar; RH plays a simple melody in quarter notes. Then LH plays the root on beat 1 and the fifth+octave on beat 3 while RH continues.",
-          "target": "8 bars at 66 BPM, melody steady while the left hand moves."
+          "target": "8 bars at 66 BPM, melody steady while the left hand moves.",
+          "plain": "Left hand holds or pulses the shell while the right hand plays a tune on top.",
+          "feel": "At first, whenever the left hand moves, the right hand will hiccup. Slow down until it stops happening.",
+          "demos": [
+            [
+              "engine",
+              "Melody over a left-hand shell"
+            ]
+          ],
+          "watch": [
+            [
+              "Playing melody and chords together",
+              "play melody right hand chords left hand beginner"
+            ]
+          ]
         }
       ],
       "dailyPractice": [
@@ -357,64 +787,273 @@
         {
           "title": "Triads: root, 3rd, 5th",
           "explanation": "Stack every other note: C–E–G. Major triad = major 3rd + minor 3rd (4 + 3 semitones). Minor = minor 3rd + major 3rd (3 + 4). Diminished = 3 + 3. The 3rd alone decides happy or sad colour.",
-          "bridge": "C major triad = Sa Ga Pa. C minor = Sa komal Ga Pa. Changing one swara from shuddha to komal is the whole difference."
+          "bridge": "C major triad = Sa Ga Pa. C minor = Sa komal Ga Pa. Changing one swara from shuddha to komal is the whole difference.",
+          "plain": "A triad is a 3-note chord. Pick a note (root), skip one white key, play the next (3rd), skip one, play the next (5th). C E G is C major. Lower the middle note by one semitone (E to Eb) and you get C minor. That single middle note decides happy or sad.",
+          "feel": "Fingers 1, 3 and 5 on C, E, G. To go minor, your middle finger slides down onto the black key. Nothing else moves.",
+          "sound": "Major sounds bright and settled. Minor sounds soft, sad or serious. Diminished sounds tense and spooky, like something is about to happen.",
+          "demos": [
+            [
+              "triad-types",
+              "C major, C minor, C diminished"
+            ]
+          ],
+          "watch": [
+            [
+              "Major and minor triads explained",
+              "major minor triads piano explained beginner"
+            ]
+          ]
         },
         {
           "title": "Inversions and voice leading",
           "explanation": "Root position: C–E–G. 1st inversion: E–G–C. 2nd inversion: G–C–E. Choose the inversion that keeps common notes still and moves the others by a step. C to F becomes C–E–G to C–F–A: only two fingers move.",
-          "bridge": "Think of it like moving between swaras in a melody by the nearest step. Good voice leading is 'chord melody' that a singer could follow."
+          "bridge": "Think of it like moving between swaras in a melody by the nearest step. Good voice leading is 'chord melody' that a singer could follow.",
+          "plain": "An inversion is the same chord with its notes stacked in a different order. C E G, E G C and G C E are all C major. You choose whichever one keeps your hand close to the next chord, so you never jump.",
+          "feel": "Root position looks like a snowman on the keys (evenly spaced). Inversions have one bigger gap. Changing chords with good inversions feels like your hand barely moves; only one or two fingers shift.",
+          "sound": "Jumping root-position chords sound choppy, as if someone is moving furniture. Nearest inversions sound smooth, like a choir singing together.",
+          "demos": [
+            [
+              "inversions",
+              "C root, 1st inversion, 2nd inversion"
+            ],
+            [
+              "vl-bad",
+              "C F G C, all root position (jumpy)"
+            ],
+            [
+              "vl-good",
+              "C F G C, nearest inversions (smooth)"
+            ]
+          ],
+          "watch": [
+            [
+              "Chord inversions made easy",
+              "chord inversions piano made easy beginner"
+            ],
+            [
+              "Voice leading for beginners",
+              "piano voice leading beginner smooth chord changes"
+            ]
+          ]
         },
         {
           "title": "The diatonic chord family",
           "explanation": "Build a triad on each note of the major scale: I ii iii IV V vi vii°. In C: C Dm Em F G Am Bdim. Major chords sit on 1, 4, 5; minor on 2, 3, 6; diminished on 7. Most songs in a key use only these.",
-          "bridge": "Chords on Sa, Ma and Pa are major; chords on Re, Ga and Dha are minor. This is why 'Sa–Ma–Pa' bass lines sound so complete."
+          "bridge": "Chords on Sa, Ma and Pa are major; chords on Re, Ga and Dha are minor. This is why 'Sa–Ma–Pa' bass lines sound so complete.",
+          "plain": "Build a triad on every note of the C major scale using only white keys and you get the 7 chords that 'belong' to C: C, Dm, Em, F, G, Am and Bdim. Most songs in C use only these. So if a song is in C, the chord you are hunting for is almost always one of these seven.",
+          "feel": "Your hand keeps the same triad shape and just walks up the white keys.",
+          "sound": "Played in a row, you hear bright and dark chords alternating. C, F and G are the brightest and most stable.",
+          "demos": [
+            [
+              "diatonic",
+              "The 7 chords of C: C Dm Em F G Am Bdim C"
+            ]
+          ],
+          "watch": [
+            [
+              "Chords in a key explained",
+              "diatonic chords in a key explained piano beginner"
+            ]
+          ]
         },
         {
           "title": "Natural minor",
           "explanation": "W H W W H W W. A natural minor (A B C D E F G) shares the same notes as C major, starting on A. Its chord family: i ii° III iv v VI VII.",
-          "bridge": "Natural minor = Asavari thaat: komal Ga, komal Dha, komal Ni. With Sa = A, that is the white keys from A."
+          "bridge": "Natural minor = Asavari thaat: komal Ga, komal Dha, komal Ni. With Sa = A, that is the white keys from A.",
+          "plain": "Start on A and play only white keys up to the next A. That is A minor. It uses exactly the same keys as C major, but with A as home, so it sounds sad instead of bright.",
+          "feel": "Same white keys as Phase 1. The only change is where your hand calls home.",
+          "sound": "It sounds melancholy and calm. Ending on A feels 'home but sad'.",
+          "demos": [
+            [
+              "a-minor",
+              "A natural minor"
+            ]
+          ],
+          "watch": [
+            [
+              "Natural minor scale on piano",
+              "natural minor scale piano A minor explained"
+            ]
+          ]
         },
         {
           "title": "Harmonic minor and Für Elise",
           "explanation": "Raise the 7th of natural minor: A B C D E F G#. This creates a strong pull back to the tonic and makes the V chord major (E major in A minor). Für Elise's famous E–D#–E figure is this leading-note pull, seen from E.",
-          "bridge": "Harmonic minor = Sa Re komal Ga Ma Pa komal Dha shuddha Ni, the swaras of raag Kirwani. If you have heard Kirwani, you already know this colour."
+          "bridge": "Harmonic minor = Sa Re komal Ga Ma Pa komal Dha shuddha Ni, the swaras of raag Kirwani. If you have heard Kirwani, you already know this colour.",
+          "plain": "Take A minor and raise the 7th note (G) by one semitone to G#. That one change creates a strong pull back up to A. Für Elise's famous opening (E D# E D# E) is built on exactly this kind of pull.",
+          "feel": "Your ring or middle finger reaches for a black key near the top of the scale. In Für Elise the hand rocks between two neighbouring keys, so keep the wrist loose.",
+          "sound": "It sounds exotic, a little Middle Eastern or like raag Kirwani. Listen to the Für Elise button for the famous rocking pair of notes.",
+          "demos": [
+            [
+              "a-harmonic",
+              "A harmonic minor (G#: the Kirwani colour)"
+            ],
+            [
+              "fur-elise",
+              "Für Elise, opening"
+            ]
+          ],
+          "watch": [
+            [
+              "Für Elise slow tutorial with hands visible",
+              "fur elise slow piano tutorial hands beginner part 1"
+            ],
+            [
+              "Harmonic minor scale explained",
+              "harmonic minor scale piano explained"
+            ]
+          ]
         },
         {
           "title": "Lead sheets vs staff notation",
           "explanation": "A lead sheet gives melody plus chord symbols; you invent the accompaniment. Staff notation tells you every note. Learn both: lead sheets for songs, staff for classical pieces. This phase, read Für Elise's A section slowly from the staff.",
-          "bridge": "Bollywood keyboard players usually work from lead sheets or by ear. Classical pianists read staff. You will do both."
+          "bridge": "Bollywood keyboard players usually work from lead sheets or by ear. Classical pianists read staff. You will do both.",
+          "plain": "A lead sheet shows only the melody and chord names above it; you make up the left hand yourself. Staff notation (full sheet music) writes every single note. Pop and film songs are usually learnt from lead sheets or by ear. Classical pieces are read from full notation.",
+          "feel": "Lead sheets feel free and creative. Full notation feels precise, like following a recipe exactly.",
+          "sound": "Two people reading the same lead sheet will sound different. Two people reading Für Elise should sound nearly the same.",
+          "demos": [],
+          "watch": [
+            [
+              "How to read a lead sheet",
+              "how to read a lead sheet piano beginner"
+            ]
+          ]
         },
         {
           "title": "Dynamics and the sustain pedal",
           "explanation": "pp (very soft), p, mf, f (loud). On a digital piano these come only from key speed, so velocity sensitivity matters. Sustain pedal: press after the chord sounds, lift exactly when the next chord sounds, press again ('legato pedalling').",
-          "bridge": "Indian music uses dynamics through the voice and instruments. Here you produce them with key speed. Try playing the same swara at four volumes."
+          "bridge": "Indian music uses dynamics through the voice and instruments. Here you produce them with key speed. Try playing the same swara at four volumes.",
+          "plain": "Dynamics means loud and soft. On a keyboard, volume comes from how fast the key goes down, not how hard you press after it is down. The sustain pedal keeps notes ringing after you lift your fingers.",
+          "feel": "Soft: let the finger sink slowly from close to the key. Loud: drop the arm weight from a little height, quickly. Pedal: press the pedal just after the new chord sounds, and lift-and-press again as the next chord sounds. Your foot moves a moment after your hands.",
+          "sound": "Soft and loud on the same notes give completely different moods. Good pedalling sounds smooth and joined. Bad pedalling sounds blurred and muddy, or has small gaps.",
+          "demos": [
+            [
+              "dynamics",
+              "Same notes: very soft (pp), then loud (f)"
+            ],
+            [
+              "crescendo",
+              "Crescendo: soft growing to loud"
+            ]
+          ],
+          "watch": [
+            [
+              "How to use the sustain pedal (legato pedalling)",
+              "how to use sustain pedal piano legato pedaling beginner"
+            ],
+            [
+              "Playing soft and loud on piano",
+              "piano dynamics control soft loud technique beginner"
+            ]
+          ]
         }
       ],
       "drills": [
         {
           "title": "Inversion ladder",
           "description": "RH plays C root, 1st, 2nd inversion and back up the keyboard, then the same for F, G and Am. Say the inversion name as you play it.",
-          "target": "All four chords, up and down two octaves, at 72 BPM half notes, eyes off hands for the second octave."
+          "target": "All four chords, up and down two octaves, at 72 BPM half notes, eyes off hands for the second octave.",
+          "plain": "Climb up the keyboard playing the three inversions of a chord one after another, saying their names.",
+          "feel": "Your hand changes shape slightly each time: even spacing, then a gap at the top, then a gap at the bottom.",
+          "demos": [
+            [
+              "inversions",
+              "C root, 1st inversion, 2nd inversion"
+            ]
+          ],
+          "watch": [
+            [
+              "Chord inversion exercise",
+              "chord inversion exercise piano up and down"
+            ]
+          ]
         },
         {
           "title": "Nearest-voicing changes",
           "description": "Play I–vi–IV–V (C–Am–F–G) with RH inversions that move by the least distance. LH plays root notes only.",
-          "target": "Loop for 2 minutes at 80 BPM with no stops and no RH jumps larger than 2 keys."
+          "target": "Loop for 2 minutes at 80 BPM with no stops and no RH jumps larger than 2 keys.",
+          "plain": "Loop C, Am, F, G with the right hand choosing whichever inversion is closest each time.",
+          "feel": "Your right hand should feel like it is barely moving; only one or two fingers step each change.",
+          "demos": [
+            [
+              "vl-bad",
+              "C F G C, all root position (jumpy)"
+            ],
+            [
+              "vl-good",
+              "C F G C, nearest inversions (smooth)"
+            ]
+          ],
+          "watch": [
+            [
+              "Smooth chord changes with inversions",
+              "smooth chord changes inversions piano beginner"
+            ]
+          ]
         },
         {
           "title": "LH broken-chord engines",
           "description": "Pattern A: 1-5-8-5 (root, fifth, octave, fifth) in eighths. Pattern B: Alberti 1-5-3-5 (C–G–E–G). Apply each to C, F, G, Am.",
-          "target": "Each pattern 16 bars at 70 BPM, even eighths."
+          "target": "Each pattern 16 bars at 70 BPM, even eighths.",
+          "plain": "Instead of holding a chord, the left hand plays its notes one at a time in a repeating pattern.",
+          "feel": "The hand stays in one shape and rocks gently from pinky to thumb. Keep the wrist loose.",
+          "demos": [
+            [
+              "root-five-oct",
+              "Pattern 1-5-8-5 under C and F"
+            ],
+            [
+              "alberti",
+              "Alberti bass under C, F, G, C"
+            ]
+          ],
+          "watch": [
+            [
+              "Alberti bass for beginners",
+              "alberti bass pattern piano beginner"
+            ],
+            [
+              "Easy left hand patterns",
+              "easy left hand piano patterns beginners"
+            ]
+          ]
         },
         {
           "title": "Dynamic ladder",
           "description": "Play a C major five-finger pattern four times: pp, p, mf, f. Then a crescendo (soft to loud) within one pass, then a diminuendo.",
-          "target": "Four clearly different levels that someone listening could name."
+          "target": "Four clearly different levels that someone listening could name.",
+          "plain": "Play the same pattern four times, each one louder than before. Then grow from soft to loud within one pass.",
+          "feel": "Soft: fingers close to the keys, slow press. Loud: drop arm weight quickly. Pressing harder after the key is down does nothing.",
+          "demos": [
+            [
+              "dynamics",
+              "Same notes: very soft (pp), then loud (f)"
+            ],
+            [
+              "crescendo",
+              "Crescendo: soft growing to loud"
+            ]
+          ],
+          "watch": [
+            [
+              "Dynamics exercise on digital piano",
+              "piano dynamics exercise digital piano velocity"
+            ]
+          ]
         },
         {
           "title": "Pedal timing",
           "description": "Play C–F–G–C in RH chords, one per bar, and change the pedal on each chord: chord down, pedal up-then-down immediately after.",
-          "target": "No blur between chords and no gap of silence, recorded and checked."
+          "target": "No blur between chords and no gap of silence, recorded and checked.",
+          "plain": "Change the sustain pedal on every chord so the sound stays joined without blurring.",
+          "feel": "Hands down, then foot up-and-down a split second later. It feels backwards at first, like patting your head and rubbing your tummy.",
+          "demos": [],
+          "watch": [
+            [
+              "Legato pedalling exercise",
+              "legato pedaling exercise piano beginner"
+            ]
+          ]
         }
       ],
       "dailyPractice": [
@@ -511,64 +1150,299 @@
         {
           "title": "Sixteenth notes and syncopation",
           "explanation": "Count '1 e & a'. Syncopation means accenting the 'off' parts of the beat, such as the '&' or 'a'. A note that starts before the beat and holds over it is called an anticipation, very common in pop melodies.",
-          "bridge": "Laykari is playing with subdivisions inside a matra: dugun (2 per matra), tigun (3), chaugun (4). Chaugun is sixteenth notes."
+          "bridge": "Laykari is playing with subdivisions inside a matra: dugun (2 per matra), tigun (3), chaugun (4). Chaugun is sixteenth notes.",
+          "plain": "Sixteenth notes split one beat into four ('1 e and a'). Syncopation means a note lands slightly before or between the main beats, instead of right on them. That 'off' placement is what makes modern music feel groovy instead of stiff.",
+          "feel": "Sixteenths feel like fast, light fingers staying close to the keys. Syncopation feels like 'jumping in early' while the pulse keeps going in your body.",
+          "sound": "Compare the two buttons. In the second, the last note arrives early and hangs over the beat. It instantly sounds more like a pop song.",
+          "demos": [
+            [
+              "sixteenths",
+              "Sixteenth notes: four per beat"
+            ],
+            [
+              "on-beat",
+              "Melody on the beat"
+            ],
+            [
+              "anticipation",
+              "Same melody, last note arrives early (syncopation)"
+            ]
+          ],
+          "watch": [
+            [
+              "Syncopation explained on piano",
+              "syncopation explained piano beginner"
+            ]
+          ]
         },
         {
           "title": "The 3-3-2 groove",
           "explanation": "Split 8 eighth notes as 3+3+2: accents on 1, the '&' of 2, and 4. It is the tresillo rhythm under reggaeton, much pop, and many Hindi film songs.",
-          "bridge": "Keherwa's 8 matras grouped 3+3+2. Clap it while saying 'Dha – – Dha – – Dha –' to feel it."
+          "bridge": "Keherwa's 8 matras grouped 3+3+2. Clap it while saying 'Dha – – Dha – – Dha –' to feel it.",
+          "plain": "Count 8 quick beats and accent beats 1, 4 and 7: ONE two three FOUR five six SEV-en eight. That 3+3+2 pattern is the heartbeat under countless pop, reggaeton and Hindi film songs.",
+          "feel": "It feels like a gentle push and pull, a bit like a dholak groove. Clap it before you play it.",
+          "sound": "Listen for the 'DUM - - DUM - - DUM -' pattern. Once you hear it, you will notice it everywhere.",
+          "demos": [
+            [
+              "tresillo",
+              "3-3-2 groove"
+            ]
+          ],
+          "watch": [
+            [
+              "3-3-2 piano pop rhythm pattern",
+              "3 3 2 rhythm piano pop accompaniment pattern"
+            ]
+          ]
         },
         {
           "title": "Taal to time-signature map",
           "explanation": "Keherwa (8) feels like 4/4. Dadra (6) like 6/8. Rupak (7: 3+2+2) like 7/8, starting on a khali (empty) beat. Teentaal (16: 4+4+4+4) like four bars of 4/4.",
-          "bridge": "Taal also has tali (clap) and khali (wave) beats that mark the cycle's shape. Western bars mark only the downbeat. Learn the theka bols for Keherwa and Dadra so you can feel where sam lands."
+          "bridge": "Taal also has tali (clap) and khali (wave) beats that mark the cycle's shape. Western bars mark only the downbeat. Learn the theka bols for Keherwa and Dadra so you can feel where sam lands.",
+          "plain": "Each taal has a Western 'cousin': Keherwa is like 4/4, Dadra like 6/8, Rupak like 7/8, Teentaal like four bars of 4/4. Taals also have tali (clapped) and khali (empty, waved) beats that show you where you are in the cycle.",
+          "feel": "Recite the bols out loud while tapping. Your mouth keeps the cycle, your hand keeps the pulse.",
+          "sound": "Rupak sounds slightly lopsided, because it has 7 beats. Teentaal is long and spacious. Khali beats are played softer, so the cycle 'breathes'.",
+          "demos": [
+            [
+              "keherwa",
+              "Keherwa: 8 matras, sam loud, khali (5) softer"
+            ],
+            [
+              "dadra",
+              "Dadra: 6 matras, 3 + 3"
+            ],
+            [
+              "rupak",
+              "Rupak: 7 matras (3 + 2 + 2), starts on khali"
+            ],
+            [
+              "teentaal",
+              "Teentaal: 16 matras (4 + 4 + 4 + 4)"
+            ]
+          ],
+          "watch": [
+            [
+              "Rupak taal explained",
+              "rupak taal 7 beats explained tabla"
+            ],
+            [
+              "Teentaal for beginners",
+              "teentaal 16 beats explained beginners"
+            ]
+          ]
         },
         {
           "title": "Suspended and add9 chords",
           "explanation": "Sus2: replace the 3rd with the 2nd (C–D–G). Sus4: replace with the 4th (C–F–G). Add9: keep the 3rd and add the 9th (C–E–G–D). These are open and ambiguous, neither major nor minor.",
-          "bridge": "Csus2 = Sa Re Pa, Csus4 = Sa Ma Pa. Both avoid Ga, so they sit well under melodies whose Ga is ornamented or ambiguous. You hear these open voicings constantly in A.R. Rahman's and Pritam's arrangements."
+          "bridge": "Csus2 = Sa Re Pa, Csus4 = Sa Ma Pa. Both avoid Ga, so they sit well under melodies whose Ga is ornamented or ambiguous. You hear these open voicings constantly in A.R. Rahman's and Pritam's arrangements.",
+          "plain": "A sus chord swaps the middle note (the 3rd) for its neighbour. Sus2 uses the note below (Re), sus4 the note above (Ma). Because the 3rd is gone, the chord is neither happy nor sad. Add9 keeps the normal chord and adds a sparkly Re on top.",
+          "feel": "Same hand shape as a triad. Only the middle finger moves one or two keys.",
+          "sound": "Sus chords sound open, floating and a bit dreamy, very common in A.R. Rahman-style intros. Sus4 sounds like it wants to 'settle' back down to the normal chord.",
+          "demos": [
+            [
+              "sus",
+              "C, Csus2, Csus4, Cadd9"
+            ],
+            [
+              "sus-resolve",
+              "Csus4 settling to C"
+            ]
+          ],
+          "watch": [
+            [
+              "Sus2, sus4 and add9 chords explained",
+              "sus2 sus4 add9 chords piano explained beginner"
+            ]
+          ]
         },
         {
           "title": "Pentatonic scales and ragas",
           "explanation": "Major pentatonic: 1 2 3 5 6 (C D E G A). Minor pentatonic: 1 b3 4 5 b7. Five-note scales have no semitone clashes, which is why they are safe for improvising.",
-          "bridge": "Major pentatonic = raag Bhupali (Sa Re Ga Pa Dha). Raag Malkauns (Sa komal Ga Ma komal Dha komal Ni) is also pentatonic but drops Pa, so it is not the Western minor pentatonic. A raga is more than its scale: it has fixed movement (aroh/avroh) and characteristic phrases (pakad)."
+          "bridge": "Major pentatonic = raag Bhupali (Sa Re Ga Pa Dha). Raag Malkauns (Sa komal Ga Ma komal Dha komal Ni) is also pentatonic but drops Pa, so it is not the Western minor pentatonic. A raga is more than its scale: it has fixed movement (aroh/avroh) and characteristic phrases (pakad).",
+          "plain": "A pentatonic scale has only 5 notes. Because it has no tight semitone steps, nothing clashes, which makes it perfect for improvising. Raag Bhupali uses the same 5 notes as the major pentatonic. But a raga is more than its notes: it has set ways of moving up and down and signature phrases.",
+          "feel": "Your hand skips some keys. It feels easy to wander around without hitting a 'wrong' note.",
+          "sound": "Bhupali sounds peaceful and open. Malkauns sounds deep, serious and night-time.",
+          "demos": [
+            [
+              "bhupali",
+              "Raag Bhupali (= major pentatonic) over a drone"
+            ],
+            [
+              "malkauns",
+              "Raag Malkauns over a drone"
+            ]
+          ],
+          "watch": [
+            [
+              "Raag Bhupali on keyboard / harmonium",
+              "raag bhupali on harmonium keyboard aroh avroh"
+            ],
+            [
+              "Raag Malkauns explained",
+              "raag malkauns explained aroh avroh pakad"
+            ]
+          ]
         },
         {
           "title": "Ornaments on a fixed-pitch keyboard",
           "explanation": "A keyboard cannot slide pitch smoothly, so you imply ornaments: grace note (a quick note before the main note), turn (note above, note, note below, note), and the pitch-bend wheel for slides.",
-          "bridge": "Kan swar = grace note. Murki = a quick turn-like cluster. Meend (glide) and andolan (slow oscillation) need the pitch-bend wheel, set to a range of 2 semitones, or are implied by a quick chromatic grace."
+          "bridge": "Kan swar = grace note. Murki = a quick turn-like cluster. Meend (glide) and andolan (slow oscillation) need the pitch-bend wheel, set to a range of 2 semitones, or are implied by a quick chromatic grace.",
+          "plain": "Indian singers slide and decorate notes. A keyboard cannot slide, so you suggest the decoration instead. Kan swar is a very quick touch of a neighbouring note just before the main note. Murki is a fast little turn of 3 or 4 notes. For a true slide (meend), use the pitch-bend wheel on the left of your keyboard.",
+          "feel": "The grace note is a light flick, not a full press. Keep your fingertip touching the key surface. The main note gets the weight.",
+          "sound": "Compare plain notes with the same notes plus kan swar. The second sounds much more like a singer, much more 'Indian'.",
+          "demos": [
+            [
+              "kan-plain",
+              "Plain notes"
+            ],
+            [
+              "kan",
+              "Same notes with kan swar (grace notes)"
+            ],
+            [
+              "murki",
+              "Murki (quick turn) landing on Pa"
+            ]
+          ],
+          "watch": [
+            [
+              "Kan swar and murki on harmonium/keyboard",
+              "kan swar murki harmonium keyboard tutorial"
+            ],
+            [
+              "Using the pitch bend wheel for meend",
+              "pitch bend wheel keyboard indian meend"
+            ]
+          ]
         },
         {
           "title": "Drone and pedal point",
           "explanation": "A pedal point is a bass note held while the chords above change. It creates tension and release without the bass moving.",
-          "bridge": "This is the tanpura principle applied to harmony. A low Sa–Pa held under changing RH chords gives an instantly 'Indian classical' atmosphere."
+          "bridge": "This is the tanpura principle applied to harmony. A low Sa–Pa held under changing RH chords gives an instantly 'Indian classical' atmosphere.",
+          "plain": "A drone is a note that stays the same while everything else changes, like the tanpura holding Sa and Pa. In Western terms, holding a low note under changing chords is called a pedal point.",
+          "feel": "Hold the low C and G with the left hand (or the pedal) and let the right hand move freely above.",
+          "sound": "It immediately sounds calm, spacious and 'classical Indian'. Notice how some chords feel tense against the drone and others feel at rest.",
+          "demos": [
+            [
+              "pedal-point",
+              "Chords change, low Sa-Pa stays"
+            ]
+          ],
+          "watch": [
+            [
+              "Tanpura drone practice explained",
+              "how to practice with tanpura drone sa pa beginners"
+            ]
+          ]
         }
       ],
       "drills": [
         {
           "title": "Ballad arpeggio engine",
           "description": "LH: root–5th–octave–10th (C–G–C–E) in eighths, or root–5th–octave–5th. Run it on C–G–Am–F until you can talk while playing it.",
-          "target": "32 bars at 80 BPM while counting aloud or holding a conversation."
+          "target": "32 bars at 80 BPM while counting aloud or holding a conversation.",
+          "plain": "The left hand plays a flowing pattern of chord notes up and down. This is the classic 'emotional ballad' sound.",
+          "feel": "The hand opens wide and the wrist rotates slightly as you go up and back. It should feel like a wave, not like separate pokes.",
+          "demos": [
+            [
+              "ballad",
+              "Ballad arpeggio: C G Am F"
+            ]
+          ],
+          "watch": [
+            [
+              "Ballad left hand arpeggio pattern",
+              "ballad left hand arpeggio pattern piano pop"
+            ]
+          ]
         },
         {
           "title": "Syncopated RH over steady LH",
           "description": "LH plays steady quarter-note roots. RH plays a 3-3-2 pattern on chord tones, then a melody with anticipations (notes on the '&' of 4 tied over the bar line).",
-          "target": "16 bars at 76 BPM, metronome on beats 2 and 4."
+          "target": "16 bars at 76 BPM, metronome on beats 2 and 4.",
+          "plain": "Left hand keeps a plain, steady beat. Right hand plays rhythms that land between those beats.",
+          "feel": "You will feel your left hand wanting to copy the right hand. Keep it boring and steady, like a clock.",
+          "demos": [
+            [
+              "tresillo",
+              "3-3-2 groove"
+            ],
+            [
+              "anticipation",
+              "Same melody, last note arrives early (syncopation)"
+            ]
+          ],
+          "watch": [
+            [
+              "Hand independence, syncopation exercise",
+              "piano hand independence syncopation exercise"
+            ]
+          ]
         },
         {
           "title": "3:2 and 3:4 polyrhythm",
           "description": "LH plays 2 even notes per beat, RH 3 even notes in the same time. Say 'pass the gold-en but-ter' to get the composite rhythm. Then try 3 against 4.",
-          "target": "3:2 for 30 seconds at 60 BPM per beat, steady."
+          "target": "3:2 for 30 seconds at 60 BPM per beat, steady.",
+          "plain": "One hand plays 3 even notes while the other plays 2 even notes in the same time. Say 'pass the gol-den but-ter' to get the combined rhythm.",
+          "feel": "It feels like your brain is splitting in two. Tap it on a table first. It suddenly clicks after a few days.",
+          "demos": [
+            [
+              "poly32",
+              "3 against 2"
+            ],
+            [
+              "poly34",
+              "3 against 4"
+            ]
+          ],
+          "watch": [
+            [
+              "3 against 2 polyrhythm explained",
+              "3 against 2 polyrhythm explained piano pass the golden butter"
+            ]
+          ]
         },
         {
           "title": "Ornament ladder",
           "description": "On a slow melody, add kan swar (grace note from the note above) to every long note, then a murki (4-note turn) on cadences. Fingers stay close to the keys; the ornament is light and the main note is louder.",
-          "target": "Ornament + main note sound as one gesture at 70 BPM."
+          "target": "Ornament + main note sound as one gesture at 70 BPM.",
+          "plain": "Add grace notes (kan swar) and quick turns (murki) to a slow melody.",
+          "feel": "The ornament is a light flick with the fingertip staying on the key surface. If it feels heavy or clumsy, lift your fingers less.",
+          "demos": [
+            [
+              "kan",
+              "Same notes with kan swar (grace notes)"
+            ],
+            [
+              "murki",
+              "Murki (quick turn) landing on Pa"
+            ]
+          ],
+          "watch": [
+            [
+              "Ornaments in Indian music on keyboard",
+              "kan swar murki khatka on keyboard harmonium"
+            ]
+          ]
         },
         {
           "title": "Taal clap-and-play",
           "description": "Say Keherwa bols aloud (Dha Ge Na Ti Na Ke Dhi Na) while the LH plays roots on matras 1 and 5. Then Dadra (Dha Dhi Na Dha Ti Na) with roots on 1 and 4.",
-          "target": "4 cycles of each taal, voice and hand never drifting apart."
+          "target": "4 cycles of each taal, voice and hand never drifting apart.",
+          "plain": "Say the taal's bols out loud while your left hand plays bass notes on specific beats.",
+          "feel": "Like walking and talking at the same time. If your voice and hand drift apart, slow down.",
+          "demos": [
+            [
+              "taal-groove",
+              "Keherwa with bass on matras 1 and 5"
+            ]
+          ],
+          "watch": [
+            [
+              "Keherwa theka for beginners",
+              "keherwa theka bols tabla lesson beginners"
+            ]
+          ]
         }
       ],
       "dailyPractice": [
@@ -665,64 +1539,295 @@
         {
           "title": "Seventh chords",
           "explanation": "Add another third on top of a triad. maj7 (C–E–G–B), dominant 7 (C–E–G–Bb), m7 (C–Eb–G–Bb), half-diminished m7b5 (B–D–F–A). In a major key: Imaj7 ii7 iii7 IVmaj7 V7 vi7 viiø7.",
-          "bridge": "Cmaj7 = Sa Ga Pa Ni; C7 = Sa Ga Pa komal Ni. The shuddha vs komal Ni decides whether the chord rests (maj7) or pulls to Ma (dominant 7)."
+          "bridge": "Cmaj7 = Sa Ga Pa Ni; C7 = Sa Ga Pa komal Ni. The shuddha vs komal Ni decides whether the chord rests (maj7) or pulls to Ma (dominant 7).",
+          "plain": "A seventh chord is a triad with one more note stacked on top. The type of that extra note changes the mood. Major 7 sounds soft and dreamy. Dominant 7 (C7) sounds restless and wants to move. Minor 7 sounds mellow. Half-diminished sounds dark and unresolved.",
+          "feel": "Four fingers down at once (usually 1, 2 or 3, 4 or 5). It will feel crowded at first.",
+          "sound": "Listen to C7 followed by F. The first chord leans forward and the second feels like arriving home.",
+          "demos": [
+            [
+              "sevenths",
+              "Cmaj7, C7, Cm7, Bm7b5"
+            ],
+            [
+              "dom-pull",
+              "C7 pulling to F"
+            ]
+          ],
+          "watch": [
+            [
+              "Seventh chords explained simply",
+              "seventh chords explained piano maj7 dom7 min7 beginner"
+            ]
+          ]
         },
         {
           "title": "Modes and thaats",
           "explanation": "Each mode starts the major scale from a different note. Ionian (1), Dorian (2), Phrygian (3), Lydian (4), Mixolydian (5), Aeolian (6), Locrian (7). Hear each against a drone on its own root.",
-          "bridge": "Ionian = Bilawal. Dorian = Kafi. Phrygian = Bhairavi. Lydian = Kalyan (raag Yaman). Mixolydian = Khamaj. Aeolian = Asavari. Thaats such as Bhairav, Poorvi, Marwa and Todi have no standard Western mode name, because they use augmented 2nds."
+          "bridge": "Ionian = Bilawal. Dorian = Kafi. Phrygian = Bhairavi. Lydian = Kalyan (raag Yaman). Mixolydian = Khamaj. Aeolian = Asavari. Thaats such as Bhairav, Poorvi, Marwa and Todi have no standard Western mode name, because they use augmented 2nds.",
+          "plain": "Modes are scales made by keeping the same home note but changing which notes are komal or tivra. Hindustani thaats do exactly the same thing. So Dorian and Kafi are the same scale with different names, Lydian and Kalyan (Yaman) are the same, and so on.",
+          "feel": "Same starting key each time. Only one or two fingers move to a black key.",
+          "sound": "Play each mode button over the drone. Ionian is bright. Dorian is cool and a bit folky. Phrygian sounds like Bhairavi: dark and devotional. Lydian sounds magical, like Yaman. Mixolydian sounds bluesy and folk-like (Khamaj). Aeolian is sad (Asavari).",
+          "demos": [
+            [
+              "mode-ionian",
+              "Ionian on C"
+            ],
+            [
+              "mode-dorian",
+              "Dorian on C"
+            ],
+            [
+              "mode-phrygian",
+              "Phrygian on C"
+            ],
+            [
+              "mode-lydian",
+              "Lydian on C"
+            ],
+            [
+              "mode-mixolydian",
+              "Mixolydian on C"
+            ],
+            [
+              "mode-aeolian",
+              "Aeolian on C"
+            ]
+          ],
+          "watch": [
+            [
+              "Thaat vs modes, Indian and Western",
+              "thaat vs modes indian classical western comparison"
+            ],
+            [
+              "The 7 modes explained by sound",
+              "7 modes explained by sound piano"
+            ]
+          ]
         },
         {
           "title": "Borrowed chords and the film-song lift",
           "explanation": "Borrowing chords from the parallel minor in a major key: bVI (Ab in C), bVII (Bb in C) and iv (Fm in C). They make a bright song briefly dark or nostalgic. A final chorus moved up a semitone or a tone is a classic Hindi film and pop device.",
-          "bridge": "bVII = a chord on komal Ni, bVI = a chord on komal Dha. Mixing shuddha and komal versions of a swara inside one song is common in film music, even where a strict raga would forbid it."
+          "bridge": "bVII = a chord on komal Ni, bVI = a chord on komal Dha. Mixing shuddha and komal versions of a swara inside one song is common in film music, even where a strict raga would forbid it.",
+          "plain": "In a happy major song, composers sometimes 'borrow' a chord from the sad minor version for a moment. That gives a bittersweet, nostalgic feeling. A key lift is when the last chorus jumps up a semitone or tone to feel bigger.",
+          "feel": "Your hand plays a chord with one or two black keys that 'shouldn't' be there in C.",
+          "sound": "The F minor in the middle of C, F, Fm, G, C is the moment that sounds bittersweet. The Ab to Bb to C sounds like a heroic film climax. The key lift sounds like the song suddenly 'rises'.",
+          "demos": [
+            [
+              "borrowed",
+              "C, F, Fm (borrowed), G, C"
+            ],
+            [
+              "bvi-bvii",
+              "C, Ab, Bb, C (the filmy lift)"
+            ],
+            [
+              "key-lift",
+              "Loop in C, then lifted a tone to D"
+            ]
+          ],
+          "watch": [
+            [
+              "Borrowed chords explained",
+              "borrowed chords modal interchange explained piano"
+            ],
+            [
+              "Key change in songs explained",
+              "key change truck driver modulation explained"
+            ]
+          ]
         },
         {
           "title": "Secondary dominants",
           "explanation": "A dominant 7 chord that points at a chord other than I. In C, A7 leads to Dm (it is 'V of ii'), and E7 leads to Am. It creates forward pull by borrowing a note from outside the key (C# in A7).",
-          "bridge": "A7 contains komal Re (C#) relative to Sa = C. You are briefly using a swara outside the thaat to create direction."
+          "bridge": "A7 contains komal Re (C#) relative to Sa = C. You are briefly using a swara outside the thaat to create direction.",
+          "plain": "A secondary dominant is a chord that briefly points to a chord other than home. In C, A7 points to Dm. It uses a note outside the key (C#) to create a stronger 'pull' into the next chord.",
+          "feel": "You play a chord with a black key that surprises the hand, then resolve to a familiar chord.",
+          "sound": "The A7 sounds like a small push forward, and Dm after it sounds like it was meant to come next.",
+          "demos": [
+            [
+              "secondary",
+              "C, A7 (points to Dm), Dm, G7, C"
+            ]
+          ],
+          "watch": [
+            [
+              "Secondary dominants explained simply",
+              "secondary dominants explained simply piano"
+            ]
+          ]
         },
         {
           "title": "Harmonising a raga melody",
           "explanation": "Many raga phrases clash with full Western triads. Use a drone or pedal bass, open fifths, sus chords, quartal voicings (stacked 4ths such as D–G–C), and harmonise only the long notes.",
-          "bridge": "For Yaman (all shuddha except tivra Ma), chords from C Lydian work: C, D (with F#), Em, Bm. Avoid F major, because it contains shuddha Ma, which Yaman avoids in its main movements."
+          "bridge": "For Yaman (all shuddha except tivra Ma), chords from C Lydian work: C, D (with F#), Em, Bm. Avoid F major, because it contains shuddha Ma, which Yaman avoids in its main movements.",
+          "plain": "Full Western chords often clash with raga melodies. So you keep the harmony light: a drone, open 5ths, sus chords, and chords only on the long notes. For Yaman, choose chords that contain tivra Ma (F#) and avoid the plain F.",
+          "feel": "Your left hand plays less. Many bars may have only a held Sa and Pa.",
+          "sound": "The Yaman aroh over a drone already sounds complete. The chords C, D, Em, Bm support it without fighting the F#.",
+          "demos": [
+            [
+              "yaman",
+              "Raag Yaman: aroh and avroh"
+            ],
+            [
+              "yaman-chords",
+              "Chords that suit Yaman: C, D, Em, Bm"
+            ]
+          ],
+          "watch": [
+            [
+              "Raag Yaman on keyboard",
+              "raag yaman on keyboard aroh avroh pakad tutorial"
+            ]
+          ]
         },
         {
           "title": "Voicing and touch",
           "explanation": "Voicing means one note of a chord sounds louder than the others. Put arm weight behind the finger that has the melody (usually 5 in RH) and keep the others light.",
-          "bridge": "Same principle as a singer being heard above the harmonium. The melody must always sing over the accompaniment."
+          "bridge": "Same principle as a singer being heard above the harmonium. The melody must always sing over the accompaniment.",
+          "plain": "Voicing means making one note of a chord (usually the melody on top) louder than the others, so the tune sings out over the accompaniment.",
+          "feel": "Lean the weight of your arm towards the pinky side of your right hand. The other fingers press lightly, just enough to sound.",
+          "sound": "In the first button the melody is buried and hard to follow. In the second the melody is clearly on top, like a singer over a harmonium.",
+          "demos": [
+            [
+              "voicing-flat",
+              "Melody buried (all notes equal)"
+            ],
+            [
+              "voicing-top",
+              "Melody voiced (top note louder)"
+            ]
+          ],
+          "watch": [
+            [
+              "How to voice the melody on piano",
+              "how to voice melody top note piano technique"
+            ]
+          ]
         },
         {
           "title": "Musical form and phrasing",
           "explanation": "Classical pieces have sections (A B A, rondo A B A C A). Phrases breathe: they rise to a high point and then relax. Mark the high point of each phrase in your score.",
-          "bridge": "A raga performance has its own form: alaap (free, slow), jod (pulse enters), gat or bandish (composition with taal). Both systems build tension over time and resolve to home."
+          "bridge": "A raga performance has its own form: alaap (free, slow), jod (pulse enters), gat or bandish (composition with taal). Both systems build tension over time and resolve to home.",
+          "plain": "Pieces are built in sections (A, B, then A again) and in phrases, which are like sentences. Each phrase grows towards a high point and then relaxes. Mark that high point and shape your volume towards it.",
+          "feel": "Breathe in at the start of a phrase and out at its end, as if you were singing it.",
+          "sound": "A phrase played flat sounds robotic. Shaped, it sounds like someone speaking.",
+          "demos": [
+            [
+              "crescendo",
+              "Crescendo: soft growing to loud"
+            ]
+          ],
+          "watch": [
+            [
+              "Musical phrasing for beginners",
+              "musical phrasing piano beginners explained"
+            ]
+          ]
         }
       ],
       "drills": [
         {
           "title": "Two-octave scales and arpeggios",
           "description": "All major scales on the circle of fifths (C G D A E B F# / F Bb Eb Ab Db) plus A, E and D harmonic minor, two octaves, hands together. Add the matching two-octave arpeggio.",
-          "target": "Scales at 100 BPM in eighth notes; arpeggios at 80 BPM in eighths."
+          "target": "Scales at 100 BPM in eighth notes; arpeggios at 80 BPM in eighths.",
+          "plain": "Scales and arpeggios (chord notes played one by one) covering two octaves, in every key.",
+          "feel": "Long, even runs. In arpeggios your hand stretches and the thumb travels further under, so lead with the wrist.",
+          "demos": [
+            [
+              "arp-2oct",
+              "C arpeggio, two octaves"
+            ]
+          ],
+          "watch": [
+            [
+              "Arpeggios for beginners, thumb crossing",
+              "piano arpeggios beginners two octaves technique"
+            ]
+          ]
         },
         {
           "title": "ii–V–I in all keys",
           "description": "LH roots, RH 7th chords using nearest voicings (Dm7–G7–Cmaj7). Move round the circle of fifths: Gm7–C7–Fmaj7, and so on.",
-          "target": "All 12 keys in 6 minutes without stopping, at 70 BPM."
+          "target": "All 12 keys in 6 minutes without stopping, at 70 BPM.",
+          "plain": "Play the most important chord sequence in jazz and pop (Dm7, G7, Cmaj7) and move it through all 12 keys.",
+          "feel": "The right hand moves by tiny steps between chords. If it jumps, choose a closer inversion.",
+          "demos": [
+            [
+              "ii-v-i",
+              "ii–V–I in C: Dm7, G7, Cmaj7"
+            ]
+          ],
+          "watch": [
+            [
+              "ii V I progression, beginner voicings",
+              "ii V I piano beginner voicings"
+            ]
+          ]
         },
         {
           "title": "Voicing drill",
           "description": "Hold a RH chord and play it 4 times: top note loud and others soft, then middle note loud, then bottom note loud. Then apply to the melody of your classical piece.",
-          "target": "A listener can tell which note is the melody every time."
+          "target": "A listener can tell which note is the melody every time.",
+          "plain": "Hold a chord and make a different note louder each time.",
+          "feel": "Arm weight leans to one finger while the others stay feather-light.",
+          "demos": [
+            [
+              "voicing-flat",
+              "Melody buried (all notes equal)"
+            ],
+            [
+              "voicing-top",
+              "Melody voiced (top note louder)"
+            ]
+          ],
+          "watch": [
+            [
+              "Voicing exercise for melody",
+              "piano voicing exercise melody top note"
+            ]
+          ]
         },
         {
           "title": "Raga aroh–avroh with drone",
           "description": "Yaman, then Bhairav, then Kafi (one per fortnight). Play aroh and avroh slowly, then the pakad, then 4-bar alaap-style phrases over LH Sa–Pa with pedal.",
-          "target": "Aroh, avroh and pakad from memory in Sa = C and one other key."
+          "target": "Aroh, avroh and pakad from memory in Sa = C and one other key.",
+          "plain": "Play the ascending (aroh) and descending (avroh) scale of a raga, then its signature phrase (pakad), over a Sa Pa drone.",
+          "feel": "Slow and meditative. No metronome. Let each note ring against the drone before moving.",
+          "demos": [
+            [
+              "yaman",
+              "Raag Yaman: aroh and avroh"
+            ],
+            [
+              "bhupali",
+              "Raag Bhupali (= major pentatonic) over a drone"
+            ]
+          ],
+          "watch": [
+            [
+              "Raag Yaman for beginners on keyboard",
+              "raag yaman for beginners keyboard harmonium"
+            ]
+          ]
         },
         {
           "title": "Czerny-style evenness",
           "description": "One short study from Czerny Op. 599 or Burgmüller Op. 100 per fortnight, practised in dotted rhythms first to even out the fingers.",
-          "target": "The study at a steady tempo with no rushed or delayed notes on a recording."
+          "target": "The study at a steady tempo with no rushed or delayed notes on a recording.",
+          "plain": "Short classical studies written to make your fingers even and fast.",
+          "feel": "Practise in dotted rhythms first. Then even notes feel easy and level.",
+          "demos": [
+            [
+              "hanon-dot",
+              "Same, in long-short rhythm"
+            ]
+          ],
+          "watch": [
+            [
+              "Burgmüller Op. 100 for beginners",
+              "Burgmuller op 100 no 1 tutorial slow"
+            ]
+          ]
         }
       ],
       "dailyPractice": [
@@ -819,64 +1924,268 @@
         {
           "title": "Transcribing by ear",
           "explanation": "Order of work: find the tonic (hum the note the song resolves to), then the bass line, then each chord's quality (major, minor, sus, 7th), then the melody. Use a slow-down app or YouTube's 0.75x speed.",
-          "bridge": "Finding the tonic is finding Sa, which Indian-trained ears do naturally. Treat every song as 'what is the Sa, and which swaras are komal?'"
+          "bridge": "Finding the tonic is finding Sa, which Indian-trained ears do naturally. Treat every song as 'what is the Sa, and which swaras are komal?'",
+          "plain": "Transcribing means working out a song from the recording. Do it in a fixed order: find Sa (the note the song keeps returning to), then the bass line, then whether each chord sounds major or minor, then the melody.",
+          "feel": "Lots of trial and error at first: play a note, check with the recording, adjust. It gets faster quickly.",
+          "sound": "The bass line is easier to hear than the full chord. Listen to the bass alone, then the full texture, and notice how the bass tells you most of the chord.",
+          "demos": [
+            [
+              "bass-only",
+              "Only the bass line"
+            ],
+            [
+              "full-song",
+              "Bass + chords + melody"
+            ]
+          ],
+          "watch": [
+            [
+              "How to play any song by ear",
+              "how to play any song by ear piano step by step"
+            ],
+            [
+              "Find the key of a song by ear",
+              "how to find the key of a song by ear piano"
+            ]
+          ]
         },
         {
           "title": "Number systems",
           "explanation": "Write progressions as numbers instead of letters: 1–5–6–4, 6–4–1–5. Then any song is instantly transposable. Use Roman numerals for formal analysis.",
-          "bridge": "Numbers are sargam for chords: 1 = Sa chord, 4 = Ma chord, 5 = Pa chord, 6 = Dha chord. You already think melodies in movable Sa, and now chords work the same way."
+          "bridge": "Numbers are sargam for chords: 1 = Sa chord, 4 = Ma chord, 5 = Pa chord, 6 = Dha chord. You already think melodies in movable Sa, and now chords work the same way.",
+          "plain": "Instead of writing chord names (C, G, Am, F), write their position in the key (1, 5, 6, 4). Then the same numbers work in any key, just like sargam works on any Sa.",
+          "feel": "Your hand learns the shape of '1 to 5 to 6 to 4' and can move it anywhere.",
+          "sound": "1-5-6-4 in C and in G sound like the same progression, just at a different height.",
+          "demos": [
+            [
+              "numbers-c",
+              "1-5-6-4 in C"
+            ],
+            [
+              "numbers-g",
+              "1-5-6-4 in G (same numbers, new Sa)"
+            ]
+          ],
+          "watch": [
+            [
+              "Nashville number system explained",
+              "nashville number system explained piano"
+            ]
+          ]
         },
         {
           "title": "Reharmonisation",
           "explanation": "Swap a chord for one that shares notes or function: vi for I, ii for IV, iv (minor) for IV, a secondary dominant before any chord, or a tritone substitution for V7 (Db7 for G7). Apply it in one place, usually the last chorus.",
-          "bridge": "Film composers reharmonise the same melody across a song's verses to change its mood. Recognise how much a single komal swara in the chord changes the emotion."
+          "bridge": "Film composers reharmonise the same melody across a song's verses to change its mood. Recognise how much a single komal swara in the chord changes the emotion.",
+          "plain": "Reharmonising means keeping the melody exactly the same but changing the chords underneath to change the mood.",
+          "feel": "Your right hand plays the tune you know; your left hand tries new chords that still contain the melody note.",
+          "sound": "Plain chords sound simple and happy. The reharmonised version (with Am and F minor) sounds more emotional and cinematic.",
+          "demos": [
+            [
+              "reharm-plain",
+              "Melody with plain chords"
+            ],
+            [
+              "reharm",
+              "Same melody, reharmonised (Am, C, Fm, G)"
+            ]
+          ],
+          "watch": [
+            [
+              "Reharmonisation for beginners",
+              "reharmonization for beginners piano"
+            ]
+          ]
         },
         {
           "title": "Solo-piano voicings",
           "explanation": "Spread voicings: LH root + 10th (C–E an octave up), or root + 5th + 10th. RH plays melody on top with 2–3 chord tones underneath. Keep the space between C3 and C4 uncluttered, or the sound turns muddy.",
-          "bridge": "Equivalent to a tanpura (low) + harmonium chords (middle) + voice (top): three clear registers that do not crowd each other."
+          "bridge": "Equivalent to a tanpura (low) + harmonium chords (middle) + voice (top): three clear registers that do not crowd each other.",
+          "plain": "When you play a song alone, the left hand covers the bass and the right hand covers chords and melody. Spread the notes across the keyboard: low notes far apart, middle notes closer together.",
+          "feel": "Left hand stretches: low root, then the 5th, then a 10th (the 3rd, an octave higher). Right hand sits above middle C.",
+          "sound": "A tight chord in the low range sounds muddy and growly. A spread voicing sounds rich and clear, like a full band.",
+          "demos": [
+            [
+              "muddy",
+              "Low cramped chord (muddy)"
+            ],
+            [
+              "spread",
+              "Spread voicing: root, 5th, 10th + right hand"
+            ]
+          ],
+          "watch": [
+            [
+              "Left hand tenths and spread voicings",
+              "left hand tenths spread voicings piano pop ballad"
+            ]
+          ]
         },
         {
           "title": "Arrangement structure",
           "explanation": "Intro (often the chorus chords, sparse), verse (lighter LH, lower register), pre-chorus (build), chorus (fuller LH, higher RH, louder), bridge (new colour), final chorus (key lift or reharmonisation), outro.",
-          "bridge": "Map it to a film song's mukhda (refrain) and antara (verse). Interludes between antaras are where Rahman and Pritam put their signature orchestral lines; you play them as RH countermelodies."
+          "bridge": "Map it to a film song's mukhda (refrain) and antara (verse). Interludes between antaras are where Rahman and Pritam put their signature orchestral lines; you play them as RH countermelodies.",
+          "plain": "An arrangement is your plan for how the song changes over time: a quiet intro, a lighter verse, a building pre-chorus, a fuller chorus, a different bridge and a big last chorus.",
+          "feel": "Each section gets a different left-hand pattern and a different volume, so you are always 'changing gear'.",
+          "sound": "Listen to the textures in the drills below. Same chords, totally different energy.",
+          "demos": [
+            [
+              "texture-block",
+              "Texture 1: block chords"
+            ],
+            [
+              "lh-arp",
+              "Texture 2: ballad arpeggio"
+            ],
+            [
+              "texture-groove",
+              "Texture 3: 3-3-2 groove"
+            ]
+          ],
+          "watch": [
+            [
+              "How to arrange a pop song for solo piano",
+              "how to arrange a pop song for solo piano beginner"
+            ]
+          ]
         },
         {
           "title": "Improvisation as development",
           "explanation": "Take a 3–5 note motif and develop it: repeat, transpose, invert, extend, fragment. Play call (RH) and response (LH or RH lower octave).",
-          "bridge": "This is how a raga's alaap and taans grow from a pakad: a small phrase explored and developed rather than random notes."
+          "bridge": "This is how a raga's alaap and taans grow from a pakad: a small phrase explored and developed rather than random notes.",
+          "plain": "Improvising is not random notes. Take a short idea (motif) of 3 to 5 notes and play with it: repeat it, move it higher, flip it upside down, break it into pieces.",
+          "feel": "It feels like having a conversation with yourself using one sentence and many variations.",
+          "sound": "The button plays a motif, the same idea higher, upside down, then broken into pieces. It sounds planned, even though it came from one tiny idea.",
+          "demos": [
+            [
+              "motif",
+              "Motif, repeated higher, upside down, then broken up"
+            ]
+          ],
+          "watch": [
+            [
+              "Motif development for improvisation",
+              "motif development improvisation piano beginner"
+            ]
+          ]
         },
         {
           "title": "Performance psychology",
           "explanation": "Nerves cause rushing and memory blanks. Recover by keeping the LH going and rejoining the melody at the next phrase. Never stop to fix a mistake in performance.",
-          "bridge": "In Indian performance the taal never stops either; you rejoin at the sam. Use the same rule: if lost, aim for the next beat 1."
+          "bridge": "In Indian performance the taal never stops either; you rejoin at the sam. Use the same rule: if lost, aim for the next beat 1.",
+          "plain": "When you record or perform, nerves make you rush and forget. The rule: never stop to fix a mistake. Keep the left hand going and rejoin at the next beat 1 (sam).",
+          "feel": "Your heart beats faster and your hands may feel cold. Take three slow breaths and start slower than you planned.",
+          "sound": "A small mistake while the music keeps going is barely noticed. A stop is noticed by everyone.",
+          "demos": [],
+          "watch": [
+            [
+              "Overcoming piano performance anxiety",
+              "piano performance anxiety tips beginners"
+            ]
+          ]
         }
       ],
       "drills": [
         {
           "title": "Four textures, one progression",
           "description": "Take one 4-chord progression. Play it as (1) block chords, (2) ballad arpeggio, (3) 3-3-2 pop groove, (4) spread root–10th voicings with RH chord melody.",
-          "target": "Switch between textures every 4 bars at 80 BPM without stopping."
+          "target": "Switch between textures every 4 bars at 80 BPM without stopping.",
+          "plain": "Play the same chords four different ways: block chords, arpeggio, groove, and spread voicing.",
+          "feel": "Each texture puts your hands in a different 'mode'. Changing every 4 bars trains quick switching.",
+          "demos": [
+            [
+              "texture-block",
+              "Texture 1: block chords"
+            ],
+            [
+              "lh-arp",
+              "Texture 2: ballad arpeggio"
+            ],
+            [
+              "texture-groove",
+              "Texture 3: 3-3-2 groove"
+            ],
+            [
+              "spread",
+              "Spread voicing: root, 5th, 10th + right hand"
+            ]
+          ],
+          "watch": [
+            [
+              "One chord progression, many styles",
+              "one chord progression different piano styles"
+            ]
+          ]
         },
         {
           "title": "Bass-line dictation",
           "description": "Every day, pick a song you have not played. Find Sa, then play only the bass line along with the recording.",
-          "target": "Bass line of a new song found within 5 minutes."
+          "target": "Bass line of a new song found within 5 minutes.",
+          "plain": "Play along with a new song using only the bass note of each chord.",
+          "feel": "Lots of guessing at first. Hum the bass note, then find it.",
+          "demos": [
+            [
+              "bass-only",
+              "Only the bass line"
+            ]
+          ],
+          "watch": [
+            [
+              "How to hear the bass line in a song",
+              "how to hear bass notes in a song piano ear training"
+            ]
+          ]
         },
         {
           "title": "Sa shift (transposition)",
           "description": "Play a song you know in its original key, then in two other keys, chosen at random.",
-          "target": "Each new key playable within 2 minutes with no written chart."
+          "target": "Each new key playable within 2 minutes with no written chart.",
+          "plain": "Play a known song in a different key by moving Sa and keeping the same numbers.",
+          "feel": "Your hand shape changes, but your memory of the tune stays the same.",
+          "demos": [
+            [
+              "numbers-c",
+              "1-5-6-4 in C"
+            ],
+            [
+              "numbers-g",
+              "1-5-6-4 in G (same numbers, new Sa)"
+            ]
+          ],
+          "watch": [
+            [
+              "How to transpose on piano",
+              "how to transpose songs piano by ear"
+            ]
+          ]
         },
         {
           "title": "15-minute arrangement sprint",
           "description": "Once a week, take a lead sheet and in 15 minutes produce an intro, a verse texture, a chorus texture and an ending. Record the result even if rough.",
-          "target": "A complete rough arrangement every week, on time."
+          "target": "A complete rough arrangement every week, on time.",
+          "plain": "Give yourself 15 minutes to make a rough version of a song with an intro, verse, chorus and ending.",
+          "feel": "It will feel rushed and rough. That is the point: you are training decisions, not perfection.",
+          "demos": [],
+          "watch": [
+            [
+              "Quick piano arrangement process",
+              "how to arrange a song on piano quickly"
+            ]
+          ]
         },
         {
           "title": "Mock performance",
           "description": "Once a week, record one piece as a 'performance': announce it aloud, play once, no restarts allowed.",
-          "target": "One full take per week with no stops, whatever mistakes happen."
+          "target": "One full take per week with no stops, whatever mistakes happen.",
+          "plain": "Record one piece as if it were a concert: introduce it, play once, no restarts.",
+          "feel": "Nerves will make your hands feel strange. Start slower than you think.",
+          "demos": [],
+          "watch": [
+            [
+              "Tips for recording yourself on piano",
+              "tips for recording yourself playing piano nerves"
+            ]
+          ]
         }
       ],
       "dailyPractice": [
@@ -962,5 +2271,69 @@
         "What do I want to learn next: deeper ragas, jazz harmony, production, or performance? Why?"
       ]
     }
-  ]
+  ],
+  "startHere": "Every idea now has three extra notes under it: In plain words, What it feels like in your hands and body, and What it sounds like. Press the play buttons to hear each idea (turn your sound on). The Watch links open a YouTube search for that exact topic, so you can pick a short video where you can see real hands. Do not try to understand everything at once. Read only the phase you are in. If a word is new, check the list of words.",
+  "glossary": [
+    [
+      "Key",
+      "One of the black or white levers you press. Also means 'which Sa the song uses' (the key of G)."
+    ],
+    [
+      "Note",
+      "A single sound with a pitch, named with a letter (C D E F G A B) or a swara (Sa Re Ga)."
+    ],
+    [
+      "Octave",
+      "The same note 12 keys higher or lower. Like Sa in the next saptak."
+    ],
+    [
+      "Scale",
+      "A set of notes going up and down in order, like Sa Re Ga Ma Pa Dha Ni Sa."
+    ],
+    [
+      "Chord",
+      "Three or more notes played together."
+    ],
+    [
+      "RH / LH",
+      "Right hand / left hand."
+    ],
+    [
+      "Finger numbers",
+      "Thumb 1, index 2, middle 3, ring 4, pinky 5, on both hands."
+    ],
+    [
+      "BPM",
+      "Beats per minute. 60 BPM is one beat each second."
+    ],
+    [
+      "Metronome",
+      "An app that clicks a steady beat so you keep time."
+    ],
+    [
+      "Legato",
+      "Smooth and joined: the next key goes down as the last comes up."
+    ],
+    [
+      "Staccato",
+      "Short and detached, like bouncing off the keys."
+    ],
+    [
+      "Drone",
+      "A note held the whole time, like the tanpura's Sa and Pa."
+    ],
+    [
+      "Lead sheet",
+      "A song sheet with the melody plus chord names like C, Am, F."
+    ],
+    [
+      "Voicing",
+      "Which notes of a chord you play and how loud each one is."
+    ],
+    [
+      "Sam / khali",
+      "Sam is the first, strongest beat of a taal. Khali is the 'empty', softer section."
+    ]
+  ],
+  "keyboardMap": "Sa sits on C throughout this program unless a drill says otherwise. White keys C D E F G A B = Sa Re Ga Ma Pa Dha Ni (shuddha). Black keys C# D# F# G# A# = komal Re, komal Ga, tivra Ma, komal Dha, komal Ni."
 }
