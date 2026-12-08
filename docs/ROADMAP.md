@@ -20,6 +20,7 @@
 | 2026-12-07 | Life · Piano synced with the updated Piano Mastery Curriculum artifact: every theory idea and drill gains a collapsed beginner layer (in plain words, feels like, sounds like), playable sound examples (synth port of the artifact's demos) and YouTube Watch links; a Start here + glossary panel tops the Theory tab. |
 | 2026-12-08 | **CA report**: Dashboard tab assembling the Central Analytics team report (members, activity breakdown by cadence, impact stories, ad-hoc, proactive projects, monthly tasks & automation) for an Apr–Mar FY, with Excel/Word download. Adds the SPOC directory, member scope, task/project reporting tags, quarterly/half-yearly/annual cadences and impact stories (`migration-reporting.sql`). |
 | 2026-12-08 | Back navigation follows the click journey (task and project pages return to wherever you came from); All work keeps List/Board in the URL. Tasks can have several consumers/SPOCs (`migration-task-spocs.sql`). |
+| 2026-12-08 | **Log past deliveries** for recurring tasks: backfill every past period with real delivered dates from the task page (and delete mistaken occurrences). |
 
 ## Next (agreed direction, not built yet)
 

@@ -120,6 +120,13 @@ One door for everything that comes in:
   shows how it was parsed. Every part is optional.
 - **Task, form:** title, several assignees, project (defaults to Ad Hoc), category,
   priority, due date.
+- **Past deliveries of a recurring task:** on the task page, Occurrences → **Log past
+  deliveries**. Pick the first due date to record; every period from there up to the current
+  due date is listed (already-logged ones skipped). Set each one's delivered-on date (defaults
+  to the due date = on time) and optional started-on date, untick any that didn't happen, and
+  save. They become delivered occurrences with real dates (Team TAT/breaches and the CA
+  report's delivered count use them); the task's next due date doesn't change. Each
+  occurrence row has × to delete one logged by mistake.
 - **Missed task (backdating):** *Happened earlier? Log it with past dates* in the form (or
   **Log a missed task** on All work, which opens it ready) adds *Assigned on* (becomes
   `created_at`) and where it stands: **Done** on a date (`completed_at` and `delivered_at`),

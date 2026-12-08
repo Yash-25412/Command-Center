@@ -99,3 +99,48 @@ export async function deliverOccurrence(taskId: string, from: string) {
   }
   revalidateTask(taskId);
 }
+
+// Backfill: log deliveries of a recurring task that happened before it was
+// tracked here (e.g. every past month). Each row becomes a delivered
+// occurrence with its real dates; the task's own next due date is untouched.
+// Dates are clamped to today, and "started on" can't be after "delivered on".
+export async function logPastOccurrences(
+  taskId: string,
+  rows: { due_on: string; delivered_on: string; started_on?: string | null }[]
+): Promise<{ ok: boolean; saved: number }> {
+  const today = istToday();
+  const at = (d: string) => (d >= today ? new Date().toISOString() : new Date(`${d}T12:00:00+05:30`).toISOString());
+  const valid = rows.filter((r) => /^\d{4}-\d{2}-\d{2}$/.test(r.due_on) && /^\d{4}-\d{2}-\d{2}$/.test(r.delivered_on) && r.delivered_on <= today);
+  if (!valid.length) return { ok: true, saved: 0 };
+  const supabase = createClient();
+  const { error } = await supabase.from("task_occurrence").insert(
+    valid.map((r) => {
+      const started = r.started_on && /^\d{4}-\d{2}-\d{2}$/.test(r.started_on) ? (r.started_on > r.delivered_on ? r.delivered_on : r.started_on) : null;
+      return {
+        task_id: taskId,
+        due_on: r.due_on,
+        activated_at: started ? new Date(`${started}T10:00:00+05:30`).toISOString() : null,
+        delivered_at: at(r.delivered_on)
+      };
+    })
+  );
+  if (error) return { ok: false, saved: 0 };
+  const late = valid.filter((r) => r.delivered_on > r.due_on).length;
+  await supabase.from("entry").insert({
+    task_id: taskId,
+    kind: "update",
+    body: `Logged ${valid.length} past ${valid.length === 1 ? "delivery" : "deliveries"} (${valid[0].due_on} to ${valid[valid.length - 1].due_on})${late ? `, ${late} late` : ", all on time"}.`
+  });
+  revalidateTask(taskId);
+  return { ok: true, saved: valid.length };
+}
+
+// Remove an occurrence logged by mistake.
+export async function deleteOccurrence(formData: FormData) {
+  const id = String(formData.get("occurrenceId") || "");
+  const taskId = String(formData.get("taskId") || "");
+  if (!id) return;
+  const supabase = createClient();
+  await supabase.from("task_occurrence").delete().eq("id", id).eq("task_id", taskId);
+  revalidateTask(taskId);
+}

@@ -17,6 +17,8 @@ import TaskTitleEditor from "@/components/TaskTitleEditor";
 import RecurrencePanel from "@/components/RecurrencePanel";
 import ReportingFields from "@/components/ReportingFields";
 import BackButton from "@/components/BackButton";
+import PastOccurrences from "@/components/PastOccurrences";
+import { deleteOccurrence } from "@/app/actions/recurring";
 import { loadSpocs, loadTaskSpocs } from "@/lib/reporting";
 import { effectiveWorkType } from "@/lib/reporting-shared";
 import { STATUS_META, FLAG_META, taskDueLabel, fmtDateWeekday, initials, istDate, diffDaysISO, recurLabel } from "@/lib/format";
@@ -42,8 +44,9 @@ export default async function TaskDetailPage({ params }: { params: { id: string 
     .from("task_occurrence")
     .select("*")
     .eq("task_id", params.id)
+    .order("due_on", { ascending: false, nullsFirst: false })
     .order("created_at", { ascending: false })
-    .limit(24);
+    .limit(200);
 
   if (!task) notFound();
 
@@ -157,6 +160,12 @@ export default async function TaskDetailPage({ params }: { params: { id: string 
           {task.recur_every && (
             <section className="flex flex-col gap-2.5">
               <h2 className="text-xs font-semibold uppercase tracking-wide text-ink3">Occurrences</h2>
+              <PastOccurrences
+                taskId={task.id}
+                every={task.recur_every}
+                due={task.due_date}
+                existing={(occurrences || []).map((o: any) => o.due_on).filter(Boolean)}
+              />
               <div className="card overflow-x-auto">
                 <table className="w-full min-w-[520px] text-[13px]">
                   <thead>
@@ -166,6 +175,7 @@ export default async function TaskDetailPage({ params }: { params: { id: string 
                       <th className="px-4 py-2.5 font-medium">Delivered</th>
                       <th className="px-4 py-2.5 font-medium">Turnaround</th>
                       <th className="px-4 py-2.5 font-medium">On time</th>
+                      <th className="px-2 py-2.5" />
                     </tr>
                   </thead>
                   <tbody>
@@ -181,13 +191,22 @@ export default async function TaskDetailPage({ params }: { params: { id: string 
                           <td className="px-4 py-2.5 font-mono text-ink2">{del ? `${fmtDateWeekday(del)} ${new Date(o.delivered_at).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" })}` : <span className="text-amber">In progress</span>}</td>
                           <td className="px-4 py-2.5 font-mono">{tat === null ? "—" : tat < 24 ? `${tat.toFixed(1)} h` : `${(tat / 24).toFixed(1)} d`}</td>
                           <td className="px-4 py-2.5">{late === null ? "—" : late <= 0 ? <span className="text-green">Yes</span> : <span className="text-amber">{late}d late</span>}</td>
+                          <td className="px-2 py-2.5 text-right">
+                            <form action={deleteOccurrence}>
+                              <input type="hidden" name="occurrenceId" value={o.id} />
+                              <input type="hidden" name="taskId" value={task.id} />
+                              <button type="submit" title="Delete this occurrence (logged by mistake)" className="text-ink3 hover:text-ink">
+                                ×
+                              </button>
+                            </form>
+                          </td>
                         </tr>
                       );
                     })}
                     {(!occurrences || occurrences.length === 0) && (
                       <tr>
-                        <td colSpan={5} className="px-4 py-4 text-ink3">
-                          No occurrences yet. Start one from the sidebar, or just tick it when it’s done.
+                        <td colSpan={6} className="px-4 py-4 text-ink3">
+                          No occurrences yet. Start one from the sidebar, tick it when it’s done, or log past deliveries above.
                         </td>
                       </tr>
                     )}
