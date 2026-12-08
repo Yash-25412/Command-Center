@@ -632,14 +632,20 @@ function Dossier({ skill, phase, store, setStore }: { skill: SkillId; phase: any
             <div className="flex flex-col gap-1">
               <span className="eyebrow mb-1">{isPiano ? "Drills" : "Checkpoints"}</span>
               {checkpoints.map((c: any, i: number) => (
-                <div key={i} className={`flex ${isPiano ? "items-start" : "items-center"} gap-3 rounded-[12px] px-2 py-2 ${store.drillChecks[cpKey(i)] ? "is-done" : ""}`}>
+                <div key={i} className={`flex items-start gap-3 rounded-[12px] px-2 py-2 ${store.drillChecks[cpKey(i)] ? "is-done" : ""}`}>
                   <Tick on={!!store.drillChecks[cpKey(i)]} onClick={() => toggleCp(i)} label={c.title} />
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="ttl text-[13.5px] font-medium">{c.title}</span>
                     <span className="text-[12.5px] text-ink3">{c.description || (c.criteria || []).join(" ")}</span>
+                    {/* Target sits under the text (not beside it) so long targets don't squeeze the drill on a phone */}
+                    {c.target && (
+                      <span className="mt-1 w-fit max-w-full rounded-[10px] border border-[var(--glass-line)] px-2.5 py-0.5 font-mono text-[11px] leading-relaxed text-ink2">
+                        <span className="text-ink3">Target · </span>
+                        {c.target}
+                      </span>
+                    )}
                     {isPiano && <PianoBeginner item={c} drill />}
                   </span>
-                  {c.target && <span className="rounded-full border border-[var(--glass-line)] px-2.5 py-0.5 font-mono text-[11px] text-ink2">{c.target}</span>}
                 </div>
               ))}
             </div>
