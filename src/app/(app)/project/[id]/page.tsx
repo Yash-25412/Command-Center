@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { loadAdhoc, loadProjectDetail } from "@/lib/projects";
 import { loadSpocs } from "@/lib/reporting";
+import BackButton from "@/components/BackButton";
 import { spocLabel } from "@/lib/reporting-shared";
 import { setProjectReporting } from "@/app/actions/reporting";
 import { addMilestone, toggleMilestone } from "@/app/actions/projects";
@@ -20,9 +21,7 @@ async function AdhocPage() {
   ];
   return (
     <div className="rise flex flex-col gap-6">
-      <Link href="/projects" className="inline-flex w-fit items-center gap-1.5 font-medium text-ink2">
-        ← Projects
-      </Link>
+      <BackButton fallback="/projects" fallbackLabel="Projects" />
       <div className="flex flex-col gap-2">
         <span className="eyebrow">Project · Ad Hoc</span>
         <h1 className="text-[clamp(30px,3.6vw,46px)] font-light leading-none tracking-[-0.03em]">Ad Hoc</h1>
@@ -65,12 +64,7 @@ export default async function ProjectDetailPage({ params }: { params: { id: stri
 
   return (
     <div className="flex flex-col gap-6">
-      <Link href="/projects" className="inline-flex w-fit items-center gap-1.5 font-medium text-ink2">
-        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.7}>
-          <path d="M15 6l-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-        Projects
-      </Link>
+      <BackButton fallback="/projects" fallbackLabel="Projects" />
 
       <div className="flex flex-col gap-2">
         <div className="flex items-center gap-3">

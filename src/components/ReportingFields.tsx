@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import { setTaskReporting } from "@/app/actions/reporting";
+import { setTaskReporting, setTaskSpocs } from "@/app/actions/reporting";
 import { EFFORT_MODES, WORK_TYPES, spocLabel, workTypeLabel, type Spoc } from "@/lib/reporting-shared";
 
 // A task's reporting tags (CA report): work type, consumer/SPOC, effort and,
@@ -17,10 +17,23 @@ export default function ReportingFields({
   taskId: string;
   spocs: Spoc[];
   derivedType: string;
-  initial: { work_type: string | null; spoc_id: string | null; effort_mode: string | null; hours_saved: number | null };
+  initial: { work_type: string | null; spoc_id: string | null; spoc_ids?: string[]; effort_mode: string | null; hours_saved: number | null };
   row?: boolean;
 }) {
   const [v, setV] = useState(initial);
+  // Primary (task.spoc_id) first, then the rest.
+  const initIds = Array.from(new Set([initial.spoc_id, ...(initial.spoc_ids || [])].filter(Boolean) as string[]));
+  const [ids, setIds] = useState<string[]>(initIds);
+  useEffect(() => setIds(initIds), [initIds.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Several consumers per task; the first one is the primary.
+  function saveSpocs(next: string[]) {
+    setIds(next);
+    start(() => {
+      setTaskSpocs(taskId, next).then((r) =>
+        setErr(!r.ok ? "Couldn't save: run supabase/migration-reporting.sql first." : !r.multi && next.length > 1 ? "Only the first SPOC was saved: run supabase/migration-task-spocs.sql." : "")
+      );
+    });
+  }
   const [err, setErr] = useState("");
   const [pending, start] = useTransition();
   useEffect(() => setV(initial), [initial.work_type, initial.spoc_id, initial.effort_mode, initial.hours_saved]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -44,16 +57,35 @@ export default function ReportingFields({
           </option>
         ))}
       </select>
-      <select aria-label="Consumer / SPOC" className={sel} value={v.spoc_id || ""} disabled={pending} onChange={(e) => save({ spoc_id: e.target.value || null })}>
-        <option value="">{spocs.length ? "Consumer / SPOC…" : "No SPOCs yet (Team tab)"}</option>
-        {spocs
-          .filter((s) => s.active || s.id === v.spoc_id)
-          .map((s) => (
-            <option key={s.id} value={s.id}>
-              {spocLabel(s)}
-            </option>
-          ))}
-      </select>
+      <div className={`flex flex-wrap items-center gap-1 ${row ? "" : "w-full"}`}>
+        {ids.map((id, n) => {
+          const sp = spocs.find((s) => s.id === id);
+          return (
+            <span key={id} className={`chip ${n === 0 ? "chip-accent" : "chip-gray"} inline-flex items-center gap-1`} title={n === 0 ? "Primary consumer" : "Also consumes this"}>
+              {sp ? spocLabel(sp) : "Unknown SPOC"}
+              <button type="button" aria-label={`Remove ${sp?.name || "SPOC"}`} disabled={pending} onClick={() => saveSpocs(ids.filter((x) => x !== id))} className="opacity-70 hover:opacity-100">
+                ×
+              </button>
+            </span>
+          );
+        })}
+        <select
+          aria-label="Add consumer / SPOC"
+          className={`${sel} ${row ? "" : "w-full"}`}
+          value=""
+          disabled={pending}
+          onChange={(e) => e.target.value && saveSpocs([...ids, e.target.value])}
+        >
+          <option value="">{spocs.length ? (ids.length ? "+ Add another SPOC" : "Consumer / SPOC…") : "No SPOCs yet (Team tab)"}</option>
+          {spocs
+            .filter((s) => s.active && !ids.includes(s.id))
+            .map((s) => (
+              <option key={s.id} value={s.id}>
+                {spocLabel(s)}
+              </option>
+            ))}
+        </select>
+      </div>
       <select aria-label="Effort" className={sel} value={v.effort_mode || ""} disabled={pending} onChange={(e) => save({ effort_mode: e.target.value || null })}>
         <option value="">Effort…</option>
         {EFFORT_MODES.map((o) => (

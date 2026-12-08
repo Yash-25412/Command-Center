@@ -103,6 +103,14 @@ The daily view. Days scroll left to right ("the runway"):
 - **Rollover is automatic:** nothing moves in the database. "Carried" is computed by
   comparing dates to today.
 
+## Navigation
+
+**Back to …** on task and project pages follows your click journey: it returns to the page you
+came from (Cockpit, All work, a project, a Dashboard tab…) with `router.back()`, so that page
+comes back as you left it. A session trail kept by `NavTracker` (in the app shell) supplies the
+label. Opened fresh (new tab, external link), it falls back to All work / Projects. All work
+keeps List/Board in the URL (`?view=board`) so returning restores the view.
+
 ## Capture (⌘K)
 
 One door for everything that comes in:
@@ -188,7 +196,7 @@ All / Me / Team / Flagged / a single person, plus search.
 - **Reporting tags** (task page sidebar, Capture's collapsed Reporting row, the tagging list):
   **work type** (Deliverable, Ad-hoc request, Proactive, Automation, Project work; left on
   *Auto* it's derived: recurring → deliverable, no project → ad-hoc, proactive project →
-  proactive, else project work), **consumer/SPOC**, **effort** (manual, semi-automated,
+  proactive, else project work), **consumers/SPOCs** (several allowed; the first picked is the primary, shown highlighted; for work used across the organisation, add an "Org-wide" entry to the directory), **effort** (manual, semi-automated,
   automated) and, for automation, **hours saved per month**. Projects get **origin**
   (proactive / requested) and a **function/SPOC** under the objective. Recurring tasks can
   now repeat **quarterly, half-yearly and annually**.

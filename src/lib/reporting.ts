@@ -44,6 +44,7 @@ export type TagRow = {
   derivedType: string;
   work_type: string | null;
   spoc_id: string | null;
+  spoc_ids: string[];
   effort_mode: string | null;
   hours_saved: number | null;
 };
@@ -64,6 +65,18 @@ export async function loadPersonSpocs(): Promise<Map<string, string[]>> {
   return m;
 }
 
+// Every SPOC of each task (task_spoc), falling back to the primary spoc_id.
+export async function loadTaskSpocs(taskId?: string): Promise<Map<string, string[]>> {
+  const supabase = createClient();
+  let q = supabase.from("task_spoc").select("task_id,spoc_id");
+  if (taskId) q = q.eq("task_id", taskId);
+  const { data, error } = await q;
+  const m = new Map<string, string[]>();
+  if (error || !data) return m;
+  data.forEach((r: any) => m.set(r.task_id, [...(m.get(r.task_id) || []), r.spoc_id]));
+  return m;
+}
+
 export async function loadImpactStories(): Promise<ImpactStory[]> {
   const supabase = createClient();
   const { data, error } = await supabase.from("impact_story").select("*").order("story_date", { ascending: false });
@@ -76,11 +89,12 @@ export function currentFyStart() {
 }
 
 export async function loadReport(fyStart: number, month: string) {
-  const [{ tasks, people, projects }, spocs, personSpocs, stories] = await Promise.all([
+  const [{ tasks, people, projects }, spocs, personSpocs, stories, taskSpocs] = await Promise.all([
     loadWorkspace(),
     loadSpocs(),
     loadPersonSpocs(),
-    loadImpactStories()
+    loadImpactStories(),
+    loadTaskSpocs()
   ]);
   const supabase = createClient();
   const { data: occ } = await supabase.from("task_occurrence").select("task_id,delivered_at,due_date").not("delivered_at", "is", null);
@@ -91,6 +105,13 @@ export async function loadReport(fyStart: number, month: string) {
   const spocById = new Map(spocs.map((s) => [s.id, s]));
   const projectById = new Map(projects.map((p: any) => [p.id, p]));
   const spocName = (id?: string | null) => spocLabel(id ? spocById.get(id) : null) || "—";
+  // All SPOCs of a task, primary first.
+  const spocIdsOf = (t: DecoratedTask): string[] => {
+    const all = taskSpocs.get(t.id) || [];
+    const primary = t.spoc_id ? [t.spoc_id] : [];
+    return Array.from(new Set([...primary, ...all]));
+  };
+  const spocsOf = (t: DecoratedTask) => spocIdsOf(t).map((id) => spocName(id)).join("; ") || "—";
   const owners = (t: DecoratedTask) => t.assignees.map((a) => a.name).join(", ") || "—";
   const type = (t: DecoratedTask) => effectiveWorkType(t, t.project?.origin);
   const created = (t: DecoratedTask) => istDate((t as any).created_at);
@@ -112,7 +133,7 @@ export async function loadReport(fyStart: number, month: string) {
       .filter((p) => p.active)
       .map((p) => {
         const mine = fyTasks.filter((t) => t.assignees.some((a) => a.id === p.id));
-        const spocIds = new Set([...(personSpocs.get(p.id) || []), ...mine.map((t) => t.spoc_id).filter(Boolean) as string[]]);
+        const spocIds = new Set([...(personSpocs.get(p.id) || []), ...mine.flatMap((t) => spocIdsOf(t))]);
         const deliverables = mine.filter((t) => type(t) === "deliverable").map((t) => t.title);
         const projs = Array.from(new Set(mine.map((t) => t.project?.name).filter(Boolean) as string[]));
         const delivered = mine.filter((t) => inFy(handed(t)));
@@ -140,12 +161,12 @@ export async function loadReport(fyStart: number, month: string) {
       .filter((t) => b.every.includes((t as any).recur_every || ""))
       .forEach((t) => {
         const runs = (occByTask.get(t.id) || []).filter((o) => inFy(istDate(o.delivered_at)));
-        rows2.push([b.label, t.title, recurLabel((t as any).recur_every), owners(t), spocName(t.spoc_id), effortLabel(t.effort_mode) || "—", String(runs.length), t.due_date ? `next ${d(t.due_date)}` : "—"]);
+        rows2.push([b.label, t.title, recurLabel((t as any).recur_every), owners(t), spocsOf(t), effortLabel(t.effort_mode) || "—", String(runs.length), t.due_date ? `next ${d(t.due_date)}` : "—"]);
       });
   });
   deliverables
     .filter((t) => !(t as any).recur_every)
-    .forEach((t) => rows2.push(["One-off", t.title, "—", owners(t), spocName(t.spoc_id), effortLabel(t.effort_mode) || "—", inFy(handed(t)) ? "1" : "0", handed(t) ? `done ${d(handed(t))}` : t.status]));
+    .forEach((t) => rows2.push(["One-off", t.title, "—", owners(t), spocsOf(t), effortLabel(t.effort_mode) || "—", inFy(handed(t)) ? "1" : "0", handed(t) ? `done ${d(handed(t))}` : t.status]));
   const s2: ReportSection = {
     key: "activities",
     title: "2. Activity breakdown (daily to annual deliverables)",
@@ -184,7 +205,7 @@ export async function loadReport(fyStart: number, month: string) {
     rows: tasks
       .filter((t) => type(t) === "adhoc" && inFy(created(t)))
       .sort((a, b) => (created(a) || "").localeCompare(created(b) || ""))
-      .map((t) => [t.title, firstLine(t.description), spocName(t.spoc_id), owners(t), d(created(t)), handed(t) ? `Done ${d(handed(t))}` : t.status])
+      .map((t) => [t.title, firstLine(t.description), spocsOf(t), owners(t), d(created(t)), handed(t) ? `Done ${d(handed(t))}` : t.status])
   };
 
   /* 5. Proactive projects */
@@ -201,7 +222,7 @@ export async function loadReport(fyStart: number, month: string) {
   });
   tasks
     .filter((t) => t.work_type === "proactive" && t.project?.origin !== "proactive" && (inFy(created(t)) || inFy(handed(t))))
-    .forEach((t) => rows5.push([`${t.title} (task)`, firstLine(t.description), spocName(t.spoc_id), owners(t), d(created(t)), handed(t) ? "done" : t.status, "—"]));
+    .forEach((t) => rows5.push([`${t.title} (task)`, firstLine(t.description), spocsOf(t), owners(t), d(created(t)), handed(t) ? "done" : t.status, "—"]));
   const s5: ReportSection = {
     key: "proactive",
     title: "5. Proactive projects",
@@ -214,8 +235,8 @@ export async function loadReport(fyStart: number, month: string) {
   const monthDone = tasks.filter((t) => inMonth(handed(t)));
   const automationsOpen = tasks.filter((t) => type(t) === "automation" && t.isOpen && t.status !== "review");
   const rows6 = [
-    ...monthDone.map((t) => [t.title, workTypeLabel(type(t)), owners(t), spocName(t.spoc_id), effortLabel(t.effort_mode) || "—", d(handed(t)), t.hours_saved ? String(t.hours_saved) : "—"]),
-    ...automationsOpen.map((t) => [t.title, "Automation (in progress)", owners(t), spocName(t.spoc_id), effortLabel(t.effort_mode) || "—", "—", t.hours_saved ? String(t.hours_saved) : "—"])
+    ...monthDone.map((t) => [t.title, workTypeLabel(type(t)), owners(t), spocsOf(t), effortLabel(t.effort_mode) || "—", d(handed(t)), t.hours_saved ? String(t.hours_saved) : "—"]),
+    ...automationsOpen.map((t) => [t.title, "Automation (in progress)", owners(t), spocsOf(t), effortLabel(t.effort_mode) || "—", "—", t.hours_saved ? String(t.hours_saved) : "—"])
   ];
   const autoDone = monthDone.filter((t) => type(t) === "automation");
   const hours = autoDone.reduce((a, t) => a + (Number(t.hours_saved) || 0), 0);
@@ -239,6 +260,7 @@ export async function loadReport(fyStart: number, month: string) {
       derivedType: effectiveWorkType({ ...t, work_type: null }, t.project?.origin),
       work_type: t.work_type || null,
       spoc_id: t.spoc_id || null,
+      spoc_ids: spocIdsOf(t),
       effort_mode: t.effort_mode || null,
       hours_saved: t.hours_saved ?? null
     }));

@@ -187,7 +187,7 @@ export default async function ReportView({ fy, month }: { fy?: string; month?: s
                     taskId={t.id}
                     spocs={r.spocs}
                     derivedType={t.derivedType}
-                    initial={{ work_type: t.work_type, spoc_id: t.spoc_id, effort_mode: t.effort_mode, hours_saved: t.hours_saved }}
+                    initial={{ work_type: t.work_type, spoc_id: t.spoc_id, spoc_ids: t.spoc_ids, effort_mode: t.effort_mode, hours_saved: t.hours_saved }}
                   />
                 </div>
               ))}

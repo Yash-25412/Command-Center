@@ -76,6 +76,14 @@ export default function WorkView({ initialView, rows }: { initialView: "list" | 
   // List <-> Board is purely a different arrangement of data already on the
   // page, so switching never needs to touch the network.
   const [view, setView] = useState<"list" | "board">(initialView);
+  // Keep List/Board in the URL so coming back to All work restores the same view.
+  function chooseView(v: "list" | "board") {
+    setView(v);
+    const url = new URL(window.location.href);
+    if (v === "board") url.searchParams.set("view", "board");
+    else url.searchParams.delete("view");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search);
+  }
 
   // Mirrored locally so dragging a card between columns can repaint
   // instantly, instead of waiting on a full page round-trip. Re-syncs
@@ -136,14 +144,14 @@ export default function WorkView({ initialView, rows }: { initialView: "list" | 
       <div className="inline-flex w-fit gap-0.5 rounded-[10px] bg-sunk p-[3px]">
         <button
           type="button"
-          onClick={() => setView("list")}
+          onClick={() => chooseView("list")}
           className={`h-7 rounded-[7px] px-3 text-[13px] font-medium ${view === "list" ? "bg-surface text-ink shadow-sm" : "text-ink2"}`}
         >
           List
         </button>
         <button
           type="button"
-          onClick={() => setView("board")}
+          onClick={() => chooseView("board")}
           className={`h-7 rounded-[7px] px-3 text-[13px] font-medium ${view === "board" ? "bg-surface text-ink shadow-sm" : "text-ink2"}`}
         >
           Board

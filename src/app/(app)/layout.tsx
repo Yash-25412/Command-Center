@@ -1,5 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
+import { Suspense } from "react";
 import RunwayNav from "@/components/RunwayNav";
+import { NavTracker } from "@/components/BackButton";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const supabase = createClient();
@@ -13,6 +15,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="min-h-screen">
+      <Suspense fallback={null}>
+        <NavTracker />
+      </Suspense>
       <RunwayNav people={people || []} categories={categories || []} projects={projects || []} spocs={spocs || []} />
       <main className="mx-auto max-w-[1440px] px-[clamp(18px,4vw,56px)] pb-24 pt-8">{children}</main>
     </div>

@@ -16,7 +16,8 @@ import TaskFlagPanel from "@/components/TaskFlagPanel";
 import TaskTitleEditor from "@/components/TaskTitleEditor";
 import RecurrencePanel from "@/components/RecurrencePanel";
 import ReportingFields from "@/components/ReportingFields";
-import { loadSpocs } from "@/lib/reporting";
+import BackButton from "@/components/BackButton";
+import { loadSpocs, loadTaskSpocs } from "@/lib/reporting";
 import { effectiveWorkType } from "@/lib/reporting-shared";
 import { STATUS_META, FLAG_META, taskDueLabel, fmtDateWeekday, initials, istDate, diffDaysISO, recurLabel } from "@/lib/format";
 
@@ -35,7 +36,7 @@ export default async function TaskDetailPage({ params }: { params: { id: string 
       supabase.from("category").select("id,name"),
       supabase.from("task_assignee").select("person_id").eq("task_id", params.id)
     ]);
-  const spocs = await loadSpocs();
+  const [spocs, taskSpocs] = await Promise.all([loadSpocs(), loadTaskSpocs(params.id)]);
   // Recurring history. Errors (migration not run yet) just mean no history.
   const { data: occurrences } = await supabase
     .from("task_occurrence")
@@ -65,12 +66,7 @@ export default async function TaskDetailPage({ params }: { params: { id: string 
 
   return (
     <div className="flex flex-col gap-5">
-      <Link href="/work" className="inline-flex items-center gap-1.5 font-medium text-ink2">
-        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.7}>
-          <path d="M15 6l-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-        Back to Work
-      </Link>
+      <BackButton fallback="/work" fallbackLabel="All work" />
 
       <div className="grid grid-cols-[minmax(0,1fr)_260px] items-start gap-10">
         <div className="flex min-w-0 flex-col gap-5">
@@ -307,7 +303,7 @@ export default async function TaskDetailPage({ params }: { params: { id: string 
               taskId={task.id}
               spocs={spocs}
               derivedType={effectiveWorkType({ ...task, work_type: null }, (projects || []).find((p: any) => p.id === task.project_id)?.origin)}
-              initial={{ work_type: task.work_type || null, spoc_id: task.spoc_id || null, effort_mode: task.effort_mode || null, hours_saved: task.hours_saved ?? null }}
+              initial={{ work_type: task.work_type || null, spoc_id: task.spoc_id || null, spoc_ids: taskSpocs.get(task.id) || [], effort_mode: task.effort_mode || null, hours_saved: task.hours_saved ?? null }}
             />
           </div>
 

@@ -73,6 +73,23 @@ export async function setTaskReporting(input: {
   return !error;
 }
 
+// All consumers/SPOCs of a task. The first is the primary (task.spoc_id).
+// Returns false if nothing could be saved; multi=false means only the primary
+// was saved (migration-task-spocs.sql not run yet).
+export async function setTaskSpocs(taskId: string, spocIds: string[]): Promise<{ ok: boolean; multi: boolean }> {
+  const ids = Array.from(new Set(spocIds.filter(Boolean)));
+  const supabase = createClient();
+  const { error } = await supabase.from("task").update({ spoc_id: ids[0] || null }).eq("id", taskId);
+  const del = await supabase.from("task_spoc").delete().eq("task_id", taskId);
+  let multi = !del.error;
+  if (multi && ids.length) {
+    const ins = await supabase.from("task_spoc").insert(ids.map((spoc_id) => ({ task_id: taskId, spoc_id })));
+    multi = !ins.error;
+  }
+  refresh(taskId);
+  return { ok: !error, multi };
+}
+
 export async function setProjectReporting(formData: FormData) {
   const projectId = str(formData, "projectId");
   if (!projectId) return;
