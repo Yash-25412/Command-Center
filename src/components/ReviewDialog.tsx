@@ -6,7 +6,8 @@
 //   out of Review -> changes requested: the new due date (and an optional note)
 // Approving (Review -> Done) doesn't open this; it closes the task as usual.
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
+import { createPortal } from "react-dom";
 import { sendBackFromReview, sendToReview } from "@/app/actions/review";
 import { addDaysISO, fmtDateWeekday, istToday } from "@/lib/format";
 
@@ -40,8 +41,19 @@ export default function ReviewDialog({ move, onDone, onCancel }: { move: ReviewM
     });
   }
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 px-4 pt-[14vh] backdrop-blur-md" onClick={onCancel}>
+  // Rendered at page level (portal): inside a card, glass/animation styles
+  // trap position:fixed and later cards would paint over the popup.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onCancel();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onCancel]);
+  if (!mounted) return null;
+
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-start justify-center bg-black/50 px-4 pt-[14vh] backdrop-blur-md" onClick={onCancel}>
       <form
         role="dialog"
         aria-label={into ? "Deliver for review" : "Changes requested"}
@@ -106,7 +118,7 @@ export default function ReviewDialog({ move, onDone, onCancel }: { move: ReviewM
         </div>
       </form>
     </div>
-  );
+  , document.body);
 }
 
 // Cockpit button for a review that came back with changes (always back to Active).

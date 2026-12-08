@@ -38,7 +38,8 @@ async function updateTolerant(taskId: string, patch: Record<string, unknown>, ne
 
 export async function sendToReview(input: { taskId: string; from: string; reviewer: string; chaseOn: string | null; deliveredOn: string | null }) {
   const { taskId, from } = input;
-  const reviewer = input.reviewer.trim() || "reviewer";
+  // "With Atif and team" -> "Atif and team" (the journey already says "with").
+  const reviewer = input.reviewer.trim().replace(/^with\s+/i, "") || "reviewer";
   const now = new Date().toISOString();
   await updateTolerant(
     taskId,
