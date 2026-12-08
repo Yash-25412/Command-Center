@@ -21,6 +21,7 @@
 | 2026-12-08 | **CA report**: Dashboard tab assembling the Central Analytics team report (members, activity breakdown by cadence, impact stories, ad-hoc, proactive projects, monthly tasks & automation) for an Apr–Mar FY, with Excel/Word download. Adds the SPOC directory, member scope, task/project reporting tags, quarterly/half-yearly/annual cadences and impact stories (`migration-reporting.sql`). |
 | 2026-12-08 | Back navigation follows the click journey (task and project pages return to wherever you came from); All work keeps List/Board in the URL. Tasks can have several consumers/SPOCs (`migration-task-spocs.sql`). |
 | 2026-12-08 | **Log past deliveries** for recurring tasks: backfill every past period with real delivered dates from the task page (and delete mistaken occurrences). |
+| 2026-12-08 | Board drag and drop auto-scrolls: hovering a dragged card near the top/bottom of the window scrolls the page, near the board's sides scrolls the columns. |
 
 ## Next (agreed direction, not built yet)
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import TaskRow, { RowTask } from "@/components/TaskRow";
 import { STATUS_META, STATUS_ORDER, FLAG_META, recurLabel } from "@/lib/format";
@@ -92,6 +92,39 @@ export default function WorkView({ initialView, rows }: { initialView: "list" | 
   useEffect(() => setLocalRows(rows), [rows]);
 
   const [draggingId, setDraggingId] = useState<string | null>(null);
+  const boardRef = useRef<HTMLDivElement>(null);
+  // Auto-scroll while dragging a card: browsers barely scroll during native
+  // drag-and-drop (and the floating nav covers the top edge), so hovering near
+  // the top/bottom of the window scrolls the page, and near the board's
+  // left/right edges scrolls the columns. Speed grows closer to the edge.
+  useEffect(() => {
+    if (!draggingId) return;
+    let x = -1, y = -1, raf = 0;
+    const onOver = (e: DragEvent) => {
+      x = e.clientX;
+      y = e.clientY;
+    };
+    const tick = () => {
+      if (y >= 0) {
+        const top = 150, bottom = 110, max = 22;
+        if (y < top) window.scrollBy(0, -Math.ceil(max * ((top - y) / top)));
+        else if (y > window.innerHeight - bottom) window.scrollBy(0, Math.ceil(max * ((y - (window.innerHeight - bottom)) / bottom)));
+        const b = boardRef.current;
+        if (b && b.scrollWidth > b.clientWidth) {
+          const r = b.getBoundingClientRect(), zone = 90;
+          if (x < r.left + zone) b.scrollLeft -= Math.ceil(max * ((r.left + zone - x) / zone));
+          else if (x > r.right - zone) b.scrollLeft += Math.ceil(max * ((x - (r.right - zone)) / zone));
+        }
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    window.addEventListener("dragover", onOver);
+    raf = requestAnimationFrame(tick);
+    return () => {
+      window.removeEventListener("dragover", onOver);
+      cancelAnimationFrame(raf);
+    };
+  }, [draggingId]);
   // Board columns show COLUMN_CAP cards; "+N more" opens that column only.
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [overColumn, setOverColumn] = useState<string | null>(null);
@@ -168,7 +201,7 @@ export default function WorkView({ initialView, rows }: { initialView: "list" | 
           )}
         </div>
       ) : (
-        <div className="overflow-x-auto pb-2">
+        <div ref={boardRef} className="overflow-x-auto pb-2">
         <div className="grid min-w-[1180px] grid-cols-7 items-start gap-3">
           {STATUS_ORDER.map((key) => {
             const meta = STATUS_META[key];
