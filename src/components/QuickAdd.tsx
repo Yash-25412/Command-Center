@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { quickAddTask, quickAddStructured, addCapture } from "@/app/actions/tasks";
 import { addReminder } from "@/app/actions/reminders";
 import { parseQuickAdd, fmtDateWeekday, istToday } from "@/lib/format";
+import { EFFORT_MODES, WORK_TYPES } from "@/lib/reporting-shared";
 
 type Person = { id: string; name: string; is_me: boolean };
 type Category = { id: string; name: string };
@@ -25,7 +26,8 @@ export default function QuickAdd({
   onClose,
   people,
   categories,
-  projects
+  projects,
+  spocs = []
 }: {
   open: boolean;
   tab: CaptureTab;
@@ -35,6 +37,7 @@ export default function QuickAdd({
   people: Person[];
   categories: Category[];
   projects: Project[];
+  spocs?: { id: string; name: string; function: string | null }[];
 }) {
   const [tab, setTab] = useState<CaptureTab>(initialTab);
   const [mode, setMode] = useState<"text" | "form">("text");
@@ -209,6 +212,35 @@ export default function QuickAdd({
               </select>
               <input type="date" name="dueDate" defaultValue={pre?.due || ""} aria-label="Due date" className="field h-11 text-[13.5px]" />
             </div>
+            <details className="rounded-[14px] border border-[var(--glass-line)] px-3.5 py-2.5">
+              <summary className="cursor-pointer text-[12.5px] text-ink3">Reporting · work type, consumer, effort (optional)</summary>
+              <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                <select name="workType" aria-label="Work type" defaultValue="" className="field h-11 text-[13.5px]">
+                  <option value="">Work type · auto</option>
+                  {WORK_TYPES.map((w) => (
+                    <option key={w.value} value={w.value}>
+                      {w.label}
+                    </option>
+                  ))}
+                </select>
+                <select name="spocId" aria-label="Consumer / SPOC" defaultValue="" className="field h-11 text-[13.5px]">
+                  <option value="">{spocs.length ? "Consumer / SPOC" : "No SPOCs yet"}</option>
+                  {spocs.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {[s.name, s.function].filter(Boolean).join(" · ")}
+                    </option>
+                  ))}
+                </select>
+                <select name="effortMode" aria-label="Effort" defaultValue="" className="field h-11 text-[13.5px]">
+                  <option value="">Effort</option>
+                  {EFFORT_MODES.map((w) => (
+                    <option key={w.value} value={w.value}>
+                      {w.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </details>
             {!backdate ? (
               <button type="button" onClick={() => setBackdate(true)} className="self-start text-[12.5px] text-ink3 underline decoration-dotted underline-offset-4 hover:text-ink2">
                 Happened earlier? Log it with past dates

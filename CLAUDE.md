@@ -83,6 +83,9 @@ read whichever of `docs/` applies to your task.
   overdue or carried, and on-time / breach / TAT use the delivery date, not approval.
   Moving into or out of Review goes through `ReviewDialog` (reviewer + chase date in;
   new due date out); don't bypass it in new UI.
+- **Financial year = April to March** (CA report). Use `fyStartOf` / `fyRange` / `fyLabel`
+  from `src/lib/reporting-shared.ts`. A task's report type is `effectiveWorkType()` (explicit
+  tag, else derived); don't re-derive it elsewhere.
 - **Single user.** `person` rows are the team Yash tracks, not users. Only emails in
   `ALLOWED_EMAILS` can sign in.
 

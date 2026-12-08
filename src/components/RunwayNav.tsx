@@ -29,11 +29,13 @@ export function openCapture(tab: CaptureTab = "task", prefill?: CapturePrefill, 
 export default function RunwayNav({
   people,
   categories,
-  projects
+  projects,
+  spocs = []
 }: {
   people: { id: string; name: string; is_me: boolean }[];
   categories: { id: string; name: string }[];
   projects: { id: string; name: string }[];
+  spocs?: { id: string; name: string; function: string | null }[];
 }) {
   const pathname = usePathname() || "";
   // Three modes share the shell. Work shows the work nav; Life (/mastery) and
@@ -120,7 +122,7 @@ export default function RunwayNav({
           </button>
         </div>
       </header>
-      <QuickAdd open={open} tab={tab} prefill={prefill} backdate={backdate} onClose={close} people={people} categories={categories} projects={projects} />
+      <QuickAdd open={open} tab={tab} prefill={prefill} backdate={backdate} onClose={close} people={people} categories={categories} projects={projects} spocs={spocs} />
     </>
   );
 }

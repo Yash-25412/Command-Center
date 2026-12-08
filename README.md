@@ -25,7 +25,7 @@ pearl accent, scarlet reserved for overdue (carried) items, and days laid out le
 | **All work** | `/work` | Every task. List (grouped by status) or Board (drag between statuses). Filters: All / Me / Team / Flagged / per person, and search. |
 | **Projects** | `/projects`, `/project/[id]` | Project cards with health, progress, milestones, decisions and a merged journey. **Ad Hoc** (`/project/adhoc`) is the default home for tasks without a project. |
 | **Task** | `/task/[id]` | Next action, waiting/blocked details, follow-up/update flags, links, the Journey (updates, meetings, decisions with reasons), assignees, status. |
-| **Dashboard** | `/dashboard` | Live metrics (streak, velocity, on-time rate, overdue rate, cycle time, days-cleared heatmap, backlog age, project completion) plus **Weekly review**, **Journal** and **Team** tabs. |
+| **Dashboard** | `/dashboard` | Live metrics (streak, velocity, on-time rate, overdue rate, cycle time, days-cleared heatmap, backlog age, project completion) plus **Weekly review**, **Journal**, **Team** (incl. the SPOC directory) and **CA report** tabs. |
 | **Athlete · Hybrid Athlete Quest** | `/athlete` | The 2026–27 training season (race block to the 24 Jan 2027 half marathon, then foundation, power and lean-mass blocks). Six tabs: Today's mission with ticks, XP, levels, trophies and a shin check; Protocols; Season map; Why it works; Guardrails; Boss tests. |
 | **Life · Mastery** | `/mastery` | Four phased skill programmes with phase gates, session logging, a body-status check, a weekly schedule and one compact practice tool per skill. |
 | **Capture** | `⌘K` / `Ctrl+K` anywhere | Add a task (natural language or form), a dated reminder, or an inbox note. |

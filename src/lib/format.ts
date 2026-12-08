@@ -167,7 +167,11 @@ export const RECUR_OPTIONS: { value: string; label: string }[] = [
   { value: "weekdays", label: "Weekdays" },
   { value: "weekly", label: "Weekly" },
   { value: "fortnightly", label: "Fortnightly" },
-  { value: "monthly", label: "Monthly" }
+  { value: "monthly", label: "Monthly" },
+  // Longer cadences need migration-reporting.sql (the check constraint).
+  { value: "quarterly", label: "Quarterly" },
+  { value: "halfyearly", label: "Half-yearly" },
+  { value: "annual", label: "Annual" }
 ];
 export function recurLabel(every: string | null | undefined): string {
   return RECUR_OPTIONS.find((o) => o.value === every)?.label || "";
@@ -182,10 +186,13 @@ export function stepRecurrence(from: string, every: string): string {
     while ([0, 6].includes(new Date(d + "T00:00:00Z").getUTCDay())) d = addDaysISO(d, 1);
     return d;
   }
-  // monthly: same day next month, clamped to the month's last day
+  // monthly / quarterly / half-yearly / annual: same day N months later,
+  // clamped to that month's last day
+  const step = every === "quarterly" ? 3 : every === "halfyearly" ? 6 : every === "annual" ? 12 : 1;
   const [y, m, day] = from.split("-").map(Number);
-  const ny = m === 12 ? y + 1 : y;
-  const nm = m === 12 ? 1 : m + 1;
+  const idx = m - 1 + step;
+  const ny = y + Math.floor(idx / 12);
+  const nm = (idx % 12) + 1;
   const last = new Date(Date.UTC(ny, nm, 0)).getUTCDate();
   return `${ny}-${String(nm).padStart(2, "0")}-${String(Math.min(day, last)).padStart(2, "0")}`;
 }

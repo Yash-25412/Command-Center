@@ -8,10 +8,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     supabase.from("category").select("id,name").order("name"),
     supabase.from("project").select("id,name").is("archived_at", null).neq("status", "cancelled").order("name")
   ]);
+  // SPOC directory for Capture's Reporting row; empty before migration-reporting.sql.
+  const { data: spocs } = await supabase.from("spoc").select("id,name,function,active").eq("active", true).order("name");
 
   return (
     <div className="min-h-screen">
-      <RunwayNav people={people || []} categories={categories || []} projects={projects || []} />
+      <RunwayNav people={people || []} categories={categories || []} projects={projects || []} spocs={spocs || []} />
       <main className="mx-auto max-w-[1440px] px-[clamp(18px,4vw,56px)] pb-24 pt-8">{children}</main>
     </div>
   );

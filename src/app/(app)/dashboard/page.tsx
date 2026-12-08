@@ -3,6 +3,7 @@ import { loadMetrics } from "@/lib/cockpit";
 import ReviewView from "@/components/views/ReviewView";
 import JournalView from "@/components/views/JournalView";
 import TeamView from "@/components/views/TeamView";
+import ReportView from "@/components/views/ReportView";
 import { fmtDateWeekday } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +12,8 @@ const TABS = [
   ["overview", "Overview"],
   ["review", "Weekly review"],
   ["journal", "Journal"],
-  ["team", "Team"]
+  ["team", "Team"],
+  ["report", "CA report"]
 ] as const;
 const C = 2 * Math.PI * 34;
 
@@ -147,7 +149,7 @@ async function Overview() {
   );
 }
 
-export default async function DashboardPage({ searchParams }: { searchParams: { tab?: string; kind?: string; person?: string; range?: string } }) {
+export default async function DashboardPage({ searchParams }: { searchParams: { tab?: string; kind?: string; person?: string; range?: string; fy?: string; month?: string } }) {
   const tab = TABS.some(([k]) => k === searchParams.tab) ? searchParams.tab! : "overview";
   return (
     <div className="rise flex flex-col gap-6">
@@ -166,6 +168,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
       {tab === "review" && <ReviewView />}
       {tab === "journal" && <JournalView kind={searchParams.kind} />}
       {tab === "team" && <TeamView personId={searchParams.person} range={searchParams.range} />}
+      {tab === "report" && <ReportView fy={searchParams.fy} month={searchParams.month} />}
     </div>
   );
 }

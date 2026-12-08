@@ -170,7 +170,28 @@ All / Me / Team / Flagged / a single person, plus search.
   over (moved to Review, else marked Done). **TAT** = created → delivered for tasks,
   activated → delivered for recurring occurrences. **Review time** = delivered → approved,
   with its own KPI tile (average, number reviewed, number in review now). **Breach** =
-  delivered after its due date. Team management (add, rename, set role, remove or restore) sits below.
+  delivered after its due date. Team management (add, rename, set role, remove or restore) sits below,
+  with each member's **operating scope and usual SPOCs**, then the **SPOC directory**
+  (business / data consumers: name, function, team; retire instead of delete).
+- **CA report** (`?tab=report&fy=2026&month=2026-12`): the Central Analytics team report for a
+  financial year (**April–March**) and a month, in six sections: member-wise details (role,
+  scope, SPOCs, deliverables, projects, ad-hoc count, delivered, on-time %); activity
+  breakdown by cadence (Daily · Weekly · Monthly · Quarterly · Half-yearly & annual, with
+  owner, consumer/SPOC, manual/automated effort, deliveries this FY); impact stories (last
+  and current FY); ad-hoc activities this FY (purpose = first line of the description);
+  proactive projects (projects marked Proactive, plus tasks tagged Proactive); and tasks &
+  automation delivered in the month (hours saved/month). **Download Excel** (one sheet per
+  section, SheetJS) or **Download Word**. A **Data readiness** strip counts tagged work and
+  lists FY tasks missing a SPOC or effort, with inline pickers to tag them. Impact stories
+  (insight → suggested action → business action and date → metric before/after/delta →
+  post-execution analysis, SPOC, linked project) are added and edited under section 3.
+- **Reporting tags** (task page sidebar, Capture's collapsed Reporting row, the tagging list):
+  **work type** (Deliverable, Ad-hoc request, Proactive, Automation, Project work; left on
+  *Auto* it's derived: recurring → deliverable, no project → ad-hoc, proactive project →
+  proactive, else project work), **consumer/SPOC**, **effort** (manual, semi-automated,
+  automated) and, for automation, **hours saved per month**. Projects get **origin**
+  (proactive / requested) and a **function/SPOC** under the objective. Recurring tasks can
+  now repeat **quarterly, half-yearly and annually**.
 
 ## Life · Mastery (`/mastery`)
 

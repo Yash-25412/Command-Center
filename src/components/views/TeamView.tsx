@@ -2,6 +2,9 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { loadWorkspace, DecoratedTask } from "@/lib/workspace";
 import { addPerson, renamePerson, setPersonActive } from "@/app/actions/people";
+import { addSpoc, setSpocActive, updatePersonReporting, updateSpoc } from "@/app/actions/reporting";
+import { loadPersonSpocs, loadSpocs } from "@/lib/reporting";
+import { spocLabel } from "@/lib/reporting-shared";
 import { addDaysISO, diffDaysISO, fmtDateWeekday, initials, istDate, istToday } from "@/lib/format";
 
 // Dashboard → Team. A comparison table across people (turnaround, deadline
@@ -55,6 +58,7 @@ function days(a: string, b: string) {
 
 export default async function TeamView({ personId, range = "90" }: { personId?: string; range?: string }) {
   const { tasks, people } = await loadWorkspace();
+  const [spocs, personSpocs] = await Promise.all([loadSpocs(), loadPersonSpocs()]);
   const supabase = createClient();
   const { data: occ } = await supabase.from("task_occurrence").select("*").not("delivered_at", "is", null);
   const today = istToday();
@@ -375,7 +379,8 @@ export default async function TeamView({ personId, range = "90" }: { personId?: 
         <h2 className="text-xs font-semibold uppercase tracking-wide text-ink3">Manage team</h2>
         <div className="card overflow-hidden">
           {everyone.map((p) => (
-            <div key={p.id} className="flex items-center gap-2.5 border-t border-line px-4 py-2.5 first:border-t-0">
+            <div key={p.id} className="border-t border-line first:border-t-0">
+            <div className="flex items-center gap-2.5 px-4 py-2.5">
               <span
                 className="avatar h-8 w-8 flex-none text-xs"
                 style={{ background: `hsl(${p.hue} 30% 88%)`, color: `hsl(${p.hue} 35% 32%)`, opacity: p.active ? 1 : 0.5 }}
@@ -411,6 +416,40 @@ export default async function TeamView({ personId, range = "90" }: { personId?: 
                 </form>
               )}
             </div>
+            {p.active && (
+              <details className="px-4 pb-2.5 pl-[58px]">
+                <summary className="cursor-pointer text-[12.5px] text-ink3">
+                  Scope &amp; SPOCs{" · "}
+                  <span className="text-ink2">
+                    {[p.scope, (personSpocs.get(p.id) || []).map((id) => spocs.find((s) => s.id === id)?.name).filter(Boolean).join(", ")]
+                      .filter(Boolean)
+                      .join(" — ") || "not set"}
+                  </span>
+                </summary>
+                <form action={updatePersonReporting} className="mt-2 flex flex-col gap-2">
+                  <input type="hidden" name="personId" value={p.id} />
+                  <input name="scope" defaultValue={p.scope || ""} placeholder="Operating scope, e.g. Ecom revenue MIS, store inventory, Category P&L" className="field field-sm h-8 text-[13px]" />
+                  {spocs.filter((s) => s.active).length ? (
+                    <div className="flex flex-wrap gap-x-4 gap-y-1.5">
+                      {spocs
+                        .filter((s) => s.active)
+                        .map((s) => (
+                          <label key={s.id} className="flex items-center gap-1.5 text-[12.5px] text-ink2">
+                            <input type="checkbox" name="spocIds" value={s.id} defaultChecked={(personSpocs.get(p.id) || []).includes(s.id)} />
+                            {spocLabel(s)}
+                          </label>
+                        ))}
+                    </div>
+                  ) : (
+                    <span className="text-[12.5px] text-ink3">Add SPOCs in the directory below, then tick the ones this person works with.</span>
+                  )}
+                  <button type="submit" className="btn btn-sm self-start">
+                    Save scope &amp; SPOCs
+                  </button>
+                </form>
+              </details>
+            )}
+            </div>
           ))}
           {everyone.length === 0 && <div className="p-3.5 text-[13px] text-ink3">Nobody added yet.</div>}
         </div>
@@ -424,6 +463,48 @@ export default async function TeamView({ personId, range = "90" }: { personId?: 
         <p className="text-[13px] text-ink3">
           Removing someone doesn't delete their history — their past tasks and updates stay exactly as they are. They
           just drop out of new assignment pickers, and you can restore them any time.
+        </p>
+      </section>
+
+      <section className="flex flex-col gap-2">
+        <h2 className="text-xs font-semibold uppercase tracking-wide text-ink3">SPOC directory · business &amp; data consumers</h2>
+        <div className="card overflow-hidden">
+          {spocs.map((s) => (
+            <div key={s.id} className="flex items-center gap-2 border-t border-line px-4 py-2.5 first:border-t-0" style={s.active ? undefined : { opacity: 0.55 }}>
+              <form action={updateSpoc} className="flex flex-1 flex-wrap items-center gap-2">
+                <input type="hidden" name="spocId" value={s.id} />
+                <input name="name" defaultValue={s.name} className="field field-sm h-8 min-w-[140px] flex-1 text-[13.5px]" />
+                <input name="function" defaultValue={s.function || ""} placeholder="Function (e.g. Ecom Category)" className="field field-sm h-8 w-[190px] text-[13.5px]" />
+                <input name="team" defaultValue={s.team || ""} placeholder="Team / role" className="field field-sm h-8 w-[150px] text-[13.5px]" />
+                <button type="submit" className="btn btn-sm">
+                  Save
+                </button>
+              </form>
+              <form action={setSpocActive}>
+                <input type="hidden" name="spocId" value={s.id} />
+                <input type="hidden" name="active" value={String(!s.active)} />
+                <button type="submit" className={`btn btn-sm ${s.active ? "" : "btn-pri"}`}>
+                  {s.active ? "Retire" : "Restore"}
+                </button>
+              </form>
+            </div>
+          ))}
+          {spocs.length === 0 && (
+            <div className="p-3.5 text-[13px] text-ink3">
+              No SPOCs yet. Add the business and support people who consume your team&apos;s data. (Needs supabase/migration-reporting.sql.)
+            </div>
+          )}
+        </div>
+        <form action={addSpoc} className="card flex flex-wrap items-center gap-2 p-2.5">
+          <input name="name" placeholder="SPOC name" className="field field-sm h-8 min-w-[140px] flex-1 text-[13.5px]" />
+          <input name="function" placeholder="Function (e.g. Supply Chain)" className="field field-sm h-8 w-[190px] text-[13.5px]" />
+          <input name="team" placeholder="Team / role" className="field field-sm h-8 w-[150px] text-[13.5px]" />
+          <button type="submit" className="btn btn-pri btn-sm">
+            Add SPOC
+          </button>
+        </form>
+        <p className="text-[13px] text-ink3">
+          Pick these as the consumer on tasks and projects, and as each member&apos;s usual SPOCs above. Retiring a SPOC keeps it on past work.
         </p>
       </section>
     </div>

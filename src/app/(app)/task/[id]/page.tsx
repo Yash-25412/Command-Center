@@ -15,6 +15,9 @@ import StatusPicker from "@/components/StatusPicker";
 import TaskFlagPanel from "@/components/TaskFlagPanel";
 import TaskTitleEditor from "@/components/TaskTitleEditor";
 import RecurrencePanel from "@/components/RecurrencePanel";
+import ReportingFields from "@/components/ReportingFields";
+import { loadSpocs } from "@/lib/reporting";
+import { effectiveWorkType } from "@/lib/reporting-shared";
 import { STATUS_META, FLAG_META, taskDueLabel, fmtDateWeekday, initials, istDate, diffDaysISO, recurLabel } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -28,10 +31,11 @@ export default async function TaskDetailPage({ params }: { params: { id: string 
       supabase.from("entry").select("*").eq("task_id", params.id).order("occurred_at", { ascending: false }),
       supabase.from("link").select("*").eq("task_id", params.id),
       supabase.from("person").select("id,name,is_me,hue,active"),
-      supabase.from("project").select("id,name"),
+      supabase.from("project").select("*"),
       supabase.from("category").select("id,name"),
       supabase.from("task_assignee").select("person_id").eq("task_id", params.id)
     ]);
+  const spocs = await loadSpocs();
   // Recurring history. Errors (migration not run yet) just mean no history.
   const { data: occurrences } = await supabase
     .from("task_occurrence")
@@ -296,6 +300,15 @@ export default async function TaskDetailPage({ params }: { params: { id: string 
 
           <div className="card px-4 py-3.5">
             <RecurrencePanel taskId={task.id} every={task.recur_every || null} status={task.status} due={task.due_date} />
+          </div>
+
+          <div className="card px-4 py-3.5">
+            <ReportingFields
+              taskId={task.id}
+              spocs={spocs}
+              derivedType={effectiveWorkType({ ...task, work_type: null }, (projects || []).find((p: any) => p.id === task.project_id)?.origin)}
+              initial={{ work_type: task.work_type || null, spoc_id: task.spoc_id || null, effort_mode: task.effort_mode || null, hours_saved: task.hours_saved ?? null }}
+            />
           </div>
 
           <div className="card px-4 py-3.5">

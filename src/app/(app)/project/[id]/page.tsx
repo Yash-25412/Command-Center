@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { loadAdhoc, loadProjectDetail } from "@/lib/projects";
+import { loadSpocs } from "@/lib/reporting";
+import { spocLabel } from "@/lib/reporting-shared";
+import { setProjectReporting } from "@/app/actions/reporting";
 import { addMilestone, toggleMilestone } from "@/app/actions/projects";
 import ProjectFieldText from "@/components/ProjectFieldText";
 import { fmtDate, fmtDateWeekday, initials } from "@/lib/format";
@@ -58,6 +61,7 @@ export default async function ProjectDetailPage({ params }: { params: { id: stri
   const data = await loadProjectDetail(params.id);
   if (!data) notFound();
   const { project, health, pct, doneCount, taskCount, milestones, cols, journey, decisions, lastEntry } = data;
+  const spocs = await loadSpocs();
 
   return (
     <div className="flex flex-col gap-6">
@@ -86,6 +90,29 @@ export default async function ProjectDetailPage({ params }: { params: { id: stri
           placeholder="What is this project trying to achieve?"
           className="max-w-[760px] text-[15px] leading-relaxed"
         />
+        {/* CA report: proactive vs requested, and which function / SPOC it serves */}
+        <form action={setProjectReporting} className="flex flex-wrap items-center gap-2">
+          <input type="hidden" name="projectId" value={project.id} />
+          <span className="text-[12.5px] text-ink3">Reporting</span>
+          <select name="origin" aria-label="Origin" defaultValue={(project as any).origin || ""} className="field h-8 py-0 text-[12.5px]">
+            <option value="">Origin…</option>
+            <option value="proactive">Proactive (CA-initiated)</option>
+            <option value="requested">Requested by business</option>
+          </select>
+          <select name="spocId" aria-label="Function / SPOC" defaultValue={(project as any).spoc_id || ""} className="field h-8 py-0 text-[12.5px]">
+            <option value="">{spocs.length ? "Function / SPOC…" : "No SPOCs yet (Dashboard → Team)"}</option>
+            {spocs
+              .filter((s) => s.active || s.id === (project as any).spoc_id)
+              .map((s) => (
+                <option key={s.id} value={s.id}>
+                  {spocLabel(s)}
+                </option>
+              ))}
+          </select>
+          <button type="submit" className="btn btn-sm">
+            Save
+          </button>
+        </form>
       </div>
 
       <div className="card grid grid-cols-[1.6fr_1fr] gap-8 p-5">

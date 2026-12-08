@@ -439,6 +439,14 @@ export async function quickAddStructured(formData: FormData) {
 
   if (error) throw new Error(error.message);
 
+  // Reporting tags from Capture (migration-reporting.sql); a no-op if it hasn't run.
+  const reporting: Record<string, string> = {};
+  [["workType", "work_type"], ["spocId", "spoc_id"], ["effortMode", "effort_mode"]].forEach(([f, col]) => {
+    const v = String(formData.get(f) || "");
+    if (v) reporting[col] = v;
+  });
+  if (Object.keys(reporting).length) await supabase.from("task").update(reporting).eq("id", task.id);
+
   // Hand-over columns (migration-review.sql); a no-op if it hasn't run.
   if (doneOn) await supabase.from("task").update({ delivered_at: row.completed_at }).eq("id", task.id);
   if (deliveredOn) await supabase.from("task").update({ delivered_at: atDay(deliveredOn), review_with: reviewer }).eq("id", task.id);

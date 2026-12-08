@@ -18,6 +18,7 @@
 | 2026-11-30 | Athlete synced with the updated artifact: Lower A reordered (lifts → run → calf/shin), taper Lower A likewise, and boss-test results now personalise missions (pull-up volume, weighted dips, calf sets, Dragon Flag and Handstand phases). |
 | 2026-12-06 | **Log a missed task**: Capture's task form can backdate a task (assigned on, done on / in review since / still open) so history and team metrics use the real dates. Button on All work. |
 | 2026-12-07 | Life · Piano synced with the updated Piano Mastery Curriculum artifact: every theory idea and drill gains a collapsed beginner layer (in plain words, feels like, sounds like), playable sound examples (synth port of the artifact's demos) and YouTube Watch links; a Start here + glossary panel tops the Theory tab. |
+| 2026-12-08 | **CA report**: Dashboard tab assembling the Central Analytics team report (members, activity breakdown by cadence, impact stories, ad-hoc, proactive projects, monthly tasks & automation) for an Apr–Mar FY, with Excel/Word download. Adds the SPOC directory, member scope, task/project reporting tags, quarterly/half-yearly/annual cadences and impact stories (`migration-reporting.sql`). |
 
 ## Next (agreed direction, not built yet)
 

@@ -57,13 +57,15 @@ for Capture and renders `RunwayNav` (the pill nav, Work · Life · Athlete switc
 | `capture` | Inbox notes. |
 | `task_occurrence` | One row per occurrence of a recurring task: due_on, activated_at, delivered_at (`migration-recurring.sql`). The task itself has `recur_every` (daily/weekdays/weekly/fortnightly/monthly) and status `recurring` between occurrences. |
 | `reminder` | Dated nudges: title, remind_on, project_id?, person_id?, done_at (`migration-reminders.sql`). |
+| `spoc`, `person_spoc` | SPOC directory (business / data consumers) and each member's usual SPOCs (`migration-reporting.sql`). `person.scope` = operating scope. |
+| `impact_story` | CA impact stories: insight, suggested action, business action + date, metric before/after/delta, post analysis, SPOC, project; `story_date` decides the FY. Task reporting columns: `work_type`, `spoc_id`, `effort_mode`, `hours_saved`; project: `origin`, `spoc_id`. |
 | `athlete_state` | A single JSON row holding Hybrid Athlete Quest progress: per-day ticks and shin status, boss test results (`migration-athlete.sql`). |
 | `mastery_state` | A single JSON row holding the whole Life Mastery store (`migration-mastery-os.sql`). |
 | `routine`, `habit`, `habit_log`, `skill`, `skill_practice_log`, `trade`, `trade_image`, `side_hustle_idea` | **Unused** leftovers from an earlier "life mode" (`migration-life-mode.sql`). No UI reads them. |
 
 **Migration order** for an existing database: `migration-task-flags.sql`,
 `migration-multi-assignee.sql`, `migration-mastery-os.sql`, `migration-reminders.sql`,
-`migration-recurring.sql`, `migration-athlete.sql`, `migration-review.sql`.
+`migration-recurring.sql`, `migration-athlete.sql`, `migration-review.sql`, `migration-reporting.sql`.
 (`migration-life-mode.sql` is optional and unused.) All of them are idempotent.
 
 ## Server-side libraries (`src/lib/`)
@@ -87,6 +89,7 @@ for Capture and renders `RunwayNav` (the pill nav, Work · Life · Athlete switc
 | `projects.ts` | `createProject`, `updateProjectField`, `setTaskProject`, `addMilestone`, `toggleMilestone`. |
 | `people.ts` | Add, rename and set the role of people; remove or restore them. |
 | `mastery.ts` | `loadMasteryState`, `saveMasteryState`. |
+| `reporting.ts` | SPOC directory, member scope/SPOCs, `setTaskReporting` (returns false before the migration), `setProjectReporting`, impact stories. Report assembly is `src/lib/reporting.ts` (`loadReport`), vocabulary + FY helpers in `src/lib/reporting-shared.ts`. |
 | `review.ts` | `sendToReview`, `sendBackFromReview`, `chaseReview`: the Review hand-over (writes retry without the new columns if `migration-review.sql` hasn't run). `changeStatus` / `setTaskDone` also stamp `delivered_at` via `stampHandover`. |
 | `athlete.ts` | `loadAthleteState`, `saveAthleteState` (returns false on error, e.g. table missing). |
 
@@ -106,6 +109,7 @@ Every action ends with `revalidatePath(...)` for each page that shows the change
   `DeleteTaskButton`.
 - `life/mastery/MasteryOS.tsx`: all of Life Mastery (store, debounced Supabase save, tools,
   log modal, week view).
+- `ReportingFields.tsx` (task reporting pickers), `ReportExport.tsx` (Excel via the `xlsx` package, loaded on demand; Word as HTML), `views/ReportView.tsx` (Dashboard → CA report).
 - `ReviewDialog.tsx`: the popup for moving into Review (reviewer, delivered on, chase date) and out of it with changes (new due date); used by `StatusPicker`, the board drag and `ChangesRequestedButton`.
 - `athlete/HybridQuest.tsx` + `athlete/questData.ts`: Athlete mode (six tabs; plan content
   and the `mission()` / `stepsFor()` logic in the data file).

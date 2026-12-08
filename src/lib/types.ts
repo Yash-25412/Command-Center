@@ -9,6 +9,7 @@ export interface Person {
   role: string | null;
   active: boolean;
   hue: number;
+  scope?: string | null; // operating scope (migration-reporting.sql)
 }
 
 export interface Category {
@@ -29,6 +30,10 @@ export interface Project {
   health_override: "green" | "amber" | "red" | null;
   pinned: boolean;
   archived_at?: string | null;
+  // Reporting (migration-reporting.sql)
+  origin?: "proactive" | "requested" | null;
+  spoc_id?: string | null;
+  created_at?: string;
 }
 
 export interface Milestone {
@@ -72,6 +77,12 @@ export interface Task {
   // Review hand-over (migration-review.sql). Optional: absent until the migration runs.
   delivered_at?: string | null;
   review_with?: string | null;
+  // Reporting tags (migration-reporting.sql). Optional until it runs.
+  work_type?: string | null;
+  spoc_id?: string | null;
+  effort_mode?: string | null;
+  hours_saved?: number | null;
+  recur_every?: string | null;
 }
 
 export interface Entry {
