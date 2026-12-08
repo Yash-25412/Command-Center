@@ -41,7 +41,9 @@ alter table task add constraint task_effort_mode_check
   check (effort_mode is null or effort_mode in ('manual','semi','automated'));
 alter table task add column if not exists hours_saved numeric; -- automation: hours saved per month
 
--- Longer cadences for recurring deliverables.
+-- Longer cadences for recurring deliverables. (recur_every normally comes from
+-- migration-recurring.sql; added here too so this file runs on its own.)
+alter table task add column if not exists recur_every text;
 alter table task drop constraint if exists task_recur_every_check;
 alter table task add constraint task_recur_every_check
   check (recur_every is null or recur_every in ('daily','weekdays','weekly','fortnightly','monthly','quarterly','halfyearly','annual'));
