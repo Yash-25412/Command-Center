@@ -2,9 +2,10 @@ import Link from "next/link";
 import { loadReport, currentFyStart, type ImpactStory, type ReportSection } from "@/lib/reporting";
 import { fyLabel, fyRange, spocLabel, type Spoc } from "@/lib/reporting-shared";
 import { istToday } from "@/lib/format";
-import { deleteImpactStory, saveImpactStory } from "@/app/actions/reporting";
+import { deleteImpactStory } from "@/app/actions/reporting";
 import BulkTagger from "@/components/BulkTagger";
 import ReportExport from "@/components/ReportExport";
+import ImpactStoryForm from "@/components/ImpactStoryForm";
 
 // Dashboard -> CA report. Pick a financial year (Apr-Mar) and a month; the six
 // sections are assembled from tasks, projects, people, SPOCs and impact stories
@@ -61,75 +62,6 @@ function Table({ s, editHref }: { s: ReportSection; editHref?: (id: string) => s
   );
 }
 
-function StoryForm({ story, spocs, projects, people }: { story?: ImpactStory; spocs: Spoc[]; projects: { id: string; name: string }[]; people: { id: string; name: string }[] }) {
-  const f = "field field-sm text-[13px]";
-  const area = (name: keyof ImpactStory, label: string) => (
-    <label className="flex flex-col gap-1">
-      <span className="text-[12px] text-ink3">{label}</span>
-      <textarea name={name} rows={2} defaultValue={(story?.[name] as string) || ""} className={`${f} min-h-[56px] py-2`} />
-    </label>
-  );
-  return (
-    <form action={saveImpactStory} className="flex flex-col gap-2.5">
-      {story && <input type="hidden" name="storyId" value={story.id} />}
-      <div className="grid gap-2.5 sm:grid-cols-[1fr_150px]">
-        <input name="title" required defaultValue={story?.title || ""} placeholder="Story title, e.g. Cut dead stock in batch add-ons" className={`${f} h-9`} />
-        <label className="flex items-center gap-2 text-[12px] text-ink3">
-          Story date
-          <input type="date" name="story_date" defaultValue={story?.story_date || istToday()} className={`${f} h-9`} />
-        </label>
-      </div>
-      {area("insight", "Insight shared by CA")}
-      {area("suggested_action", "Suggested action")}
-      <div className="grid gap-2.5 sm:grid-cols-[1fr_150px]">
-        {area("business_action", "Action plan the business executed")}
-        <label className="flex flex-col gap-1">
-          <span className="text-[12px] text-ink3">Executed on</span>
-          <input type="date" name="action_date" defaultValue={story?.action_date || ""} className={`${f} h-9`} />
-        </label>
-      </div>
-      <div className="grid gap-2.5 sm:grid-cols-4">
-        <input name="metric" defaultValue={story?.metric || ""} placeholder="Metric (e.g. dead stock ₹)" className={`${f} h-9`} />
-        <input name="before_value" defaultValue={story?.before_value || ""} placeholder="Before" className={`${f} h-9`} />
-        <input name="after_value" defaultValue={story?.after_value || ""} placeholder="After" className={`${f} h-9`} />
-        <input name="delta" defaultValue={story?.delta || ""} placeholder="Delta / impact" className={`${f} h-9`} />
-      </div>
-      {area("post_analysis", "Post-execution delta analysis")}
-      <div className="flex flex-col gap-1">
-        <span className="text-[12px] text-ink3">CA team credited</span>
-        <div className="flex flex-wrap gap-x-4 gap-y-1.5">
-          {people.map((p) => (
-            <label key={p.id} className="flex items-center gap-1.5 text-[12.5px] text-ink2">
-              <input type="checkbox" name="personIds" value={p.id} defaultChecked={(story?.person_ids || []).includes(p.id)} />
-              {p.name}
-            </label>
-          ))}
-        </div>
-      </div>
-      <div className="grid gap-2.5 sm:grid-cols-2">
-        <select name="spoc_id" defaultValue={story?.spoc_id || ""} className={`${f} h-9 py-0`}>
-          <option value="">Business SPOC…</option>
-          {spocs.map((s) => (
-            <option key={s.id} value={s.id}>
-              {spocLabel(s)}
-            </option>
-          ))}
-        </select>
-        <select name="project_id" defaultValue={story?.project_id || ""} className={`${f} h-9 py-0`}>
-          <option value="">Linked project (optional)</option>
-          {projects.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
-      </div>
-      <button type="submit" className="btn btn-pri btn-sm self-start">
-        {story ? "Save story" : "Add impact story"}
-      </button>
-    </form>
-  );
-}
 
 export default async function ReportView({ fy, month, edit }: { fy?: string; month?: string; edit?: string }) {
   const cur = currentFyStart();
@@ -209,7 +141,7 @@ export default async function ReportView({ fy, month, edit }: { fy?: string; mon
               <details>
                 <summary className="cursor-pointer text-[13.5px] font-medium">+ Add an impact story</summary>
                 <div className="mt-3">
-                  <StoryForm spocs={activeSpocs} projects={r.projects} people={r.people} />
+                  <ImpactStoryForm spocs={activeSpocs} projects={r.projects} people={r.people} />
                 </div>
               </details>
               {r.stories.length > 0 && (
@@ -227,7 +159,7 @@ export default async function ReportView({ fy, month, edit }: { fy?: string; mon
                         <span className="font-medium text-ink">{st.title}</span> · {fyLabel(Number(st.story_date.slice(0, 4)) - (Number(st.story_date.slice(5, 7)) < 4 ? 1 : 0))}
                       </summary>
                       <div className="mt-3 flex flex-col gap-2">
-                        <StoryForm story={st} spocs={r.spocs} projects={r.projects} people={r.people} />
+                        <ImpactStoryForm key={JSON.stringify(st)} story={st} spocs={r.spocs} projects={r.projects} people={r.people} />
                         <form action={deleteImpactStory}>
                           <input type="hidden" name="storyId" value={st.id} />
                           <button type="submit" className="btn btn-sm">
