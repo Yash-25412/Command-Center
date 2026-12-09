@@ -106,7 +106,7 @@ export async function loadReport(fyStart: number, month: string) {
     loadTaskSpocs()
   ]);
   const supabase = createClient();
-  const { data: occ } = await supabase.from("task_occurrence").select("task_id,delivered_at,due_date").not("delivered_at", "is", null);
+  const { data: occ } = await supabase.from("task_occurrence").select("task_id,delivered_at,due_on").not("delivered_at", "is", null);
 
   const [from, to] = fyRange(fyStart);
   const [pFrom] = fyRange(fyStart - 1);
