@@ -303,9 +303,20 @@ export default async function TaskDetailPage({ params }: { params: { id: string 
             <FieldRow label="Due">
               <TaskFieldDate taskId={task.id} field="due_date" value={task.due_date} />
             </FieldRow>
-            <FieldRow label="Created" last>
+            <FieldRow label="Created" last={!(task.status === "done" || task.status === "review")}>
               <TaskFieldDate taskId={task.id} field="created_at" value={task.created_at?.slice(0, 10) || null} />
             </FieldRow>
+            {/* Real completion dates, for work finished before it was ticked here */}
+            {task.status === "done" && (
+              <FieldRow label="Done on" last={!((task as any).delivered_at && istDate((task as any).delivered_at) !== istDate(task.completed_at))}>
+                <TaskFieldDate taskId={task.id} field="done_on" value={istDate(task.completed_at)} />
+              </FieldRow>
+            )}
+            {(task.status === "review" || ((task as any).delivered_at && task.status === "done" && istDate((task as any).delivered_at) !== istDate(task.completed_at))) && (
+              <FieldRow label="Delivered" last>
+                <TaskFieldDate taskId={task.id} field="delivered_on" value={istDate((task as any).delivered_at)} />
+              </FieldRow>
+            )}
           </div>
 
           <div className="flex flex-col gap-2">

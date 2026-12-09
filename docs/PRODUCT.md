@@ -120,6 +120,10 @@ One door for everything that comes in:
   shows how it was parsed. Every part is optional.
 - **Task, form:** title, several assignees, project (defaults to Ad Hoc), category,
   priority, due date.
+- **Done on / Delivered dates:** a Done task's sidebar shows **Done on** (editable); changing it
+  sets `completed_at` and, unless the task went through Review on another day, `delivered_at`.
+  A task in Review (or delivered on a different day) also shows **Delivered**. Use these for
+  work ticked later than it was actually finished, so on-time / breach / TAT stay right.
 - **Past deliveries of a recurring task:** on the task page, Occurrences → **Log past
   deliveries**. Pick the first due date to record; every period from there up to the current
   due date is listed (already-logged ones skipped). Set each one's delivered-on date (defaults

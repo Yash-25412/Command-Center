@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { activateOccurrence, deliverOccurrence } from "./recurring";
 import { redirect } from "next/navigation";
-import { addDaysISO, istToday, parseQuickAdd, todayISO } from "@/lib/format";
+import { addDaysISO, istToday, parseQuickAdd, todayISO, istDate } from "@/lib/format";
 
 export async function quickAddTask(formData: FormData) {
   const raw = String(formData.get("text") || "").trim();
@@ -259,6 +259,35 @@ const EDITABLE_FIELDS = new Set([
 export async function updateTaskField(formData: FormData) {
   const taskId = String(formData.get("taskId"));
   const field = String(formData.get("field") || "");
+  // Completion dates (task page "Done on" / "Delivered on"): for work that was
+  // finished earlier than it was ticked here, e.g. backfilled tasks.
+  if (field === "done_on" || field === "delivered_on") {
+    const day = String(formData.get("value") ?? "").trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return;
+    const today = istToday();
+    const ts = day >= today ? new Date().toISOString() : new Date(`${day}T12:00:00+05:30`).toISOString();
+    const supabase = createClient();
+    const { data: cur } = await supabase.from("task").select("*").eq("id", taskId).maybeSingle();
+    if (!cur) return;
+    if (field === "done_on") {
+      await supabase.from("task").update({ completed_at: ts }).eq("id", taskId);
+      // Done straight away (no separate review hand-over): delivery = completion.
+      const sameDay = !(cur as any).delivered_at || istDate((cur as any).delivered_at) === istDate(cur.completed_at);
+      if (sameDay) await supabase.from("task").update({ delivered_at: ts }).eq("id", taskId); // no-op before migration-review
+    } else {
+      await supabase.from("task").update({ delivered_at: ts }).eq("id", taskId);
+    }
+    await supabase.from("entry").insert({
+      task_id: taskId,
+      kind: "update",
+      body: `${field === "done_on" ? "Done" : "Delivered"} date set to ${day}.`
+    });
+    revalidatePath(`/task/${taskId}`);
+    revalidatePath("/work");
+    revalidatePath("/today");
+    revalidatePath("/dashboard");
+    return;
+  }
   if (!EDITABLE_FIELDS.has(field)) return;
 
   let value: string | null = String(formData.get("value") ?? "").trim();
