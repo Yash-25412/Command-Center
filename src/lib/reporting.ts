@@ -18,7 +18,8 @@ import {
 // the Excel / Word export render the same thing. All reads tolerate
 // migration-reporting.sql not having run (missing tables become empty lists).
 
-export type ReportSection = { key: string; title: string; note?: string; columns: string[]; rows: string[][] };
+// ids (optional) = the record behind each row, for per-row actions on screen (not exported).
+export type ReportSection = { key: string; title: string; note?: string; columns: string[]; rows: string[][]; ids?: string[] };
 export type ImpactStory = {
   id: string;
   title: string;
@@ -188,6 +189,7 @@ export async function loadReport(fyStart: number, month: string) {
     key: "impact",
     title: "3. Impact stories (last FY and current FY)",
     columns: ["FY", "Story", "CA team", "Insight shared", "Suggested action", "Business action (date)", "Metric", "Before", "After", "Delta", "Post-execution analysis", "SPOC", "Project"],
+    ids: stories.filter((s) => s.story_date >= pFrom && s.story_date <= to).map((s) => s.id),
     rows: stories
       .filter((s) => s.story_date >= pFrom && s.story_date <= to)
       .map((s) => [

@@ -13,7 +13,7 @@ import ReportExport from "@/components/ReportExport";
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const monthLabel = (ym: string) => `${MONTHS[Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4)}`;
 
-function Table({ s }: { s: ReportSection }) {
+function Table({ s, editHref }: { s: ReportSection; editHref?: (id: string) => string }) {
   return (
     <section className="glass flex flex-col gap-3 rounded-[24px] p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -26,6 +26,7 @@ function Table({ s }: { s: ReportSection }) {
           <table className="w-full border-collapse text-[12.5px]">
             <thead>
               <tr>
+                {editHref && s.ids && <th className="border-b border-[var(--glass-line)] px-2.5 py-2" />}
                 {s.columns.map((c) => (
                   <th key={c} className="eyebrow whitespace-nowrap border-b border-[var(--glass-line)] px-2.5 py-2 text-left">
                     {c}
@@ -36,6 +37,13 @@ function Table({ s }: { s: ReportSection }) {
             <tbody>
               {s.rows.map((r, i) => (
                 <tr key={i}>
+                  {editHref && s.ids?.[i] && (
+                    <td className="border-b border-[var(--glass-line)] px-2.5 py-2 align-top">
+                      <Link href={editHref(s.ids[i])} className="pill whitespace-nowrap">
+                        Edit
+                      </Link>
+                    </td>
+                  )}
                   {r.map((c, j) => (
                     <td key={j} className={`border-b border-[var(--glass-line)] px-2.5 py-2 align-top ${j === 0 ? "font-medium text-ink" : "text-ink2"} ${c.length > 60 ? "min-w-[220px]" : ""}`}>
                       {c}
@@ -123,7 +131,7 @@ function StoryForm({ story, spocs, projects, people }: { story?: ImpactStory; sp
   );
 }
 
-export default async function ReportView({ fy, month }: { fy?: string; month?: string }) {
+export default async function ReportView({ fy, month, edit }: { fy?: string; month?: string; edit?: string }) {
   const cur = currentFyStart();
   const fyStart = fy && /^\d{4}$/.test(fy) ? Number(fy) : cur;
   const today = istToday();
@@ -195,7 +203,7 @@ export default async function ReportView({ fy, month }: { fy?: string; month?: s
 
       {r.sections.map((s) => (
         <div key={s.key} className="flex flex-col gap-3">
-          <Table s={s} />
+          <Table s={s} editHref={s.key === "impact" ? (id) => `/dashboard?tab=report&fy=${fyStart}&month=${ym}&edit=${id}#story-${id}` : undefined} />
           {s.key === "impact" && (
             <section className="glass flex flex-col gap-3 rounded-[24px] p-5">
               <details>
@@ -206,10 +214,16 @@ export default async function ReportView({ fy, month }: { fy?: string; month?: s
               </details>
               {r.stories.length > 0 && (
                 <div className="flex flex-col">
-                  <span className="eyebrow mb-1">Edit stories</span>
+                  <span className="eyebrow mb-1">All stories · tap one to edit</span>
                   {r.stories.map((st) => (
-                    <details key={st.id} className="border-t border-[var(--glass-line)] py-2.5 first:border-t-0">
+                    <details
+                      key={st.id}
+                      id={`story-${st.id}`}
+                      open={edit === st.id}
+                      className={`scroll-mt-28 border-t border-[var(--glass-line)] py-2.5 first:border-t-0 ${edit === st.id ? "rounded-[14px] bg-[rgba(255,255,255,0.03)] px-3" : ""}`}
+                    >
                       <summary className="cursor-pointer text-[13px] text-ink2">
+                        <span className="mr-2 font-mono text-[11px] text-accent">Edit</span>
                         <span className="font-medium text-ink">{st.title}</span> · {fyLabel(Number(st.story_date.slice(0, 4)) - (Number(st.story_date.slice(5, 7)) < 4 ? 1 : 0))}
                       </summary>
                       <div className="mt-3 flex flex-col gap-2">
