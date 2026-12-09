@@ -62,7 +62,37 @@ export const CADENCE_BUCKETS: { key: string; label: string; every: string[] }[] 
    two downloads always agree. Pure: runs on the client for export. */
 type Sec = { key: string; title: string; note?: string; columns: string[]; rows: string[][] };
 
-const clip = (s: string, n: number) => (s && s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s || "—");
+// Shorten by whole sentences, never mid-sentence: keep the first sentence
+// (plus the next one if the first is very short), drop placeholder notes like
+// "(add amount)". Titles are never shortened.
+const ABBR = /\b(e\.g|i\.e|etc|approx|vs|no|rs|mr|ms|dr)\.$/i;
+function sentences(text: string): string[] {
+  const out: string[] = [];
+  let cur = "";
+  for (const part of text.split(/(?<=[.!?])\s+/)) {
+    cur = cur ? `${cur} ${part}` : part;
+    if (!ABBR.test(cur)) {
+      out.push(cur);
+      cur = "";
+    }
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+function lead(text: string, minLen = 45): string {
+  if (!text || text === "—") return "—";
+  const clean = text
+    .split(/\n/)[0]
+    .replace(/\s*\((add|to be)[^)]*\)/gi, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  const ss = sentences(clean);
+  let out = ss[0] || clean;
+  if (out.length < minLen && ss[1]) out = `${out} ${ss[1]}`;
+  return out || "—";
+}
+const clip = (s: string, _n?: number) => lead(s);
+const full = (s: string) => (s || "—").replace(/\s+/g, " ").trim();
 // "Ayush Satyam · ECOM Business Team; Org Wide · Organisation-wide" -> "Ayush Satyam, Org Wide"
 const names = (s: string, max = 2) => {
   if (!s || s === "—") return "—";
@@ -99,7 +129,7 @@ export function briefSections(sections: Sec[], fyName: string): { summary: strin
     ]),
     pick(by("activities"), [
       ["Frequency", "Frequency", id],
-      ["Deliverable", "Deliverable", (v) => clip(v, 60)],
+      ["Deliverable", "Deliverable", full],
       ["Owner", "Owner", id],
       ["Consumer / SPOC", "SPOC", (v) => names(v)],
       ["Effort", "Effort", id],
@@ -107,27 +137,27 @@ export function briefSections(sections: Sec[], fyName: string): { summary: strin
     ]),
     pick(by("impact"), [
       ["FY", "FY", id],
-      ["Story", "Story", (v) => clip(v, 70)],
+      ["Story", "Story", full],
       ["CA team", "CA team", id],
       ["Delta", "Impact", (v) => clip(v, 120)],
       ["SPOC", "SPOC", (v) => names(v)]
     ]),
     pick(by("adhoc"), [
-      ["Activity", "Activity", (v) => clip(v, 60)],
+      ["Activity", "Activity", full],
       ["Purpose", "Purpose", (v) => clip(v, 80)],
       ["Consumer / SPOC", "Requested by", (v) => names(v)],
       ["Owner", "Owner", id],
       ["Status", "Status", id]
     ]),
     pick(by("proactive"), [
-      ["Project", "Project", (v) => clip(v, 60)],
+      ["Project", "Project", full],
       ["Function / SPOC", "For", (v) => names(v)],
       ["Owner", "Owner", id],
       ["Status", "Status", id],
       ["Tasks done", "Tasks done", id]
     ]),
     pick(by("month"), [
-      ["Task", "Task", (v) => clip(v, 60)],
+      ["Task", "Task", full],
       ["Type", "Type", id],
       ["Owner", "Owner", id],
       ["Delivered", "Delivered", id]
