@@ -53,7 +53,7 @@ function Table({ s }: { s: ReportSection }) {
   );
 }
 
-function StoryForm({ story, spocs, projects }: { story?: ImpactStory; spocs: Spoc[]; projects: { id: string; name: string }[] }) {
+function StoryForm({ story, spocs, projects, people }: { story?: ImpactStory; spocs: Spoc[]; projects: { id: string; name: string }[]; people: { id: string; name: string }[] }) {
   const f = "field field-sm text-[13px]";
   const area = (name: keyof ImpactStory, label: string) => (
     <label className="flex flex-col gap-1">
@@ -87,6 +87,17 @@ function StoryForm({ story, spocs, projects }: { story?: ImpactStory; spocs: Spo
         <input name="delta" defaultValue={story?.delta || ""} placeholder="Delta / impact" className={`${f} h-9`} />
       </div>
       {area("post_analysis", "Post-execution delta analysis")}
+      <div className="flex flex-col gap-1">
+        <span className="text-[12px] text-ink3">CA team credited</span>
+        <div className="flex flex-wrap gap-x-4 gap-y-1.5">
+          {people.map((p) => (
+            <label key={p.id} className="flex items-center gap-1.5 text-[12.5px] text-ink2">
+              <input type="checkbox" name="personIds" value={p.id} defaultChecked={(story?.person_ids || []).includes(p.id)} />
+              {p.name}
+            </label>
+          ))}
+        </div>
+      </div>
       <div className="grid gap-2.5 sm:grid-cols-2">
         <select name="spoc_id" defaultValue={story?.spoc_id || ""} className={`${f} h-9 py-0`}>
           <option value="">Business SPOC…</option>
@@ -190,7 +201,7 @@ export default async function ReportView({ fy, month }: { fy?: string; month?: s
               <details>
                 <summary className="cursor-pointer text-[13.5px] font-medium">+ Add an impact story</summary>
                 <div className="mt-3">
-                  <StoryForm spocs={activeSpocs} projects={r.projects} />
+                  <StoryForm spocs={activeSpocs} projects={r.projects} people={r.people} />
                 </div>
               </details>
               {r.stories.length > 0 && (
@@ -202,7 +213,7 @@ export default async function ReportView({ fy, month }: { fy?: string; month?: s
                         <span className="font-medium text-ink">{st.title}</span> · {fyLabel(Number(st.story_date.slice(0, 4)) - (Number(st.story_date.slice(5, 7)) < 4 ? 1 : 0))}
                       </summary>
                       <div className="mt-3 flex flex-col gap-2">
-                        <StoryForm story={st} spocs={r.spocs} projects={r.projects} />
+                        <StoryForm story={st} spocs={r.spocs} projects={r.projects} people={r.people} />
                         <form action={deleteImpactStory}>
                           <input type="hidden" name="storyId" value={st.id} />
                           <button type="submit" className="btn btn-sm">

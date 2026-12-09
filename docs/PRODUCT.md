@@ -199,7 +199,7 @@ All / Me / Team / Flagged / a single person, plus search.
   section, SheetJS) or **Download Word**. A **Data readiness** strip counts tagged work and
   opens **Tag & backfill**: filter this FY's tasks (missing tags / all, project, owner, work type, title search), tick rows or *select all shown*, and apply work type, effort and SPOCs (add to or replace existing) to all of them in one go; each row also keeps its own pickers. Impact stories
   (insight → suggested action → business action and date → metric before/after/delta →
-  post-execution analysis, SPOC, linked project) are added and edited under section 3.
+  post-execution analysis, SPOC, linked project, **CA team credited**) are added and edited under section 3; credited stories also appear against each member in section 1.
 - **Reporting tags** (task page sidebar, Capture's collapsed Reporting row, the tagging list):
   **work type** (Deliverable, Ad-hoc request, Proactive, Automation, Project work; left on
   *Auto* it's derived: recurring → deliverable, no project → ad-hoc, proactive project →

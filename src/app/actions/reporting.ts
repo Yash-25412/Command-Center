@@ -158,8 +158,19 @@ export async function saveImpactStory(formData: FormData) {
   row.project_id = str(formData, "project_id") || null;
   row.spoc_id = str(formData, "spoc_id") || null;
   const supabase = createClient();
+  let storyId = id;
   if (id) await supabase.from("impact_story").update(row).eq("id", id);
-  else await supabase.from("impact_story").insert(row);
+  else {
+    const { data } = await supabase.from("impact_story").insert(row).select("id").single();
+    storyId = (data as any)?.id || "";
+  }
+  // CA team members credited (migration-impact-people.sql; skipped before it runs).
+  if (storyId) {
+    const personIds = formData.getAll("personIds").map(String).filter(Boolean);
+    const del = await supabase.from("impact_story_person").delete().eq("story_id", storyId);
+    if (!del.error && personIds.length)
+      await supabase.from("impact_story_person").insert(personIds.map((person_id) => ({ story_id: storyId, person_id })));
+  }
   refresh();
 }
 

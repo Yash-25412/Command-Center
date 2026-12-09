@@ -57,6 +57,7 @@ for Capture and renders `RunwayNav` (the pill nav, Work · Life · Athlete switc
 | `capture` | Inbox notes. |
 | `task_occurrence` | One row per occurrence of a recurring task: due_on, activated_at, delivered_at (`migration-recurring.sql`). The task itself has `recur_every` (daily/weekdays/weekly/fortnightly/monthly) and status `recurring` between occurrences. |
 | `reminder` | Dated nudges: title, remind_on, project_id?, person_id?, done_at (`migration-reminders.sql`). |
+| `impact_story_person` | CA team members credited on an impact story (`migration-impact-people.sql`). |
 | `task_spoc` | All consumers/SPOCs of a task; `task.spoc_id` stays the primary (`migration-task-spocs.sql`). |
 | `spoc`, `person_spoc` | SPOC directory (business / data consumers) and each member's usual SPOCs (`migration-reporting.sql`). `person.scope` = operating scope. |
 | `impact_story` | CA impact stories: insight, suggested action, business action + date, metric before/after/delta, post analysis, SPOC, project; `story_date` decides the FY. Task reporting columns: `work_type`, `spoc_id`, `effort_mode`, `hours_saved`; project: `origin`, `spoc_id`. |
@@ -66,7 +67,7 @@ for Capture and renders `RunwayNav` (the pill nav, Work · Life · Athlete switc
 
 **Migration order** for an existing database: `migration-task-flags.sql`,
 `migration-multi-assignee.sql`, `migration-mastery-os.sql`, `migration-reminders.sql`,
-`migration-recurring.sql`, `migration-athlete.sql`, `migration-review.sql`, `migration-reporting.sql`, `migration-task-spocs.sql`.
+`migration-recurring.sql`, `migration-athlete.sql`, `migration-review.sql`, `migration-reporting.sql`, `migration-task-spocs.sql`, `migration-impact-people.sql`. One-off data inserts live in `supabase/seeds/` (not part of schema.sql).
 (`migration-life-mode.sql` is optional and unused.) All of them are idempotent.
 
 ## Server-side libraries (`src/lib/`)

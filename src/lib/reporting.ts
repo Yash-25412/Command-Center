@@ -35,6 +35,7 @@ export type ImpactStory = {
   after_value: string;
   delta: string;
   post_analysis: string;
+  person_ids?: string[];
 };
 export type TagRow = {
   created: string | null;
@@ -84,7 +85,11 @@ export async function loadImpactStories(): Promise<ImpactStory[]> {
   const supabase = createClient();
   const { data, error } = await supabase.from("impact_story").select("*").order("story_date", { ascending: false });
   if (error || !data) return [];
-  return data as ImpactStory[];
+  // Credited CA team members (empty before migration-impact-people.sql).
+  const { data: links } = await supabase.from("impact_story_person").select("story_id,person_id");
+  const by = new Map<string, string[]>();
+  (links || []).forEach((l: any) => by.set(l.story_id, [...(by.get(l.story_id) || []), l.person_id]));
+  return (data as ImpactStory[]).map((s) => ({ ...s, person_ids: by.get(s.id) || [] }));
 }
 
 export function currentFyStart() {
@@ -131,7 +136,7 @@ export async function loadReport(fyStart: number, month: string) {
   const s1: ReportSection = {
     key: "members",
     title: "1. Member-wise details",
-    columns: ["Member", "Role", "Operating scope", "Business SPOCs", "Regular deliverables", "Projects", "Ad-hoc (FY)", "Delivered (FY)", "On time"],
+    columns: ["Member", "Role", "Operating scope", "Business SPOCs", "Regular deliverables", "Projects", "Ad-hoc (FY)", "Delivered (FY)", "On time", "Impact stories"],
     rows: people
       .filter((p) => p.active)
       .map((p) => {
@@ -151,7 +156,8 @@ export async function loadReport(fyStart: number, month: string) {
           projs.join("; ") || "—",
           String(mine.filter((t) => type(t) === "adhoc").length),
           String(delivered.length),
-          withDue.length ? `${Math.round((onTime.length / withDue.length) * 100)}%` : "—"
+          withDue.length ? `${Math.round((onTime.length / withDue.length) * 100)}%` : "—",
+          stories.filter((s) => (s.person_ids || []).includes(p.id) && inFy(s.story_date)).map((s) => s.title).join("; ") || "—"
         ];
       })
   };
@@ -181,12 +187,13 @@ export async function loadReport(fyStart: number, month: string) {
   const s3: ReportSection = {
     key: "impact",
     title: "3. Impact stories (last FY and current FY)",
-    columns: ["FY", "Story", "Insight shared", "Suggested action", "Business action (date)", "Metric", "Before", "After", "Delta", "Post-execution analysis", "SPOC", "Project"],
+    columns: ["FY", "Story", "CA team", "Insight shared", "Suggested action", "Business action (date)", "Metric", "Before", "After", "Delta", "Post-execution analysis", "SPOC", "Project"],
     rows: stories
       .filter((s) => s.story_date >= pFrom && s.story_date <= to)
       .map((s) => [
         fyLabel(fyStartOf(s.story_date)),
         s.title,
+        (s.person_ids || []).map((id) => people.find((p) => p.id === id)?.name).filter(Boolean).join(", ") || "—",
         s.insight || "—",
         s.suggested_action || "—",
         `${s.business_action || "—"}${s.action_date ? ` (${d(s.action_date)})` : ""}`,
@@ -279,6 +286,7 @@ export async function loadReport(fyStart: number, month: string) {
     stories,
     spocs,
     projects: projects.map((p: any) => ({ id: p.id, name: p.name })),
+    people: people.filter((p) => p.active).map((p) => ({ id: p.id, name: p.name })),
     untagged,
     allRows,
     tagged: fyTasks.length - untagged.length,

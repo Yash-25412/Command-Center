@@ -23,6 +23,7 @@
 | 2026-12-08 | **Log past deliveries** for recurring tasks: backfill every past period with real delivered dates from the task page (and delete mistaken occurrences). |
 | 2026-12-08 | Board drag and drop auto-scrolls: hovering a dragged card near the top/bottom of the window scrolls the page, near the board's sides scrolls the columns. |
 | 2026-12-09 | CA report **Tag & backfill**: bulk-tag this FY's tasks (filters, select all, apply work type / effort / SPOCs at once). |
+| 2026-12-09 | Impact stories credit CA team members (`migration-impact-people.sql`); shown in sections 1 and 3. First story seeded via `supabase/seeds/impact-2026-12-ops-metrics-inhouse.sql`. |
 
 ## Next (agreed direction, not built yet)
 
