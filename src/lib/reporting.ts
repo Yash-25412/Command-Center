@@ -37,6 +37,9 @@ export type ImpactStory = {
   post_analysis: string;
 };
 export type TagRow = {
+  created: string | null;
+  status: string;
+  missing: boolean;
   id: string;
   title: string;
   owner: string;
@@ -248,11 +251,14 @@ export async function loadReport(fyStart: number, month: string) {
     rows: rows6
   };
 
-  // Work in this FY still missing a SPOC or effort tag.
-  const untagged: TagRow[] = fyTasks
-    .filter((t) => !t.spoc_id || !t.effort_mode)
+  // Every task touching this FY, for the bulk tagger; "missing" = no SPOC or effort yet.
+  const allRows: TagRow[] = fyTasks
+    .slice()
     .sort((a, b) => (created(b) || "").localeCompare(created(a) || ""))
     .map((t) => ({
+      created: created(t),
+      status: t.status,
+      missing: !t.spoc_id || !t.effort_mode,
       id: t.id,
       title: t.title,
       owner: owners(t),
@@ -264,6 +270,7 @@ export async function loadReport(fyStart: number, month: string) {
       effort_mode: t.effort_mode || null,
       hours_saved: t.hours_saved ?? null
     }));
+  const untagged = allRows.filter((x) => x.missing);
 
   return {
     fyStart,
@@ -273,6 +280,7 @@ export async function loadReport(fyStart: number, month: string) {
     spocs,
     projects: projects.map((p: any) => ({ id: p.id, name: p.name })),
     untagged,
+    allRows,
     tagged: fyTasks.length - untagged.length,
     total: fyTasks.length
   };

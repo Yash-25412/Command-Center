@@ -90,6 +90,51 @@ export async function setTaskSpocs(taskId: string, spocIds: string[]): Promise<{
   return { ok: !error, multi };
 }
 
+// Bulk tagging from the CA report: apply work type / effort to many tasks at
+// once, and add SPOCs to them (or replace their SPOCs). Empty fields are left
+// as they are. Returns how many tasks were updated.
+export async function bulkSetReporting(input: {
+  ids: string[];
+  work_type?: string;
+  effort_mode?: string;
+  spocIds?: string[];
+  spocMode?: "add" | "replace";
+}): Promise<{ ok: boolean; count: number }> {
+  const ids = Array.from(new Set(input.ids.filter(Boolean)));
+  if (!ids.length) return { ok: true, count: 0 };
+  const supabase = createClient();
+  const patch: Record<string, unknown> = {};
+  if (input.work_type) patch.work_type = input.work_type === "auto" ? null : input.work_type;
+  if (input.effort_mode) patch.effort_mode = input.effort_mode;
+  let ok = true;
+  if (Object.keys(patch).length) {
+    const { error } = await supabase.from("task").update(patch).in("id", ids);
+    if (error) ok = false;
+  }
+  const add = Array.from(new Set((input.spocIds || []).filter(Boolean)));
+  if (add.length && ok) {
+    const [{ data: tasks }, { data: links, error: linkErr }] = await Promise.all([
+      supabase.from("task").select("id,spoc_id").in("id", ids),
+      supabase.from("task_spoc").select("task_id,spoc_id").in("task_id", ids)
+    ]);
+    const multi = !linkErr;
+    const current = new Map<string, string[]>();
+    (links || []).forEach((l: any) => current.set(l.task_id, [...(current.get(l.task_id) || []), l.spoc_id]));
+    for (const t of (tasks || []) as any[]) {
+      const existing = input.spocMode === "replace" ? [] : Array.from(new Set([t.spoc_id, ...(current.get(t.id) || [])].filter(Boolean)));
+      const next = Array.from(new Set([...existing, ...add]));
+      const { error } = await supabase.from("task").update({ spoc_id: next[0] || null }).eq("id", t.id);
+      if (error) ok = false;
+      if (multi) {
+        await supabase.from("task_spoc").delete().eq("task_id", t.id);
+        await supabase.from("task_spoc").insert(next.map((spoc_id) => ({ task_id: t.id, spoc_id })));
+      }
+    }
+  }
+  refresh();
+  return { ok, count: ok ? ids.length : 0 };
+}
+
 export async function setProjectReporting(formData: FormData) {
   const projectId = str(formData, "projectId");
   if (!projectId) return;

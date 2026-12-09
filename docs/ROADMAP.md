@@ -22,6 +22,7 @@
 | 2026-12-08 | Back navigation follows the click journey (task and project pages return to wherever you came from); All work keeps List/Board in the URL. Tasks can have several consumers/SPOCs (`migration-task-spocs.sql`). |
 | 2026-12-08 | **Log past deliveries** for recurring tasks: backfill every past period with real delivered dates from the task page (and delete mistaken occurrences). |
 | 2026-12-08 | Board drag and drop auto-scrolls: hovering a dragged card near the top/bottom of the window scrolls the page, near the board's sides scrolls the columns. |
+| 2026-12-09 | CA report **Tag & backfill**: bulk-tag this FY's tasks (filters, select all, apply work type / effort / SPOCs at once). |
 
 ## Next (agreed direction, not built yet)
 

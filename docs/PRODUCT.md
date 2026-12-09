@@ -197,7 +197,7 @@ All / Me / Team / Flagged / a single person, plus search.
   proactive projects (projects marked Proactive, plus tasks tagged Proactive); and tasks &
   automation delivered in the month (hours saved/month). **Download Excel** (one sheet per
   section, SheetJS) or **Download Word**. A **Data readiness** strip counts tagged work and
-  lists FY tasks missing a SPOC or effort, with inline pickers to tag them. Impact stories
+  opens **Tag & backfill**: filter this FY's tasks (missing tags / all, project, owner, work type, title search), tick rows or *select all shown*, and apply work type, effort and SPOCs (add to or replace existing) to all of them in one go; each row also keeps its own pickers. Impact stories
   (insight → suggested action → business action and date → metric before/after/delta →
   post-execution analysis, SPOC, linked project) are added and edited under section 3.
 - **Reporting tags** (task page sidebar, Capture's collapsed Reporting row, the tagging list):

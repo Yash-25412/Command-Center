@@ -3,7 +3,7 @@ import { loadReport, currentFyStart, type ImpactStory, type ReportSection } from
 import { fyLabel, fyRange, spocLabel, type Spoc } from "@/lib/reporting-shared";
 import { istToday } from "@/lib/format";
 import { deleteImpactStory, saveImpactStory } from "@/app/actions/reporting";
-import ReportingFields from "@/components/ReportingFields";
+import BulkTagger from "@/components/BulkTagger";
 import ReportExport from "@/components/ReportExport";
 
 // Dashboard -> CA report. Pick a financial year (Apr-Mar) and a month; the six
@@ -170,28 +170,13 @@ export default async function ReportView({ fy, month }: { fy?: string; month?: s
           scope in <Link href="/dashboard?tab=team" className="underline decoration-dotted underline-offset-4">Team</Link>, and mark
           projects proactive or requested on the project page.
         </p>
-        {r.untagged.length > 0 && (
-          <details className="mt-1">
-            <summary className="cursor-pointer text-[13px] font-medium text-amber">Tag {r.untagged.length} tasks missing a SPOC or effort</summary>
-            <div className="mt-3 flex flex-col">
-              {r.untagged.slice(0, 60).map((t) => (
-                <div key={t.id} className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-[var(--glass-line)] py-2.5 first:border-t-0">
-                  <Link href={`/task/${t.id}`} className="min-w-[220px] flex-1">
-                    <span className="block text-[13.5px] font-medium">{t.title}</span>
-                    <span className="block text-[12px] text-ink3">
-                      {t.owner} · {t.project}
-                    </span>
-                  </Link>
-                  <ReportingFields
-                    row
-                    taskId={t.id}
-                    spocs={r.spocs}
-                    derivedType={t.derivedType}
-                    initial={{ work_type: t.work_type, spoc_id: t.spoc_id, spoc_ids: t.spoc_ids, effort_mode: t.effort_mode, hours_saved: t.hours_saved }}
-                  />
-                </div>
-              ))}
-              {r.untagged.length > 60 && <span className="pt-2 text-[12.5px] text-ink3">Showing the 60 most recent; the rest appear as you tag these.</span>}
+        {r.allRows.length > 0 && (
+          <details className="mt-1" open={r.untagged.length > 0 && r.tagged === 0}>
+            <summary className="cursor-pointer text-[13px] font-medium text-amber">
+              Tag &amp; backfill · {r.untagged.length} of {r.total} tasks missing a SPOC or effort
+            </summary>
+            <div className="mt-3">
+              <BulkTagger rows={r.allRows} spocs={r.spocs} />
             </div>
           </details>
         )}
