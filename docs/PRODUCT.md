@@ -204,8 +204,12 @@ All / Me / Team / Flagged / a single person, plus search.
   owner, consumer/SPOC, manual/automated effort, deliveries this FY); impact stories (last
   and current FY); ad-hoc activities this FY (purpose = first line of the description);
   proactive projects (projects marked Proactive, plus tasks tagged Proactive); and tasks &
-  automation delivered in the month (hours saved/month). **Download Excel** (one sheet per
-  section, SheetJS) or **Download Word**. A **Data readiness** strip counts tagged work and
+  automation delivered in the month (hours saved/month). Downloads in two depths: **Brief** (the six
+  sections crisp: fewer columns, shortened text, SPOC names only, with a one-line summary;
+  Excel on a single sheet, or PDF) and **Detailed** (every field word for word: Excel with one
+  sheet per section, Word, or PDF). PDF opens a print-ready page; choose *Save as PDF*.
+  The brief is derived from the detailed sections (`briefSections()` in
+  `src/lib/reporting-shared.ts`), so the two always agree. A **Data readiness** strip counts tagged work and
   opens **Tag & backfill**: filter this FY's tasks (missing tags / all, project, owner, work type, title search), tick rows or *select all shown*, and apply work type, effort and SPOCs (add to or replace existing) to all of them in one go; each row also keeps its own pickers. Impact stories
   (insight → suggested action → business action and date → metric before/after/delta →
   post-execution analysis, SPOC, linked project, **CA team credited**) are added and edited under section 3; credited stories also appear against each member in section 1.

@@ -105,7 +105,7 @@ export default async function ReportView({ fy, month, edit }: { fy?: string; mon
             Show
           </button>
         </form>
-        <ReportExport sections={r.sections} title={title} fileBase={`CA-report-${fyLabel(fyStart).replace(/\s/g, "")}-${ym}`} />
+        <ReportExport sections={r.sections} title={title} fyName={fyLabel(fyStart)} fileBase={`CA-report-${fyLabel(fyStart).replace(/\s/g, "")}-${ym}`} />
       </div>
 
       <section className="glass flex flex-col gap-2 rounded-[24px] p-5">
