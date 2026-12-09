@@ -25,6 +25,7 @@
 | 2026-12-09 | CA report **Tag & backfill**: bulk-tag this FY's tasks (filters, select all, apply work type / effort / SPOCs at once). |
 | 2026-12-09 | Impact stories credit CA team members (`migration-impact-people.sql`); shown in sections 1 and 3. First story seeded via `supabase/seeds/impact-2026-12-ops-metrics-inhouse.sql`. |
 | 2026-12-09 | Task page: editable **Done on** and **Delivered** dates for work finished before it was ticked. |
+| 2026-12-09 | Recurring series that stopped: Log past deliveries takes a last due date and can end the series; Repeats panel gets End series / Resume series. |
 
 ## Next (agreed direction, not built yet)
 

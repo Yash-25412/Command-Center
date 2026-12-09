@@ -1,7 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
-import { setRecurrence, activateOccurrence } from "@/app/actions/recurring";
+import { setRecurrence, activateOccurrence, endSeries, resumeSeries } from "@/app/actions/recurring";
 import { RECUR_OPTIONS, fmtDateWeekday } from "@/lib/format";
 
 // Sidebar control on the task page: pick a cadence (or none). While the task is
@@ -43,7 +43,26 @@ export default function RecurrencePanel({
           </option>
         ))}
       </select>
-      {every && (
+      {every && status === "done" && (
+        <>
+          <span className="text-[12.5px] text-ink3">
+            Series ended · last run due <span className="font-mono text-ink">{due ? fmtDateWeekday(due) : "—"}</span>
+          </span>
+          <button
+            type="button"
+            disabled={pending}
+            className="btn btn-sm justify-center"
+            onClick={() =>
+              start(() => {
+                resumeSeries(taskId);
+              })
+            }
+          >
+            Resume series
+          </button>
+        </>
+      )}
+      {every && status !== "done" && (
         <>
           <span className="text-[12.5px] text-ink3">
             {status === "recurring" ? "Next occurrence" : "This occurrence due"} ·{" "}
@@ -67,6 +86,19 @@ export default function RecurrencePanel({
               In progress. Mark it Done (or tick it) to log delivery and schedule the next one.
             </span>
           )}
+          <button
+            type="button"
+            disabled={pending}
+            className="text-left text-[12px] text-ink3 underline decoration-dotted underline-offset-4 hover:text-ink2"
+            onClick={() => {
+              if (!window.confirm("End this series? It stops recurring and is marked Done on its last logged delivery. Its history stays in the reports.")) return;
+              start(() => {
+                endSeries(taskId);
+              });
+            }}
+          >
+            It has stopped: end the series
+          </button>
         </>
       )}
     </div>

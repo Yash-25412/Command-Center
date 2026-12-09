@@ -22,6 +22,9 @@ export default function PastOccurrences({ taskId, every, due, existing }: { task
   }, [every, due, today]);
   const [open, setOpen] = useState(false);
   const [from, setFrom] = useState(defaultFrom);
+  // Last due date to record (for a series that ran for a while and then stopped).
+  const [to, setTo] = useState("");
+  const [endSeries, setEndSeries] = useState(false);
   const [rows, setRows] = useState<Record<string, { on: boolean; delivered: string; started: string }>>({});
   const [msg, setMsg] = useState("");
   const [pending, start] = useTransition();
@@ -31,12 +34,12 @@ export default function PastOccurrences({ taskId, every, due, existing }: { task
     if (!/^\d{4}-\d{2}-\d{2}$/.test(from)) return out;
     let d = from;
     let guard = 0;
-    while (d < until && guard++ < 120) {
+    while (d < until && (!to || d <= to) && guard++ < 120) {
       if (!existing.includes(d)) out.push(d);
       d = stepRecurrence(d, every);
     }
     return out;
-  }, [from, until, every, existing]);
+  }, [from, to, until, every, existing]);
   const row = (p: string) => rows[p] || { on: true, delivered: p > today ? today : p, started: "" };
   const set = (p: string, patch: Partial<{ on: boolean; delivered: string; started: string }>) => setRows((r) => ({ ...r, [p]: { ...row(p), ...patch } }));
   const chosen = periods.filter((p) => row(p).on);
@@ -44,10 +47,10 @@ export default function PastOccurrences({ taskId, every, due, existing }: { task
   function save() {
     const payload = chosen.map((p) => ({ due_on: p, delivered_on: row(p).delivered || p, started_on: row(p).started || null }));
     start(() => {
-      logPastOccurrences(taskId, payload).then((r) => {
+      logPastOccurrences(taskId, payload, endSeries).then((r) => {
         if (!r.ok) setMsg("Couldn't save: run supabase/migration-recurring.sql first.");
         else {
-          setMsg(`Logged ${r.saved} past ${r.saved === 1 ? "delivery" : "deliveries"}.`);
+          setMsg(`Logged ${r.saved} past ${r.saved === 1 ? "delivery" : "deliveries"}${endSeries ? " and ended the series" : ""}.`);
           setRows({});
           setOpen(false);
         }
@@ -68,10 +71,16 @@ export default function PastOccurrences({ taskId, every, due, existing }: { task
   return (
     <div className="card flex flex-col gap-3 p-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <label className="flex flex-col gap-1">
-          <span className="text-[12px] text-ink3">First {recurLabel(every).toLowerCase()} due date to record</span>
-          <input type="date" className="field h-9 text-[13px]" value={from} max={today} onChange={(e) => setFrom(e.target.value)} />
-        </label>
+        <div className="flex flex-wrap gap-3">
+          <label className="flex flex-col gap-1">
+            <span className="text-[12px] text-ink3">First {recurLabel(every).toLowerCase()} due date</span>
+            <input type="date" className="field h-9 text-[13px]" value={from} max={today} onChange={(e) => setFrom(e.target.value)} />
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="text-[12px] text-ink3">Last due date (optional)</span>
+            <input type="date" className="field h-9 text-[13px]" value={to} min={from} max={today} onChange={(e) => setTo(e.target.value)} />
+          </label>
+        </div>
         <span className="text-[12.5px] text-ink3">
           {periods.length} period{periods.length === 1 ? "" : "s"} up to {due ? fmtDateWeekday(due) : "today"} · already logged ones are skipped
         </span>
@@ -114,13 +123,20 @@ export default function PastOccurrences({ taskId, every, due, existing }: { task
       ) : (
         <p className="text-[13px] text-ink3">Nothing to log between that date and the current due date.</p>
       )}
+      <label className="flex items-start gap-2 text-[13px] text-ink2">
+        <input type="checkbox" className="mt-0.5" checked={endSeries} onChange={(e) => setEndSeries(e.target.checked)} />
+        <span>
+          It stopped after the last run here: <b className="font-medium text-ink">end the series</b>
+          <span className="block text-[12px] text-ink3">Marks the task Done on its last delivery date. Its history stays in the reports, and it no longer comes due.</span>
+        </span>
+      </label>
       <div className="flex flex-wrap items-center justify-end gap-2">
         {msg && <span className="mr-auto text-[12.5px] text-amber">{msg}</span>}
         <button type="button" className="btn btn-sm" onClick={() => setOpen(false)}>
           Cancel
         </button>
         <button type="button" className="btn btn-pri btn-sm" disabled={pending || !chosen.length} onClick={save}>
-          {pending ? "Saving…" : `Log ${chosen.length} ${chosen.length === 1 ? "delivery" : "deliveries"}`}
+          {pending ? "Saving…" : `Log ${chosen.length} ${chosen.length === 1 ? "delivery" : "deliveries"}${endSeries ? " & end series" : ""}`}
         </button>
       </div>
     </div>

@@ -131,6 +131,11 @@ One door for everything that comes in:
   save. They become delivered occurrences with real dates (Team TAT/breaches and the CA
   report's delivered count use them); the task's next due date doesn't change. Each
   occurrence row has × to delete one logged by mistake.
+  A **Last due date** limits the range, and **"It stopped after the last run here: end the
+  series"** closes the task as Done on its last delivery (cadence and history stay in reports).
+- **Ending / resuming a series:** the Repeats panel has *It has stopped: end the series*
+  (Done on the last logged delivery; ticking Done would instead roll to the next date) and, once
+  ended, *Resume series* (back to Recurring with the next due date on or after today).
 - **Missed task (backdating):** *Happened earlier? Log it with past dates* in the form (or
   **Log a missed task** on All work, which opens it ready) adds *Assigned on* (becomes
   `created_at`) and where it stands: **Done** on a date (`completed_at` and `delivered_at`),

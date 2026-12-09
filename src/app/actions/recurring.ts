@@ -2,7 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
-import { istToday, nextRecurrence, recurLabel, RECUR_OPTIONS } from "@/lib/format";
+import { istToday, nextRecurrence, recurLabel, RECUR_OPTIONS, stepRecurrence } from "@/lib/format";
 
 function revalidateTask(taskId: string) {
   revalidatePath(`/task/${taskId}`);
@@ -106,7 +106,8 @@ export async function deliverOccurrence(taskId: string, from: string) {
 // Dates are clamped to today, and "started on" can't be after "delivered on".
 export async function logPastOccurrences(
   taskId: string,
-  rows: { due_on: string; delivered_on: string; started_on?: string | null }[]
+  rows: { due_on: string; delivered_on: string; started_on?: string | null }[],
+  endSeries = false
 ): Promise<{ ok: boolean; saved: number }> {
   const today = istToday();
   const at = (d: string) => (d >= today ? new Date().toISOString() : new Date(`${d}T12:00:00+05:30`).toISOString());
@@ -125,6 +126,18 @@ export async function logPastOccurrences(
     })
   );
   if (error) return { ok: false, saved: 0 };
+  // The series stopped after these runs: close the task on its last delivery.
+  // recur_every is kept so its cadence and history still show in reports.
+  if (endSeries) {
+    const last = valid.reduce((a, r) => (r.due_on > a.due_on ? r : a), valid[0]);
+    const lastDelivered = valid.reduce((a, r) => (r.delivered_on > a ? r.delivered_on : a), valid[0].delivered_on);
+    const doneAt = at(lastDelivered);
+    const { data: cur } = await supabase.from("task").select("status").eq("id", taskId).maybeSingle();
+    await supabase.from("task").update({ status: "done", completed_at: doneAt, due_date: last.due_on, last_activity_at: new Date().toISOString() }).eq("id", taskId);
+    await supabase.from("task").update({ delivered_at: doneAt }).eq("id", taskId); // no-op before migration-review
+    await supabase.from("entry").insert({ task_id: taskId, kind: "status", body: "", status_from: (cur as any)?.status || "recurring", status_to: "done" });
+    await supabase.from("entry").insert({ task_id: taskId, kind: "update", body: `Series ended: last run due ${last.due_on}, delivered ${lastDelivered}.` });
+  }
   const late = valid.filter((r) => r.delivered_on > r.due_on).length;
   await supabase.from("entry").insert({
     task_id: taskId,
@@ -142,5 +155,46 @@ export async function deleteOccurrence(formData: FormData) {
   if (!id) return;
   const supabase = createClient();
   await supabase.from("task_occurrence").delete().eq("id", id).eq("task_id", taskId);
+  revalidateTask(taskId);
+}
+
+// End a recurring series that has stopped: the task becomes Done on its last
+// logged delivery (or today if none). recur_every is kept so its cadence and
+// delivery history stay in reports; resumeSeries brings it back.
+export async function endSeries(taskId: string) {
+  const supabase = createClient();
+  const { data: t } = await supabase.from("task").select("status,due_date").eq("id", taskId).single();
+  if (!t) return;
+  const { data: lastOcc } = await supabase
+    .from("task_occurrence")
+    .select("due_on,delivered_at")
+    .eq("task_id", taskId)
+    .not("delivered_at", "is", null)
+    .order("delivered_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const doneAt = (lastOcc as any)?.delivered_at || new Date().toISOString();
+  await supabase
+    .from("task")
+    .update({ status: "done", completed_at: doneAt, due_date: (lastOcc as any)?.due_on || t.due_date, last_activity_at: new Date().toISOString() })
+    .eq("id", taskId);
+  await supabase.from("task").update({ delivered_at: doneAt }).eq("id", taskId); // no-op before migration-review
+  await supabase.from("entry").insert({ task_id: taskId, kind: "status", body: "", status_from: t.status, status_to: "done" });
+  await supabase.from("entry").insert({ task_id: taskId, kind: "update", body: "Series ended; this no longer recurs." });
+  revalidateTask(taskId);
+}
+
+// Restart an ended series: back to Recurring with the next due date on or after today.
+export async function resumeSeries(taskId: string) {
+  const supabase = createClient();
+  const { data: t } = await supabase.from("task").select("recur_every,due_date").eq("id", taskId).single();
+  if (!t || !t.recur_every) return;
+  const today = istToday();
+  let d: string = t.due_date || today;
+  let guard = 0;
+  while (d < today && guard++ < 400) d = stepRecurrence(d, t.recur_every);
+  await supabase.from("task").update({ status: "recurring", due_date: d, completed_at: null, last_activity_at: new Date().toISOString() }).eq("id", taskId);
+  await supabase.from("entry").insert({ task_id: taskId, kind: "status", body: "", status_from: "done", status_to: "recurring" });
+  await supabase.from("entry").insert({ task_id: taskId, kind: "update", body: `Series resumed; next due ${d}.` });
   revalidateTask(taskId);
 }
