@@ -53,7 +53,8 @@ export const CADENCE_BUCKETS: { key: string; label: string; every: string[] }[] 
   { key: "weekly", label: "Weekly", every: ["weekly", "fortnightly"] },
   { key: "monthly", label: "Monthly", every: ["monthly"] },
   { key: "quarterly", label: "Quarterly", every: ["quarterly"] },
-  { key: "annual", label: "Half-yearly & annual", every: ["halfyearly", "annual"] }
+  { key: "annual", label: "Half-yearly & annual", every: ["halfyearly", "annual"] },
+  { key: "asneeded", label: "As needed", every: ["asneeded"] }
 ];
 
 /* ---------- Brief CA report ----------

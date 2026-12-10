@@ -171,7 +171,7 @@ export async function loadReport(fyStart: number, month: string) {
       .filter((t) => b.every.includes((t as any).recur_every || ""))
       .forEach((t) => {
         const runs = (occByTask.get(t.id) || []).filter((o) => inFy(istDate(o.delivered_at)));
-        rows2.push([b.label, t.title, recurLabel((t as any).recur_every), owners(t), spocsOf(t), effortLabel(t.effort_mode) || "—", String(runs.length), t.status === "done" ? `ended (last due ${d(t.due_date)})` : t.due_date ? `next ${d(t.due_date)}` : "—"]);
+        rows2.push([b.label, t.title, recurLabel((t as any).recur_every), owners(t), spocsOf(t), effortLabel(t.effort_mode) || "—", String(runs.length), t.status === "done" ? `ended (last due ${d(t.due_date)})` : t.due_date ? `${(t as any).recur_every === "asneeded" ? "current run due" : "next"} ${d(t.due_date)}` : (t as any).recur_every === "asneeded" ? "waiting for next request" : "—"]);
       });
   });
   deliverables

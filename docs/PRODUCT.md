@@ -133,6 +133,12 @@ One door for everything that comes in:
   occurrence row has × to delete one logged by mistake.
   A **Last due date** limits the range, and **"It stopped after the last run here: end the
   series"** closes the task as Done on its last delivery (cadence and history stay in reports).
+- **As needed** (repeat option, `recur_every = 'asneeded'`, `migration-asneeded.sql`): the same
+  task comes back whenever it's requested, with no schedule. Between runs it parks in Recurring
+  with **no due date** (never carried or overdue). The Repeats panel offers **New request · start**
+  with that run's due date; finishing it logs the run and parks it again. **Log past runs** adds
+  past runs one by one (requested/due date optional, delivered on, started on). The CA report
+  lists these under an *As needed* frequency with their runs this FY.
 - **Ending / resuming a series:** the Repeats panel has *It has stopped: end the series*
   (Done on the last logged delivery; ticking Done would instead roll to the next date) and, once
   ended, *Resume series* (back to Recurring with the next due date on or after today).

@@ -25,7 +25,9 @@ export async function setRecurrence(formData: FormData) {
     const patch: Record<string, unknown> = { recur_every: every, last_activity_at: now };
     const parking = ["planned", "done", "review", "recurring"].includes(t.status);
     if (parking) patch.status = "recurring";
-    if (!t.due_date) patch.due_date = istToday();
+    if (every === "asneeded") {
+      if (parking) patch.due_date = null; // waits for the next request, no schedule
+    } else if (!t.due_date) patch.due_date = istToday();
     await supabase.from("task").update(patch).eq("id", taskId);
     if (parking && t.status !== "recurring") {
       await supabase.from("entry").insert({ task_id: taskId, kind: "status", body: "", status_from: t.status, status_to: "recurring" });
@@ -41,12 +43,14 @@ export async function setRecurrence(formData: FormData) {
 }
 
 // Start the current occurrence: stamp activated_at and make the task Active.
-export async function activateOccurrence(taskId: string, from = "recurring") {
+// `due` (optional) sets this run's due date, e.g. a new request for an "As needed" task.
+export async function activateOccurrence(taskId: string, from = "recurring", due?: string | null) {
   const supabase = createClient();
   const { data: t } = await supabase.from("task").select("due_date").eq("id", taskId).single();
   const now = new Date().toISOString();
-  await supabase.from("task_occurrence").insert({ task_id: taskId, due_on: t?.due_date || istToday(), activated_at: now });
-  await supabase.from("task").update({ status: "active", last_activity_at: now }).eq("id", taskId);
+  const dueOn = due && /^\d{4}-\d{2}-\d{2}$/.test(due) ? due : t?.due_date || istToday();
+  await supabase.from("task_occurrence").insert({ task_id: taskId, due_on: dueOn, activated_at: now });
+  await supabase.from("task").update({ status: "active", due_date: dueOn, last_activity_at: now }).eq("id", taskId);
   await supabase.from("entry").insert({ task_id: taskId, kind: "status", body: "", status_from: from, status_to: "active" });
   revalidateTask(taskId);
 }
@@ -82,7 +86,8 @@ export async function deliverOccurrence(taskId: string, from: string) {
     // Ticked straight from Recurring without activating: record it as started and finished now.
     await supabase.from("task_occurrence").insert({ task_id: taskId, due_on: t.due_date || today, activated_at: now, delivered_at: now });
   }
-  const next = nextRecurrence(t.due_date, t.recur_every, today);
+  // As-needed tasks park with no due date until the next request.
+  const next = t.recur_every === "asneeded" ? null : nextRecurrence(t.due_date, t.recur_every, today);
   await supabase
     .from("task")
     .update({ status: "recurring", due_date: next, completed_at: now, last_activity_at: now, follow_up_on: null })
@@ -92,7 +97,7 @@ export async function deliverOccurrence(taskId: string, from: string) {
   await supabase.from("entry").insert({
     task_id: taskId,
     kind: "update",
-    body: `Delivered${t.due_date ? ` (due ${t.due_date})` : ""}. Next occurrence ${next}.`
+    body: `Delivered${t.due_date ? ` (due ${t.due_date})` : ""}. ${next ? `Next occurrence ${next}.` : "Next run when it's needed."}`
   });
   if (from !== "recurring") {
     await supabase.from("entry").insert({ task_id: taskId, kind: "status", body: "", status_from: from, status_to: "recurring" });
@@ -190,11 +195,12 @@ export async function resumeSeries(taskId: string) {
   const { data: t } = await supabase.from("task").select("recur_every,due_date").eq("id", taskId).single();
   if (!t || !t.recur_every) return;
   const today = istToday();
-  let d: string = t.due_date || today;
+  let d: string | null = t.due_date || today;
   let guard = 0;
-  while (d < today && guard++ < 400) d = stepRecurrence(d, t.recur_every);
+  if (t.recur_every === "asneeded") d = null;
+  else while (d && d < today && guard++ < 400) d = stepRecurrence(d, t.recur_every);
   await supabase.from("task").update({ status: "recurring", due_date: d, completed_at: null, last_activity_at: new Date().toISOString() }).eq("id", taskId);
   await supabase.from("entry").insert({ task_id: taskId, kind: "status", body: "", status_from: "done", status_to: "recurring" });
-  await supabase.from("entry").insert({ task_id: taskId, kind: "update", body: `Series resumed; next due ${d}.` });
+  await supabase.from("entry").insert({ task_id: taskId, kind: "update", body: d ? `Series resumed; next due ${d}.` : "Series resumed; runs when needed." });
   revalidateTask(taskId);
 }

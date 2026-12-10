@@ -8,7 +8,102 @@ import { addDaysISO, fmtDateWeekday, istToday, recurLabel, stepRecurrence } from
 // record; every period from there up to the task's current due date is listed
 // with its due date. Set when each one was actually delivered (defaults to the
 // due date, i.e. on time), untick any that didn't happen, and save them all.
-export default function PastOccurrences({ taskId, every, due, existing }: { taskId: string; every: string; due: string | null; existing: string[] }) {
+export default function PastOccurrences(props: { taskId: string; every: string; due: string | null; existing: string[] }) {
+  if (props.every === "asneeded") return <PastRunsAsNeeded taskId={props.taskId} />;
+  return <PastPeriods {...props} />;
+}
+
+// As-needed tasks have no schedule, so past runs are added one by one:
+// when it was requested/due, when it was delivered, and (optionally) started.
+function PastRunsAsNeeded({ taskId }: { taskId: string }) {
+  const today = istToday();
+  const blank = () => ({ due: "", delivered: "", started: "" });
+  const [open, setOpen] = useState(false);
+  const [rows, setRows] = useState([blank()]);
+  const [msg, setMsg] = useState("");
+  const [pending, start] = useTransition();
+  const set = (i: number, patch: Partial<{ due: string; delivered: string; started: string }>) => setRows((r) => r.map((x, n) => (n === i ? { ...x, ...patch } : x)));
+  const ready = rows.filter((r) => r.delivered);
+
+  function save() {
+    const payload = ready.map((r) => ({ due_on: r.due || r.delivered, delivered_on: r.delivered, started_on: r.started || null }));
+    start(() => {
+      logPastOccurrences(taskId, payload).then((r) => {
+        if (!r.ok) setMsg("Couldn't save: run supabase/migration-recurring.sql first.");
+        else {
+          setMsg(`Logged ${r.saved} past ${r.saved === 1 ? "run" : "runs"}.`);
+          setRows([blank()]);
+          setOpen(false);
+        }
+      });
+    });
+  }
+
+  if (!open)
+    return (
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="button" className="btn btn-sm" onClick={() => setOpen(true)}>
+          Log past runs
+        </button>
+        {msg && <span className="text-[12.5px] text-ink3">{msg}</span>}
+      </div>
+    );
+  return (
+    <div className="card flex flex-col gap-3 p-4">
+      <span className="text-[12.5px] text-ink3">Add each past run of this as-needed task. Due date is optional (leave it blank if there wasn&apos;t one; it then counts as on time).</span>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[520px] text-[13px]">
+          <thead>
+            <tr className="text-left text-[11px] uppercase tracking-[0.12em] text-ink3">
+              <th className="px-2 py-2 font-medium">Requested / due</th>
+              <th className="px-2 py-2 font-medium">Delivered on</th>
+              <th className="px-2 py-2 font-medium">Started on (optional)</th>
+              <th className="px-2 py-2 font-medium">Result</th>
+              <th />
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr key={i} className="border-t border-line">
+                <td className="px-2 py-1.5">
+                  <input type="date" className="field h-8 text-[12.5px]" value={r.due} max={today} onChange={(e) => set(i, { due: e.target.value })} />
+                </td>
+                <td className="px-2 py-1.5">
+                  <input type="date" className="field h-8 text-[12.5px]" value={r.delivered} max={today} onChange={(e) => set(i, { delivered: e.target.value })} />
+                </td>
+                <td className="px-2 py-1.5">
+                  <input type="date" className="field h-8 text-[12.5px]" value={r.started} max={r.delivered || today} onChange={(e) => set(i, { started: e.target.value })} />
+                </td>
+                <td className="px-2 py-1.5">{!r.delivered ? "—" : r.due && r.delivered > r.due ? <span className="text-amber">late</span> : <span className="text-green">on time</span>}</td>
+                <td className="px-2 py-1.5 text-right">
+                  {rows.length > 1 && (
+                    <button type="button" className="text-ink3 hover:text-ink" aria-label="Remove row" onClick={() => setRows((x) => x.filter((_, n) => n !== i))}>
+                      ×
+                    </button>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <button type="button" className="btn btn-sm mr-auto" onClick={() => setRows((x) => [...x, blank()])}>
+          + Add another run
+        </button>
+        {msg && <span className="text-[12.5px] text-amber">{msg}</span>}
+        <button type="button" className="btn btn-sm" onClick={() => setOpen(false)}>
+          Cancel
+        </button>
+        <button type="button" className="btn btn-pri btn-sm" disabled={pending || !ready.length} onClick={save}>
+          {pending ? "Saving…" : `Log ${ready.length} ${ready.length === 1 ? "run" : "runs"}`}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function PastPeriods({ taskId, every, due, existing }: { taskId: string; every: string; due: string | null; existing: string[] }) {
   const today = istToday();
   const until = due && due <= today ? due : addDaysISO(today, 1); // periods before the current one
   const defaultFrom = useMemo(() => {

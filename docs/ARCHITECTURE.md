@@ -67,7 +67,7 @@ for Capture and renders `RunwayNav` (the pill nav, Work · Life · Athlete switc
 
 **Migration order** for an existing database: `migration-task-flags.sql`,
 `migration-multi-assignee.sql`, `migration-mastery-os.sql`, `migration-reminders.sql`,
-`migration-recurring.sql`, `migration-athlete.sql`, `migration-review.sql`, `migration-reporting.sql`, `migration-task-spocs.sql`, `migration-impact-people.sql`. One-off data inserts live in `supabase/seeds/` (not part of schema.sql).
+`migration-recurring.sql`, `migration-athlete.sql`, `migration-review.sql`, `migration-reporting.sql`, `migration-task-spocs.sql`, `migration-impact-people.sql`, `migration-asneeded.sql`. One-off data inserts live in `supabase/seeds/` (not part of schema.sql).
 (`migration-life-mode.sql` is optional and unused.) All of them are idempotent.
 
 ## Server-side libraries (`src/lib/`)

@@ -171,13 +171,16 @@ export const RECUR_OPTIONS: { value: string; label: string }[] = [
   // Longer cadences need migration-reporting.sql (the check constraint).
   { value: "quarterly", label: "Quarterly" },
   { value: "halfyearly", label: "Half-yearly" },
-  { value: "annual", label: "Annual" }
+  { value: "annual", label: "Annual" },
+  // No fixed schedule: comes back whenever requested (migration-asneeded.sql).
+  { value: "asneeded", label: "As needed" }
 ];
 export function recurLabel(every: string | null | undefined): string {
   return RECUR_OPTIONS.find((o) => o.value === every)?.label || "";
 }
 // The next occurrence after `from` (YYYY-MM-DD) for a cadence.
 export function stepRecurrence(from: string, every: string): string {
+  if (every === "asneeded") return from; // no schedule; callers must not loop on it
   if (every === "daily") return addDaysISO(from, 1);
   if (every === "weekly") return addDaysISO(from, 7);
   if (every === "fortnightly") return addDaysISO(from, 14);
@@ -200,6 +203,7 @@ export function stepRecurrence(from: string, every: string): string {
 // task had no date). Missed occurrences don't stack up: it steps forward until
 // it reaches today or later.
 export function nextRecurrence(due: string | null, every: string, today: string): string {
+  if (every === "asneeded") return today; // unused: as-needed tasks park with no due date
   let d = stepRecurrence(due || today, every);
   let guard = 0;
   while (d < today && guard++ < 400) d = stepRecurrence(d, every);
