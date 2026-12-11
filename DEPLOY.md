@@ -72,8 +72,32 @@ order. Each one is idempotent, so re-running is harmless:
 3. `supabase/migration-mastery-os.sql`: `mastery_state` (Life Mastery storage)
 4. `supabase/migration-reminders.sql`: `reminder` (Cockpit reminders)
 5. `supabase/migration-recurring.sql`: recurring tasks (`recurring` status, `recur_every`, `task_occurrence`)
+6. `supabase/migration-review.sql`: Review = delivered (`task.delivered_at`, `review_with`)
+7. `supabase/migration-athlete.sql`: `athlete_state` (Athlete mode progress)
+8. `supabase/migration-reporting.sql`: CA report (`spoc`, `person_spoc`, `person.scope`, task
+   `work_type` / `spoc_id` / `effort_mode` / `hours_saved`, project `origin` / `spoc_id`,
+   `impact_story`, quarterly / half-yearly / annual cadences)
+9. `supabase/migration-task-spocs.sql`: `task_spoc` (several SPOCs per task)
+10. `supabase/migration-impact-people.sql`: `impact_story_person` (CA team credited on a story)
+11. `supabase/migration-asneeded.sql`: "As needed" recurrence
+
+**Order matters for the `recur_every` check constraint:** each later file rewrites it with
+more values (5 → 8 → 11), so run them in this order, or re-run 11 last.
 
 `migration-life-mode.sql` is optional; its tables aren't used by the current app.
+
+## Loading Yash's data (one-off seeds)
+
+Agents can't write to the production database, so data Yash asks to be "added" (team KRA
+sheets, impact stories from emails, fills) is written as SQL in `supabase/seeds/`, tested
+against `schema.sql` on a local Postgres, and Yash pastes it into the SQL Editor. Seeds
+are idempotent (skip existing titles) and are **not** part of `schema.sql`. Already
+delivered (Dec 2026; Yash runs them himself, so confirm with him before assuming they ran):
+
+- `impact-2026-12-ops-metrics-inhouse.sql`: Operational Metrics in-house story (Aakar, Yash)
+- `kra-2026-12-aakar.sql`: Aakar's deliverables, ad-hoc work, 8 impact stories, team SPOCs
+- `kra-2026-12-prachi-jyoti-suyash.sql`: the same for Prachi, Jyoti and Suyash
+- `kra-2026-12-jyoti-story-fill.sql`: fills blank fields of Jyoti's 3 stories
 
 ## Sign-in redirect URLs (Supabase → Authentication → URL Configuration)
 

@@ -39,6 +39,21 @@
    `card` usage) to native Runway components.
 4. **Reminders:** recurring reminders (e.g. "every Monday") if Yash asks; edit-in-place.
 
+## Current state (handover, Dec 2026)
+
+- **Migrations:** Yash runs them himself. As of 11 Dec he had been given everything up to
+  `migration-asneeded.sql`; the reporting ones hit an order problem once (recurring hadn't
+  run), now fixed. If something reads empty, first check the migration ran (DEPLOY.md list).
+- **CA report data:** SPOC directory, member scopes and four KRA seeds were delivered; Yash is
+  backfilling tags (Tag & backfill), Done-on dates for imported done tasks, past recurring
+  runs, and real figures in impact stories ("add amount" placeholders).
+- **Open fix-ups he knows about:** placeholder next-due dates on seeded recurring tasks;
+  story dates (all seeded as 9 Dec 2026, some belong to FY 2025-26); possible duplicate
+  pairs (Daily Business Mail vs Update ECOM Daily Mailer; Mismatch RCA DB vs Finance vs
+  Mismatch Cases RCA).
+- **Members' one-line scopes** were drafted in chat (Dec 2026) for him to paste into
+  Team → Scope & SPOCs; ask him rather than re-deriving.
+
 ## Known loose ends
 
 - `src/globals.css` (old "Moss" theme) and `src/components/ProgressRing.tsx` are unused

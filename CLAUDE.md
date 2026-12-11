@@ -86,6 +86,13 @@ read whichever of `docs/` applies to your task.
 - **Financial year = April to March** (CA report). Use `fyStartOf` / `fyRange` / `fyLabel`
   from `src/lib/reporting-shared.ts`. A task's report type is `effectiveWorkType()` (explicit
   tag, else derived); don't re-derive it elsewhere.
+- **"As needed" recurrence** (`recur_every = 'asneeded'`): no schedule. Between runs the task
+  parks in Recurring with `due_date = null`; a run starts via `activateOccurrence(taskId,
+  "recurring", due)`. Never loop `stepRecurrence` on it (it returns its input).
+- **Ending a recurring series** = status Done with `recur_every` kept (`endSeries`); don't
+  mark a recurring task Done through `changeStatus` to stop it, that delivers and rolls it.
+- **Detail pages use `BackButton`** (click-journey back via `NavTracker`), never a
+  hard-coded back href.
 - **Single user.** `person` rows are the team Yash tracks, not users. Only emails in
   `ALLOWED_EMAILS` can sign in.
 
@@ -112,6 +119,16 @@ read whichever of `docs/` applies to your task.
   Configuration → Redirect URLs. Site URL is the production domain. If sign-in lands on
   `localhost:3000`, that list is the cause, not the code.
 - **The repo moved** to `Yash-25412/Command-Center` (capital letters). Use that remote URL.
+
+## 4b. Data agents can't write
+
+You can't reach Yash's Supabase. When he asks to "add" data (KRA sheets, impact stories from
+an email, backfills), write an idempotent SQL file in `supabase/seeds/`, test it on a local
+Postgres loaded with `schema.sql` (Postgres 16 is usually installed in the sandbox: initdb,
+stub `auth.role()`, load schema, run the seed twice), push it, and tell him exactly which
+file to run and what to fix up afterwards. Map people by name (`lower(name) like 'aakar%'`,
+`is_me` for Yash), projects by name, SPOCs by name; skip existing titles. See `DEPLOY.md` →
+*Loading Yash's data* for what has been delivered so far.
 
 ## 5. How to add things (patterns to copy)
 
