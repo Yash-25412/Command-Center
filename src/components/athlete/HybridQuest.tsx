@@ -10,8 +10,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { saveAthleteState } from "@/app/actions/athlete";
 import {
-  DOW, EMPTY, LEVELS, POSTBLOCKS, POSTWEEK, RACE, RACEWEEK, SESS, START, TESTS, WEEKS,
-  addD, badgesOf, bestOf, dayComplete, daysBetween, fmt, key, levelOf, mission, stepsFor, strip, xpOf,
+  DOW, EMPTY, LEVELS, MUST, POSTBLOCKS, POSTWEEK, RACE, RACEWEEK, SESS, START, TESTS, WEEKS,
+  addD, badgesOf, bestOf, dayComplete, daysBetween, fmt, key, levelOf, mission, RW, runRule, stepsFor, strip, xpOf,
   type DayLog, type Mod, type QuestState, type Step, type Tag
 } from "./questData";
 
@@ -172,7 +172,9 @@ export default function HybridQuest({ initialState }: { initialState: any | null
     const L: Partial<DayLog> = S.log[k] || {};
     const done = new Set<number>(L.sid === ctx.sid ? L.done || [] : []);
     const shin = L.shin || "";
+    const mustDone = new Set<string>(L.must || []);
     const mods: Mod[] = ctx.mods.slice();
+    if (runRule(ctx) && ctx.sid !== "RACE") mods.push({ tone: "ok", bold: "Run rule.", text: "Run-walk " + RW(viewDate) + " from minute 1. Shin stiffness up to 3/10: keep going. Above 3/10: walk 2 min, then run again. Note the minute it started." });
     if (shin === "a") mods.unshift({ tone: "amber", bold: "Amber shin.", text: "No plyos today. Cut the long run by 20–30%, or swap today's run for a 20 min bike or walk. Keep the soleus and tibialis work." });
     if (shin === "r") mods.unshift({ tone: "red", bold: "Red shin. Stop running and jumping and see a sports doctor or physio.", text: "Upper-body sessions are fine if they're pain-free." });
     const ws = addD(viewDate, -((viewDate.getDay() + 6) % 7));
@@ -182,7 +184,7 @@ export default function HybridQuest({ initialState }: { initialState: any | null
     const tick = (i: number) => {
       const n = steps.length;
       const before = levelOf(xpOf(S));
-      let L2: DayLog = S.log[k] && S.log[k].sid === ctx.sid ? { ...S.log[k] } : { sid: ctx.sid, done: [], shin: S.log[k]?.shin || "" };
+      let L2: DayLog = S.log[k] && S.log[k].sid === ctx.sid ? { ...S.log[k] } : { sid: ctx.sid, done: [], shin: S.log[k]?.shin || "", must: S.log[k]?.must || [] };
       const set = new Set(L2.done);
       const adding = !set.has(i);
       if (adding) set.add(i); else set.delete(i);
@@ -192,6 +194,18 @@ export default function HybridQuest({ initialState }: { initialState: any | null
       if (!adding) flash("Unticked");
       else if (L2.done.length === n) flash("Session complete · +60 XP");
       else flash("+10 XP");
+      const after = levelOf(xpOf(next));
+      if (after > before) flash("Level up · " + LEVELS[after][1], 1900);
+    };
+    const toggleMust = (id: string) => {
+      const before = levelOf(xpOf(S));
+      const prev: DayLog = S.log[k] || { sid: ctx.sid, done: [] };
+      const m = new Set(prev.must || []);
+      const adding = !m.has(id);
+      if (adding) m.add(id); else m.delete(id);
+      const next: QuestState = { ...S, log: { ...S.log, [k]: { ...prev, must: Array.from(m) } } };
+      update(() => next);
+      flash(!adding ? "Unticked" : m.size === MUST.length ? "All must-dos done · +30 XP" : "+5 XP");
       const after = levelOf(xpOf(next));
       if (after > before) flash("Level up · " + LEVELS[after][1], 1900);
     };
@@ -281,6 +295,37 @@ export default function HybridQuest({ initialState }: { initialState: any | null
               <span className="chip chip-gray">+10 XP a step</span>
               <span className="chip chip-accent">+50 XP for the full session</span>
             </span>
+          </div>
+        </Card>
+
+        <Card className="gap-4 p-6">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="flex flex-col gap-1">
+              <span className="eyebrow">Every day · rest day too</span>
+              <h2 className="text-[24px] font-light leading-tight text-ink">Daily must-dos</h2>
+              <p className="text-[14px] text-ink2">Small habits that fix the shin and grow muscle. +5 XP each, +25 XP for all of them.</p>
+            </div>
+            <span className="rounded-full border border-[rgba(220,232,239,0.35)] px-3.5 py-2 font-mono text-[13px] text-accent">
+              {mustDone.size}/{MUST.length}
+            </span>
+          </div>
+          <div className="grid gap-2 md:grid-cols-2">
+            {MUST.map(([id, name, rx]) => {
+              const on = mustDone.has(id);
+              return (
+                <div key={id} className={`flex items-center gap-3 rounded-[16px] border px-3.5 py-3 transition ${on ? "border-[rgba(157,211,200,0.3)] bg-[rgba(157,211,200,0.06)]" : "border-[var(--glass-line)] bg-[rgba(255,255,255,0.02)]"}`}>
+                  <button type="button" onClick={() => toggleMust(id)} aria-pressed={on} aria-label={`Mark ${name} done`} className={`chk flex-none ${on ? "chk-on" : ""}`}>
+                    {on && (
+                      <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5L20 7" /></svg>
+                    )}
+                  </button>
+                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span className={`text-[14.5px] font-medium ${on ? "text-ink2 line-through decoration-[rgba(255,255,255,0.25)]" : "text-ink"}`}>{name}</span>
+                    <span className="font-mono text-[11.5px] leading-snug text-ink3">{rx}</span>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </Card>
 
@@ -432,7 +477,7 @@ export default function HybridQuest({ initialState }: { initialState: any | null
             ["Low", "Pogos, ankle skips, snap-downs", "Warm-up and tendon prep"],
             ["Moderate", "Countermovement jumps, broad jumps, lateral hops", "30–55 a week until the race"],
             ["High", "Depth jumps, bounds, single-leg hops", "From the power block only, 30–60 a session"],
-            ["Badminton", "Lunges, jump smashes, split-steps", "Counts as a high-intensity session on its own"]
+            ["Badminton singles", "Lunges, jump smashes, split-steps", "Counts as a high-intensity session on its own"]
           ]}
         />
         <ul className="flex list-disc flex-col gap-1.5 pl-5 text-[13.5px] text-ink2">
@@ -445,7 +490,7 @@ export default function HybridQuest({ initialState }: { initialState: any | null
         {[
           ["Hard days hard, easy days easy", "Leg-heavy stress (Lower A, badminton, the long run) is grouped into high days. Thursday and Saturday stay genuinely easy. That way your CNS and shins get full recovery windows instead of being half-tired all week.", "Lift before you run. Easy running after lifting barely affects strength gains, but hard running before lifting does."],
           ["Why upper body 3× a week", "Muscle grows best when each muscle is trained 2–3 times a week, with 10–20 hard sets in total, mostly at 6–15 reps. Your old split hit chest and back once a week and used 4–5 rep isolation work, which is a lot of elbow stress for little extra growth.", ""],
-          ["Why run-walk saves your shins", "Shin stress builds up with every continuous stride. A 1-minute walk every 4 minutes cuts that build-up and lets your form reset. It's how you go from 6 km to 21.1 km in 8 weeks, which is a faster build than the ideal ~10% a week.", ""],
+          ["Why run-walk saves your shins", "Shin stress builds up with every continuous stride. A 1-minute walk taken before the muscle tires cuts that build-up and lets it recover, so you start at 2:1 and build to 4:1. It's how you go from 6 km to 21.1 km in 8 weeks, which is a faster build than the ideal ~10% a week.", ""],
           ["The 85 kg reality check", "Today you're about 59 kg of lean mass (73 kg at 19%). 85 kg at 12% means about 75 kg lean mass, so roughly +16 kg. Natural lifters gain about 0.25–0.5 kg of lean mass a month, which makes this a 3–5 year goal. The plan does it in stages: recomp now, a small cut in February, then a lean gain.", ""]
         ].map(([h, p, note]) => (
           <Card key={h}>
@@ -479,6 +524,18 @@ export default function HybridQuest({ initialState }: { initialState: any | null
           <p className="text-[13.5px] text-ink2"><b className="font-medium text-ink">Stop running and jumping and see a sports doctor or physio.</b> This can be a bone stress injury.</p>
         </div>
       </div>
+      <Card className="p-6">
+        <span className="eyebrow">Shin burns while running (front-outer side)</span>
+        <p className="text-[13.5px] text-ink2">This is the muscle that lifts your foot tiring out, not the bone. It builds during the run and is gone with rest, with no tenderness the next day.</p>
+        <ul className="flex list-disc flex-col gap-1.5 pl-5 text-[13.5px] text-ink2">
+          <li>Run-walk from minute 1: 2:1 now, 3:1 from 27 Dec, 4:1 from 10 Jan, and move up only if the burning starts later than the week before.</li>
+          <li>Slow to 7:15–7:45 per km. Take quicker, shorter steps and keep your toes relaxed, with quiet landings.</li>
+          <li>Loosen your laces over the top of the foot. Choose grass, park paths or tarmac over cement.</li>
+          <li>Burning above 3/10: walk 2 min, then run again. If it returns within 1 min, walk the rest. Walking still counts.</li>
+          <li>Do tibialis raises and the front-shin release every day (they're on your must-do list).</li>
+          <li><b className="font-medium text-ink">See a sports physio</b> if it starts at the same minute for 2–3 weeks despite all this, or if you get numbness on top of the foot or your foot slaps.</li>
+        </ul>
+      </Card>
       <Card className="p-6">
         <span className="eyebrow">House rules</span>
         <ol className="flex flex-col gap-2">

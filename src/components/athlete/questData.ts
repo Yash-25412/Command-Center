@@ -57,7 +57,7 @@ export const POSTBLOCKS: Block[] = [
 /* ---------- exercise library ---------- */
 export const X: Record<string, Exercise> = {
   wu_up: { n: "Upper warm-up", t: "warm", rx: "8 min · desk reset + wrists + scapular work", feel: "Wrists warm, shoulders loose, a light sweat at most.", cue: "Hip flexor stretch 45 s/side → 90/90 × 8 → open books × 6 → ankle rocks × 10 → wrist circles, palm lifts, finger and back-of-hand rocks × 10 → band pull-aparts × 15 → scapular pull-ups × 8 → scapular push-ups × 10.", why: "Sitting at a desk all day stiffens the hips and upper back. Handstands put a lot of load on the wrists, so they need warming up every time." },
-  wu_lo: { n: "Lower warm-up", t: "warm", rx: "10 min · desk reset + calves + skips + pogo check", feel: "Ankles springy, glutes switched on, shins quiet.", cue: "Desk reset (4 min) → tibialis raises × 15 → calf raises × 15 straight-knee and × 15 bent-knee → glute bridge × 10 with a 2 s hold → lunge with twist × 6/side → A-skips and ankle dribbles 2 × 15 m → pogo hops 2 × 10.", why: "The pogo hops double as a daily tendon check. If they hurt, go to Guardrails before you continue." },
+  wu_lo: { n: "Lower warm-up", t: "warm", rx: "10 min · desk reset + calves + skips + pogo check", feel: "Ankles springy, glutes switched on, shins quiet.", cue: "Loosen your laces over the top of the foot → front-shin massage 60 s (thumb, ball or rolling pin on the strip outside the shin bone) → desk reset (4 min) → toe raises × 20 + heel walk 30 s → calf raises × 15 straight-knee and × 15 bent-knee → glute bridge × 10 with a 2 s hold → lunge with twist × 6/side → A-skips and ankle dribbles 2 × 15 m → pogo hops 2 × 10.", why: "The pogo hops double as a daily tendon check. If they hurt, go to Guardrails before you continue." },
   hs_main: { n: "Handstand block", t: "skill", rx: "12 min · your current Handstand phase (now: chest-to-wall 5 × 30–40 s + heel pulls 5 × 3)", feel: "Hard but calm. Shoulders pushing tall, ribs down, body in one line. End each hold while your line still looks clean.", cue: "Push the floor away · squeeze glutes · point the toes · eyes between the hands.", why: "A handstand is a yielding isometric. You get better at holding it by holding it, so it goes first while your nervous system is fresh." },
   hs_light: { n: "Handstand block (light)", t: "skill", rx: "8 min · kick-ups or tuck entries + 3 line holds", feel: "Playful and low effort. Badminton is tonight, so save your shoulders.", cue: "Same line cues. Quality kick-ups only; stop at the first sloppy one.", why: "Lots of short, easy practice builds balance faster than a few long, tired sessions." },
   pu_str: { n: "Pull-up, strict", t: "lift", rx: "5 × 3, +1 rep per set each week up to 5 × 5 · RIR 2 · rest 2.5 min", feel: "Every rep looks the same. The last rep slows a little but your chin clears easily.", cue: "Start from a dead hang · drive your elbows to your back pockets · chest to the bar · lower in 2 s.", why: "Pull-ups are your biggest weak point. Your lats build the V-taper and give the line tension that handstands and dragon flags need. At 5 × 5, add 2.5–5 kg (a dumbbell between your feet) and go back to 5 × 3." },
@@ -89,14 +89,14 @@ export const X: Record<string, Exercise> = {
   rdl: { n: "Barbell Romanian deadlift", t: "lift", rx: "3 × 6–8 · RIR 2 · rest 2 min", feel: "A strong hamstring stretch. Your lower back holds firm and never rounds.", cue: "Hips back · bar slides down your thighs · stop just below the knees · squeeze your glutes to stand.", why: "Strong hamstrings protect you when sprinting and decelerating. It's done from the floor, so no rack is needed." },
   sol: { n: "Soleus isometric hold", t: "iso", rx: "4 × 30–45 s · heavy · rest 90 s", feel: "A deep, heavy burn low in the calf, but never in the shin bone.", cue: "Seated with your knee bent, heel just off the step, a dumbbell or barbell on your knee · hold your heel slightly raised.", why: "The soleus takes several times your bodyweight on every running stride. A stronger soleus takes load off your shin, which matters for your right shin." },
   slcr: { n: "Single-leg calf raise (straight knee)", t: "lift", rx: "3 × 10–12 each leg · 3 s up / 3 s down · RIR 1 · rest 60 s", feel: "A burn along the whole calf and Achilles, the same on both legs.", cue: "Full range: heel below the step, then up onto your big toe · hold a dumbbell in the same-side hand.", why: "Slow, heavy reps make the Achilles stiffer and more resilient. Target 25 or more reps each leg." },
-  tib: { n: "Tibialis raise (back against the wall)", t: "rec", rx: "2 × 20 · RIR 1 · rest 45 s", feel: "A burn down the front of your shin.", cue: "Heels about 30 cm from the wall · lift your toes as high as you can.", why: "Strengthens the front of the shin to resist shin splints on a cemented track." },
+  tib: { n: "Tibialis raise + heel walk", t: "rec", rx: "3 × 20 slow reps + heel walk 30 s · rest 45 s", feel: "A burn down the front of your shin.", cue: "Heels about 30 cm from the wall · lift your toes as high as you can.", why: "Your burning is in the front-outer shin muscle that lifts the foot. Making it stronger is the main long-term fix, so it now gets 3 sets and appears on your daily must-dos too." },
   cop: { n: "Copenhagen plank (short lever)", t: "iso", rx: "2 × 20 s each side · rest 45 s", feel: "Your inner thigh working hard on the top leg.", cue: "Knee on the bench · hips in line with your body.", why: "Protects the groin during wide badminton lunges and lateral cuts." },
-  run_e: { n: "Easy run", t: "run", rx: "", feel: "Conversational. You could speak full sentences, at about 4–5/10 effort. Walk breaks are allowed.", cue: "Short, quick steps · land under your hips · tall posture, leaning slightly from the ankles.", why: "Builds your aerobic engine and tissue tolerance without blunting your strength gains. Do it right after lifting, not before." },
+  run_e: { n: "Easy run", t: "run", rx: "", feel: "Conversational, about 4–5/10 effort. Shin stiffness stays at 3/10 or below.", cue: "Run-walk from the first minute, before any burning · relaxed toes, quiet flat landings under your hips · steps about 5% quicker · soft ground over cement where you can · burning above 3/10: walk 2 min, then run again · if it returns within 1 min, walk the rest.", why: "Builds your aerobic engine and tissue tolerance without blunting your strength gains. Do it right after lifting, not before." },
   airplane: { n: "Hip airplanes", t: "rec", rx: "2 × 5 each side", feel: "Wobbly balance, with your standing glute firing.", cue: "Stand on one leg · rotate your pelvis open and closed slowly.", why: "Hip control for landing and cutting. A desk job weakens this." },
   df_b: { n: "Dragon Flag session B", t: "skill", rx: "10 min · your current Dragon Flag phase", feel: "The same tension as session A. Stop at the first rep where your hips pike.", cue: "Hollow body first, then lengthen the lever.", why: "At least 72 hours after session A, so the lats and core arrive fresh." },
   couch: { n: "Couch stretch", t: "rec", rx: "60 s each side", feel: "A strong stretch at the front of your hip, with no pain.", cue: "Back knee against the wall · squeeze your glute · stay upright.", why: "Opens the hip flexors that sitting shortens, so you stop overstriding." },
-  long: { n: "Long run (run-walk 4:1)", t: "run", rx: "", feel: "Easy the whole way, about 7:00–7:30 per km. The last 2 km should feel the same as the first 2.", cue: "4 min running, 1 min walking from the very start · water every 20–25 min · eat something every 35–40 min after 45 min.", why: "Run-walk is what lets you go from 6 km to 21.1 km in 8 weeks without wrecking your shins." },
-  cool: { n: "Cool-down + shin check", t: "rec", rx: "5 min walk · calf and foot mobility · score your shin 0–10", feel: "Legs heavy but no single sore spot.", cue: "Log your shin status above before you finish.", why: "The morning-after score decides next week's long run." },
+  long: { n: "Long run (run-walk)", t: "run", rx: "", feel: "Easy the whole way, about 7:15–7:45 per km. The distance counts walking too: time on feet is the goal.", cue: "Run-walk from the very first minute · relaxed toes, quiet landings · burning above 3/10: walk 2 min, then go again · if it returns within 1 min, walk the rest · water every 20–25 min · eat something every 35–40 min after 45 min.", why: "Walk breaks taken before the shin muscle tires let it recover, so you can cover the full distance. Move up a ratio only when the burning starts later than the week before." },
+  cool: { n: "Cool-down + shin check", t: "rec", rx: "5 min walk · front-shin massage 90 s · kneeling shin stretch 30 s · note the minute burning started", feel: "Legs heavy but no single sore spot.", cue: "Log your shin colour above. Write down the minute the burning started today.", why: "If the burning starts later each week, the muscle is adapting. If it starts at the same minute for 2–3 weeks despite the fixes, or you get numbness on top of the foot or foot slap, see a sports physio." },
   rest: { n: "Recovery buff", t: "rec", rx: "8,000+ steps · 10 min mobility · 130–150 g protein · 7.5–8 h sleep", feel: "Bored, fresh and a little restless. That's the point.", cue: "Couch stretch, wrist circles, thoracic opener. No bonus workouts.", why: "Training only stresses the body. You actually get stronger during recovery." },
   bad: { n: "Badminton (evening)", t: "plyo", rx: "Competitive singles", feel: "Count this as a high-intensity plyometric session.", cue: "Warm up properly with split-steps and lunges. If you play more than 2 hours, halve tomorrow's leg work.", why: "Lunges, jumps and split-steps load your shins and Achilles heavily. That's why the gym plyo dose stays small." },
   rplyo: { n: "Reactive plyo", t: "plyo", rx: "60–100 contacts · lateral bounds to stick, skater hops, single-leg pogos, drop and stick from the step (depth drops from week 5)", feel: "Explosive, but with a soft, quiet catch on every landing.", cue: "Stick every landing for 2 s · knees track over your toes.", why: "Fast, single-leg ground contacts are what court sports demand." },
@@ -106,7 +106,7 @@ export const X: Record<string, Exercise> = {
   ham: { n: "Sliding hamstring curl or Nordic", t: "lift", rx: "3 × 6–8 sliding (or Nordic 3 × 4) · RIR 2 · rest 90 s", feel: "Your hamstrings cramping as you lower slowly.", cue: "Nordic: anchor your feet under a loaded barbell on a pad · lower as slowly as you can.", why: "Nordics cut hamstring strain risk by about half in sprint sports." },
   pallof: { n: "Pallof press", t: "iso", rx: "2 × 10 each side · rest 45 s", feel: "Your core resisting being twisted.", cue: "Press the cable straight out and hold for 2 s.", why: "Teaches your core to resist rotation when cutting." },
   intv: { n: "Intervals or tempo", t: "run", rx: "Warm up 10 min → 6 × 400 m at 5K effort with 90 s jog recovery → cool down 5 min (or half-court basketball)", feel: "Hard but repeatable. The last rep should be as fast as the first.", cue: "Relaxed shoulders · quick feet.", why: "Keeps your running fitness up after the race without needing much volume." },
-  race: { n: "RACE: Half marathon 21.1 km", t: "run", rx: "Run-walk 4:1 from km 1 at 7:15–7:30 per km · expected finish 2:35–2:50", feel: "The first 10 km should feel too easy. The middle feels steady. The last 5 km is where you finish strong.", cue: "Nothing new today · fuel every 35–40 min after 45 min · water at every station · check the cut-off time.", why: "Goal: finish in one piece. You've done the work." },
+  race: { n: "RACE: Half marathon 21.1 km", t: "run", rx: "Run-walk at the ratio you've reached (aim for 4:1) from km 1 at 7:15–7:45 per km · expected finish 2:35–2:50", feel: "The first 10 km should feel too easy. The middle feels steady. The last 5 km is where you finish strong.", cue: "Nothing new today · fuel every 35–40 min after 45 min · water at every station · check the cut-off time.", why: "Goal: finish in one piece. You've done the work." },
   pre: { n: "Pre-season checks", t: "rec", rx: "Do these today", feel: "Quick admin. Each one prevents a problem later.", cue: "1) 10 single-leg hops on your right leg: does one spot on the bone hurt? 2) Press along your shin and score it 0–10 3) Check your Jogflow shoes: more than ~500 km means replace them 4) Confirm the race date and cut-off 5) Read 'Why it works'.", why: "A bone stress injury needs to be ruled out before you triple your running." }
 };
 
@@ -126,6 +126,29 @@ export const SESS: Record<string, { name: string; sub: string; steps: string[] }
   L8: { name: "Shake-out run", sub: "Race week: keep it short and sharp", steps: ["wu_lo", "run_e", "sol", "tib"] },
   REC: { name: "Recovery", sub: "Walks and mobility. No running.", steps: ["rest", "couch"] }
 };
+
+// Run-walk ratio for a date: 2:1 to start, 3:1 from 27 Dec, 4:1 from 10 Jan,
+// each step only if the shin burning started later than the week before.
+export function RW(d?: Date) {
+  const x = d ? strip(d) : strip(new Date());
+  return x < new Date(2026, 11, 27) ? "2:1 (2 min run, 1 min walk)"
+    : x < new Date(2027, 0, 10) ? "3:1 if the burning started later last week, else stay 2:1"
+    : "4:1 if the burning started later last week, else stay at your ratio";
+}
+
+// Daily must-dos: small habits ticked every day, rest days too (+5 XP each,
+// +25 XP for the full list). Stored per day as DayLog.must (ids below).
+export const MUST: [string, string, string][] = [
+  ["tib", "Shin armour", "Tibialis raises 3 × 20 + heel walk 30 s"],
+  ["release", "Front-shin release", "Massage 60–90 s + kneeling shin stretch 30 s"],
+  ["soleus", "Soleus wall hold", "2 × 30 s, bent knee"],
+  ["couch", "Couch stretch", "60 s each side"],
+  ["desk", "Desk breaks", "Stand every 45–60 min: 10 calf raises + 30 s hip flexor stretch"],
+  ["steps", "8,000+ steps", "Easy walking counts"],
+  ["protein", "Protein 130–150 g", "4 meals of 30–40 g"],
+  ["creatine", "Creatine 3–5 g", "Any time of day"],
+  ["sleep", "Sleep 7.5–8 h", "Lights out on time tonight"]
+];
 
 export const RACEWEEK = ["UA", "LA", "UB", "TH", "UC", "RS", "LR"];
 export const POSTWEEK = ["LA", "UA", "UB", "LB", "UC", "RQ", "RS"];
@@ -186,10 +209,13 @@ export function mission(input: Date): Ctx {
   return ctx;
 }
 
+// Days with a run get the "Run rule" reminder on Today.
+export const runRule = (ctx: { sid: string; run: number | string | null }) => ctx.run != null || ["LR", "RQ", "L8", "TH", "LB"].includes(ctx.sid);
+
 // The session's steps with the day's run distance and plyo dose filled in,
 // adjusted by your latest boss-test results (pull-up volume, weighted dips,
 // extra calf sets, Dragon Flag phase, next Handstand phase).
-export function stepsFor(ctx: { sid: string; run: number | string | null; plyo: string | null }, tests: QuestState["tests"] = {}): Step[] {
+export function stepsFor(ctx: { sid: string; run: number | string | null; plyo: string | null; date?: Date }, tests: QuestState["tests"] = {}): Step[] {
   const LAST = (k: string) => {
     const a = tests[k] || [];
     return a.length ? a[a.length - 1].v : null;
@@ -202,8 +228,8 @@ export function stepsFor(ctx: { sid: string; run: number | string | null; plyo: 
   return ids.map((id) => {
     const e: Step = { id, ...X[id] };
     if (id === "plyo") e.rx = PLYO[ctx.plyo || "A"];
-    if (id === "run_e") e.rx = (ctx.run ? ctx.run + " km" : "4–5 km") + " · easy, conversational · run-walk is fine";
-    if (id === "long") e.rx = (ctx.run || "—") + " km · run 4 min / walk 1 min · about 7:00–7:30 per km";
+    if (id === "run_e") e.rx = (ctx.run ? ctx.run + " km" : "4–5 km") + " · run-walk " + RW(ctx.date) + " · easy, about 7:15–7:45 per km";
+    if (id === "long") e.rx = (ctx.run || "—") + " km including walking · run-walk " + RW(ctx.date) + " · about 7:15–7:45 per km";
     if (id === "run_e" && (ctx.sid === "LA" || ctx.sid === "LAT" || ctx.sid === "LB")) e.rx += " · straight after the lifts, before the calf work";
     if (id === "pu_vol" && pu != null) e.rx = "4 × " + Math.max(1, pu - 2) + " (your tested max " + pu + " − 2) · RIR 2 · rest 2 min";
     if (id === "dips") {
@@ -231,7 +257,7 @@ export function stepsFor(ctx: { sid: string; run: number | string | null; plyo: 
 }
 
 /* ---------- state, XP, levels, badges ---------- */
-export type DayLog = { sid: string; done: number[]; total?: number; shin?: "" | "g" | "a" | "r" };
+export type DayLog = { sid: string; done: number[]; total?: number; shin?: "" | "g" | "a" | "r"; must?: string[] };
 export type QuestState = { log: Record<string, DayLog>; tests: Record<string, { d: string; v: number }[]> };
 export const EMPTY: QuestState = { log: {}, tests: {} };
 
@@ -252,6 +278,9 @@ export function xpOf(S: QuestState) {
     x += (L.done || []).length * 10;
     if (dayComplete(S, k)) x += 50;
     if (L.shin) x += 5;
+    const mu = (L.must || []).length;
+    x += mu * 5;
+    if (mu >= MUST.length) x += 25;
   }
   for (const t in S.tests) x += (S.tests[t] || []).length * 100;
   return x;

@@ -28,6 +28,7 @@
 | 2026-12-09 | Recurring series that stopped: Log past deliveries takes a last due date and can end the series; Repeats panel gets End series / Resume series. |
 | 2026-12-09 | CA report downloads: **Brief** (crisp six sections + summary; Excel on one sheet, PDF) alongside **Detailed** (Excel, Word, PDF). |
 | 2026-12-10 | **As needed** recurrence for tasks that recur without a fixed frequency: parked with no due date, *New request · start* per run, *Log past runs* one by one, *As needed* bucket in the CA report (`migration-asneeded.sql`). |
+| 2026-12-13 | Athlete synced with the updated artifact's shin-burn protocol: run-walk ratio 2:1 → 3:1 → 4:1 (`RW`), *Run rule* note on run days, **Daily must-dos** checklist (+5 XP each, +25 for all), new tibialis / warm-up / easy-run / long-run / cool-down / race content, Guardrails card on shin burning. |
 
 ## Next (agreed direction, not built yet)
 

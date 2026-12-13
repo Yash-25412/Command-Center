@@ -278,11 +278,17 @@ merge or cross-link them without asking.
   day's mission (session, week/block label, modifiers such as deload, boss test day,
   taper, race week, strides, peak), a step list with ticks and *How* details (feels like,
   cues, why), a shin check (green / amber / red; amber and red add a warning to the
-  mission), and the trophy cabinet.
-- **XP:** 10 per ticked step, +50 for a complete session, +5 for logging the shin, +100 per
-  boss test. Nine levels, Rookie to Hybrid Legend. Eight badges.
+  mission; days with a run also get a *Run rule* note with the current run-walk ratio),
+  the **Daily must-dos** checklist (shin armour, front-shin release, soleus hold, couch
+  stretch, desk breaks, steps, protein, creatine, sleep; ticked every day, rest days too,
+  stored as `log[day].must`), and the trophy cabinet.
+- **Run-walk ratio** (`RW(date)`): 2:1 until 26 Dec, then 3:1, then 4:1 from 10 Jan, each
+  step only if the shin burning started later than the week before. It fills the easy-run
+  and long-run prescriptions.
+- **XP:** 10 per ticked step, +50 for a complete session, +5 for logging the shin, +5 per
+  must-do (+25 for all of them), +100 per boss test. Nine levels, Rookie to Hybrid Legend. Eight badges.
 - **Other tabs:** Protocols (every session, browsable), Season map (levels, blocks, weekly
-  layout), Why it works, Guardrails (traffic lights, house rules, fuel, desk habits),
+  layout), Why it works, Guardrails (traffic lights, the shin-burn protocol, house rules, fuel, desk habits),
   Boss tests (log results, progress to the 24 Jan and 9 May targets, history).
 - **Tests drive the missions:** the latest boss-test result rewrites the day's steps
   (`stepsFor(ctx, tests)`): pull-up volume = tested max − 2, pull-up eccentrics drop out at
