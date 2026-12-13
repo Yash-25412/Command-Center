@@ -286,10 +286,16 @@ merge or cross-link them without asking.
   step only if the shin burning started later than the week before. It fills the easy-run
   and long-run prescriptions.
 - **XP:** 10 per ticked step, +50 for a complete session, +5 for logging the shin, +5 per
-  must-do (+25 for all of them), +100 per boss test. Nine levels, Rookie to Hybrid Legend. Eight badges.
+  must-do (+25 for all of them), +15 per day with food logged, +100 per boss test. Nine levels, Rookie to Hybrid Legend. Eight badges.
 - **Other tabs:** Protocols (every session, browsable), Season map (levels, blocks, weekly
   layout), Why it works, Guardrails (traffic lights, the shin-burn protocol, house rules, fuel, desk habits),
-  Boss tests (log results, progress to the 24 Jan and 9 May targets, history).
+  Fuel, Boss tests (log results, progress to the 24 Jan and 9 May targets, history).
+- **Fuel:** a per-day food log (same date navigation as Today). Foods are per serving
+  (`FOODS`: carbs, protein, fruit, fats, veg, drinks; kcal / P / C / F); + and − count
+  servings; *Quick add* drops in a usual meal (`MEALS`); *Add your own food* saves to
+  "My foods". Totals show against the day's target (training day 2,700 kcal · P 150 ·
+  C 350 · F 75; rest or recovery day 2,400 · 140 · 290 · 75) with a one-line verdict,
+  plus a 7-day calorie history. Stored as `food[day][foodId] = servings` and `custom`.
 - **Tests drive the missions:** the latest boss-test result rewrites the day's steps
   (`stepsFor(ctx, tests)`): pull-up volume = tested max − 2, pull-up eccentrics drop out at
   10+ strict reps, dips go weighted at 20+, extra calf sets for the weaker leg (under 20 reps
@@ -298,7 +304,7 @@ merge or cross-link them without asking.
 - **Content and logic** live in `src/components/athlete/questData.ts` (weeks, exercise
   library, sessions, `mission()`, `stepsFor()`, XP, badges, tests). Edits to the plan go
   there, kept in sync with the artifact.
-- **Persistence:** one JSON row in `athlete_state` (`{ log, tests }`), saved with a short
+- **Persistence:** one JSON row in `athlete_state` (`{ log, tests, food, custom }`), saved with a short
   delay after each change, plus an on-device copy in localStorage. Before
   `migration-athlete.sql` has run, progress stays on the device and the page says so.
 - Dates are local (client) time, like Life.

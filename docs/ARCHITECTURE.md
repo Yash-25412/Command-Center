@@ -61,7 +61,7 @@ for Capture and renders `RunwayNav` (the pill nav, Work · Life · Athlete switc
 | `task_spoc` | All consumers/SPOCs of a task; `task.spoc_id` stays the primary (`migration-task-spocs.sql`). |
 | `spoc`, `person_spoc` | SPOC directory (business / data consumers) and each member's usual SPOCs (`migration-reporting.sql`). `person.scope` = operating scope. |
 | `impact_story` | CA impact stories: insight, suggested action, business action + date, metric before/after/delta, post analysis, SPOC, project; `story_date` decides the FY. Task reporting columns: `work_type`, `spoc_id`, `effort_mode`, `hours_saved`; project: `origin`, `spoc_id`. |
-| `athlete_state` | A single JSON row holding Hybrid Athlete Quest progress: per-day ticks, shin status and must-dos, boss test results (`migration-athlete.sql`). |
+| `athlete_state` | A single JSON row holding Hybrid Athlete Quest progress: per-day ticks, shin status and must-dos, boss test results, the food log and custom foods (`migration-athlete.sql`). |
 | `mastery_state` | A single JSON row holding the whole Life Mastery store (`migration-mastery-os.sql`). |
 | `routine`, `habit`, `habit_log`, `skill`, `skill_practice_log`, `trade`, `trade_image`, `side_hustle_idea` | **Unused** leftovers from an earlier "life mode" (`migration-life-mode.sql`). No UI reads them. |
 
@@ -114,7 +114,7 @@ Every action ends with `revalidatePath(...)` for each page that shows the change
 - `BackButton.tsx`: `NavTracker` (session trail, mounted in the app shell inside Suspense) and `BackButton` (router.back() to the previous in-app page, else a fallback). Use it for any detail page's back link instead of a hard-coded href.
 - `ReportingFields.tsx` (task reporting pickers), `ReportExport.tsx` (Excel via the `xlsx` package, loaded on demand; Word as HTML), `views/ReportView.tsx` (Dashboard → CA report).
 - `ReviewDialog.tsx`: the popup for moving into Review (reviewer, delivered on, chase date) and out of it with changes (new due date); used by `StatusPicker`, the board drag and `ChangesRequestedButton`.
-- `athlete/HybridQuest.tsx` + `athlete/questData.ts`: Athlete mode (six tabs; plan content
+- `athlete/HybridQuest.tsx` + `athlete/questData.ts`: Athlete mode (seven tabs; plan content
   and the `mission()` / `stepsFor()` logic in the data file).
 
 ## Styling

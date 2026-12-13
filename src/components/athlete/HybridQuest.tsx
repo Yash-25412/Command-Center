@@ -1,8 +1,8 @@
 "use client";
 
 // Athlete mode: the Hybrid Athlete Quest season (race block to 24 Jan 2027,
-// then the post-race blocks). Six tabs: Today, Protocols, Season map, Why it
-// works, Guardrails, Boss tests. Progress is one JSON row in `athlete_state`
+// then the post-race blocks). Seven tabs: Today, Protocols, Season map, Why
+// it works, Guardrails, Fuel (food log against a daily target), Boss tests. Progress is one JSON row in `athlete_state`
 // with an on-device copy in localStorage as a fallback (e.g. before
 // supabase/migration-athlete.sql has been run). Kept separate from Life
 // Mastery on purpose: Yash is trying both before deciding which to keep.
@@ -10,16 +10,16 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { saveAthleteState } from "@/app/actions/athlete";
 import {
-  DOW, EMPTY, LEVELS, MUST, POSTBLOCKS, POSTWEEK, RACE, RACEWEEK, SESS, START, TESTS, WEEKS,
+  DOW, EMPTY, FOODS, LEVELS, MEALS, MUST, addFood, fTarget, fTotals, verdict, POSTBLOCKS, POSTWEEK, RACE, RACEWEEK, SESS, START, TESTS, WEEKS,
   addD, badgesOf, bestOf, dayComplete, daysBetween, fmt, key, levelOf, mission, RW, runRule, stepsFor, strip, xpOf,
-  type DayLog, type Mod, type QuestState, type Step, type Tag
+  type DayLog, type Food, type Mod, type QuestState, type Step, type Tag
 } from "./questData";
 
 const LS = "cc-athlete-quest-v1";
-type TabId = "today" | "protocols" | "map" | "why" | "guardrails" | "bosses";
+type TabId = "today" | "protocols" | "map" | "why" | "guardrails" | "fuel" | "bosses";
 const TABS: [TabId, string][] = [
   ["today", "Today"], ["protocols", "Protocols"], ["map", "Season map"],
-  ["why", "Why it works"], ["guardrails", "Guardrails"], ["bosses", "Boss tests"]
+  ["why", "Why it works"], ["guardrails", "Guardrails"], ["fuel", "Fuel"], ["bosses", "Boss tests"]
 ];
 const TAG_CHIP: Record<Tag, string> = {
   skill: "chip-accent", iso: "chip-teal", plyo: "chip-amber", lift: "chip-gray",
@@ -36,8 +36,9 @@ function TagChip({ t }: { t: Tag }) {
 }
 
 function normalise(raw: any): QuestState {
-  if (!raw || typeof raw !== "object") return { log: {}, tests: {} };
-  return { log: raw.log && typeof raw.log === "object" ? raw.log : {}, tests: raw.tests && typeof raw.tests === "object" ? raw.tests : {} };
+  if (!raw || typeof raw !== "object") return { log: {}, tests: {}, food: {}, custom: [] };
+  const obj = (v: any) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
+  return { log: obj(raw.log), tests: obj(raw.tests), food: obj(raw.food), custom: Array.isArray(raw.custom) ? raw.custom : [] };
 }
 
 function StepRow({ e, checkable, done, open, onToggle, onTick }: { e: Step; checkable: boolean; done?: boolean; open: boolean; onToggle: () => void; onTick?: () => void }) {
@@ -109,6 +110,7 @@ export default function HybridQuest({ initialState }: { initialState: any | null
   const [proto, setProto] = useState("UA");
   const [saveMsg, setSaveMsg] = useState("");
   const [toast, setToast] = useState<string | null>(null);
+  const [confirmClear, setConfirmClear] = useState(false);
   const toastT = useRef<any>(null);
   const saveT = useRef<any>(null);
   const dirty = useRef(false);
@@ -581,6 +583,153 @@ export default function HybridQuest({ initialState }: { initialState: any | null
     </div>
   );
 
+  /* ---------- Fuel ---------- */
+  const DayNav = () => {
+    const isToday = key(viewDate) === key(today);
+    return (
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" className="btn btn-sm" aria-label="Previous day" onClick={() => { setViewDate(addD(viewDate, -1)); setConfirmClear(false); }}>◀</button>
+        <span className="min-w-[180px] flex-1 text-[20px] font-light text-ink">
+          {fmt(viewDate)}
+          {isToday && <span className="ml-2 font-mono text-[12px] text-ink3">today</span>}
+        </span>
+        <button type="button" className="btn btn-sm" aria-label="Next day" onClick={() => { setViewDate(addD(viewDate, 1)); setConfirmClear(false); }}>▶</button>
+        {!isToday && <button type="button" className="btn btn-sm" onClick={() => { setViewDate(today); setConfirmClear(false); }}>Today</button>}
+      </div>
+    );
+  };
+  const viewFuel = () => {
+    const k = key(viewDate);
+    const day = (S.food || {})[k] || {};
+    const t = fTotals(S, k);
+    const T = fTarget(viewDate);
+    const groups: [string, Food[]][] = FOODS.slice();
+    if (S.custom && S.custom.length) groups.push(["My foods", S.custom]);
+    const add = (id: string, d: number) => update((s) => addFood(s, k, id, d));
+    const addMeal = (i: number) => {
+      const [name, items] = MEALS[i];
+      update((s) => Object.entries(items).reduce((acc, [id, q]) => addFood(acc, k, id, q), s));
+      flash("Added · " + name.split(" · ")[0]);
+    };
+    const clearDay = () => {
+      if (!confirmClear) { setConfirmClear(true); return; }
+      update((s) => { const food = { ...(s.food || {}) }; delete food[k]; return { ...s, food }; });
+      setConfirmClear(false);
+      flash("Day cleared");
+    };
+    const mac = (label: string, v: number, tg: number, u: string) => (
+      <div key={label} className="flex min-w-0 flex-col gap-1.5">
+        <span className="eyebrow">{label}</span>
+        <span className="font-mono text-[22px] leading-none text-ink">
+          {Math.round(v)}<span className="text-[11px] text-ink3"> / {tg}{u}</span>
+        </span>
+        <div className="h-1.5 overflow-hidden rounded-full bg-[rgba(255,255,255,0.07)]">
+          <div className={`h-full rounded-full ${v > tg * 1.1 ? "bg-amber" : "bg-accent"}`} style={{ width: Math.min(100, (v / tg) * 100) + "%" }} />
+        </div>
+      </div>
+    );
+    const hist = Array.from({ length: 7 }, (_, i) => {
+      const d = addD(viewDate, i - 6);
+      const kk = key(d);
+      return { kk, dow: DOW[(d.getDay() + 6) % 7], kcal: fTotals(S, kk).kcal };
+    });
+    return (
+      <div className="flex flex-col gap-5">
+        <DayNav />
+        <Card className="gap-4 p-6">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="flex flex-col gap-1">
+              <span className="eyebrow">{T.rest ? "Rest day target" : "Training day target"} · {SESS[mission(viewDate).sid].name}</span>
+              <h2 className="text-[30px] font-light leading-tight text-ink">Fuel log</h2>
+              <p className="text-[14px] text-ink2">Tap + for each serving you ate. Numbers are rough estimates, good enough to spot a pattern.</p>
+            </div>
+            <span className="rounded-full border border-[rgba(220,232,239,0.35)] px-3.5 py-2 font-mono text-[13px] text-accent">{Math.round(t.kcal)} kcal</span>
+          </div>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            {mac("Calories", t.kcal, T.kcal, "")}
+            {mac("Protein", t.p, T.p, " g")}
+            {mac("Carbs", t.c, T.c, " g")}
+            {mac("Fat", t.f, T.f, " g")}
+          </div>
+          <div className="rounded-[14px] border border-[var(--glass-line)] bg-[rgba(255,255,255,0.03)] px-3.5 py-2.5 text-[13.5px] text-ink2">{verdict(t, T)}</div>
+          <div className="flex flex-col gap-2">
+            <span className="eyebrow">Quick add a usual meal</span>
+            <div className="flex flex-wrap gap-1.5">
+              {MEALS.map((m, i) => (
+                <button key={m[0]} type="button" className="pill" onClick={() => addMeal(i)}>+ {m[0]}</button>
+              ))}
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-[var(--glass-line2)] pt-3">
+            <span className="font-mono text-[11px] text-ink3">{saveMsg || "Saves automatically"} · +15 XP for logging a day</span>
+            <button type="button" className="btn btn-sm" onClick={clearDay} onBlur={() => setConfirmClear(false)}>{confirmClear ? "Tap again to clear" : "Clear this day"}</button>
+          </div>
+        </Card>
+
+        <Card>
+          <span className="eyebrow">Last 7 days · calories</span>
+          <div className="grid h-[96px] grid-cols-7 items-end gap-1.5">
+            {hist.map((h) => (
+              <div key={h.kk} title={`${h.kk}: ${Math.round(h.kcal)} kcal`} className="flex min-w-0 flex-col items-center justify-end gap-1">
+                <span className="font-mono text-[10px] text-ink3">{h.kcal ? Math.round(h.kcal) : ""}</span>
+                <span className={`block w-[70%] rounded-t-[4px] ${h.kcal ? "bg-accent" : "bg-[rgba(255,255,255,0.08)]"}`} style={{ height: Math.max(2, (h.kcal / 3200) * 60) + "px" }} />
+                <span className="font-mono text-[10px] text-ink3">{h.dow}</span>
+              </div>
+            ))}
+          </div>
+        </Card>
+
+        {groups.map(([g, foods]) => (
+          <Card key={g} className="gap-1">
+            <span className="eyebrow mb-1">{g}</span>
+            {foods.map((f) => {
+              const q = day[f[0]] || 0;
+              return (
+                <div key={f[0]} className="flex items-center gap-3 border-b border-[var(--glass-line)] py-2.5 last:border-b-0">
+                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span className={`text-[14.5px] font-medium ${q ? "text-accent" : "text-ink"}`}>{f[1]}</span>
+                    <span className="font-mono text-[11.5px] leading-snug text-ink3">{f[2]} · {f[3]} kcal · P {f[4]} · C {f[5]} · F {f[6]}</span>
+                  </div>
+                  <div className="flex flex-none items-center gap-1">
+                    <button type="button" className="btn btn-sm !w-[32px] !px-0 justify-center" aria-label={`Remove one ${f[1]}`} onClick={() => add(f[0], -1)}>−</button>
+                    <output className="min-w-[28px] text-center font-mono text-[14px] text-ink">{q}</output>
+                    <button type="button" className="btn btn-sm !w-[32px] !px-0 justify-center" aria-label={`Add one ${f[1]}`} onClick={() => add(f[0], 1)}>+</button>
+                  </div>
+                </div>
+              );
+            })}
+          </Card>
+        ))}
+
+        <Card>
+          <span className="eyebrow">Add your own food (per serving)</span>
+          <form
+            className="grid grid-cols-4 gap-1.5 sm:grid-cols-[2fr_repeat(4,1fr)_auto]"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const f = e.currentTarget;
+              const val = (n: string) => parseFloat((f.elements.namedItem(n) as HTMLInputElement).value) || 0;
+              const name = (f.elements.namedItem("n") as HTMLInputElement).value.trim();
+              if (!name) return;
+              const id = "c" + Date.now().toString(36);
+              const food: Food = [id, name, "1 serving", val("k"), val("p"), val("c"), val("f")];
+              update((s) => addFood({ ...s, custom: [...(s.custom || []), food] }, k, id, 1));
+              f.reset();
+              flash("Added to My foods");
+            }}
+          >
+            <input name="n" className="field field-sm col-span-4 sm:col-span-1" placeholder="Name and serving, e.g. Masala dosa, 1" required />
+            <input name="k" className="field field-sm min-w-0" type="number" inputMode="decimal" step="any" min="0" placeholder="kcal" required />
+            <input name="p" className="field field-sm min-w-0" type="number" inputMode="decimal" step="any" min="0" placeholder="P g" />
+            <input name="c" className="field field-sm min-w-0" type="number" inputMode="decimal" step="any" min="0" placeholder="C g" />
+            <input name="f" className="field field-sm min-w-0" type="number" inputMode="decimal" step="any" min="0" placeholder="F g" />
+            <button type="submit" className="btn btn-sm col-span-4 justify-center sm:col-span-1">Add</button>
+          </form>
+        </Card>
+      </div>
+    );
+  };
+
   /* ---------- Boss tests ---------- */
   const logTest = (k: string, v: number) => {
     update((s) => ({ ...s, tests: { ...s.tests, [k]: [...(s.tests[k] || []), { d: key(strip(new Date())), v }] } }));
@@ -653,7 +802,7 @@ export default function HybridQuest({ initialState }: { initialState: any | null
     </div>
   );
 
-  const VIEWS: Record<TabId, () => JSX.Element> = { today: viewToday, protocols: viewProtocols, map: viewMap, why: viewWhy, guardrails: viewGuard, bosses: viewBosses };
+  const VIEWS: Record<TabId, () => JSX.Element> = { today: viewToday, protocols: viewProtocols, map: viewMap, why: viewWhy, guardrails: viewGuard, fuel: viewFuel, bosses: viewBosses };
 
   return (
     <div className="rise mx-auto flex max-w-[1100px] flex-col gap-6 pb-16">

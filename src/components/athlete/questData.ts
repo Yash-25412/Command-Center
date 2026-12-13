@@ -258,8 +258,9 @@ export function stepsFor(ctx: { sid: string; run: number | string | null; plyo: 
 
 /* ---------- state, XP, levels, badges ---------- */
 export type DayLog = { sid: string; done: number[]; total?: number; shin?: "" | "g" | "a" | "r"; must?: string[] };
-export type QuestState = { log: Record<string, DayLog>; tests: Record<string, { d: string; v: number }[]> };
-export const EMPTY: QuestState = { log: {}, tests: {} };
+// food: servings eaten per day ({ "2026-12-13": { egg: 2, whey: 1 } }); custom: foods Yash added.
+export type QuestState = { log: Record<string, DayLog>; tests: Record<string, { d: string; v: number }[]>; food?: Record<string, Record<string, number>>; custom?: Food[] };
+export const EMPTY: QuestState = { log: {}, tests: {}, food: {}, custom: [] };
 
 export const LEVELS: [number, string][] = [
   [0, "Rookie"], [300, "Bench warmer"], [800, "Starter"], [1500, "Varsity"], [2500, "Pro"],
@@ -282,6 +283,7 @@ export function xpOf(S: QuestState) {
     x += mu * 5;
     if (mu >= MUST.length) x += 25;
   }
+  for (const k in S.food || {}) if (Object.keys(S.food![k]).length) x += 15;
   for (const t in S.tests) x += (S.tests[t] || []).length * 100;
   return x;
 }
@@ -329,3 +331,114 @@ export const TESTS: { k: string; n: string; u: string; base: number | null; t1: 
   { k: "longrun", n: "Longest run", u: "km", base: 6, t1: 21.1, t2: 21.1, how: "Add it here after each long run." },
   { k: "bw", n: "Body weight", u: "kg", base: 73, t1: 73, t2: 76, how: "Morning, after the toilet, average of 3 days. Holding steady until the race." }
 ];
+
+/* ---------- fuel ---------- */
+// One food per serving: [id, name, serving, kcal, protein g, carbs g, fat g].
+export type Food = [string, string, string, number, number, number, number];
+export const FOODS: [string, Food[]][] = [
+  ["Carbs", [
+    ["potato", "Boiled potato", "1 medium, 150 g", 130, 3, 30, 0],
+    ["sweetpot", "Boiled sweet potato", "1 medium, 150 g", 130, 2, 30, 0],
+    ["oats", "Oats (dry)", "50 g", 190, 7, 33, 3.5],
+    ["poha", "Poha (cooked)", "100 g", 150, 3, 25, 4],
+    ["roti", "Roti / chapati", "1 medium", 110, 3, 22, 1],
+    ["rice", "Rice (cooked)", "1 cup, 150 g", 195, 4, 43, 0.5],
+    ["bread", "Bread / toast", "1 slice", 75, 3, 13, 1],
+    ["honey", "Honey", "1 tbsp", 60, 0, 17, 0]
+  ]],
+  ["Protein", [
+    ["whey", "Whey protein", "1 scoop", 120, 24, 3, 1.5],
+    ["egg", "Egg, whole", "1 large", 72, 6, 0.5, 5],
+    ["chicken", "Grilled chicken", "100 g cooked", 175, 29, 2, 5],
+    ["dal", "Dal (cooked, with tadka)", "1 katori, 150 g", 150, 8, 20, 4],
+    ["paneer", "Paneer", "100 g", 265, 18, 3, 20],
+    ["curd", "Curd / dahi", "200 g", 120, 7, 9, 6],
+    ["milk", "Milk (toned)", "250 ml", 150, 8, 12, 7.5],
+    ["fish", "Fish", "100 g cooked", 140, 22, 0, 5],
+    ["soya", "Soya chunks (dry)", "30 g", 105, 16, 10, 0.2]
+  ]],
+  ["Fruit", [
+    ["banana", "Banana", "1 medium", 105, 1, 27, 0.4],
+    ["apple", "Apple", "1 medium", 95, 0.5, 25, 0.3],
+    ["orange", "Orange", "1 medium", 62, 1, 15, 0.2],
+    ["guava", "Guava", "1 medium, 100 g", 68, 2.5, 14, 1],
+    ["pomegranate", "Pomegranate", "1 cup arils", 145, 3, 33, 2],
+    ["dates", "Dates", "3 small", 70, 0.5, 18, 0]
+  ]],
+  ["Fats and extras", [
+    ["almonds", "Almonds", "10 pieces", 80, 3, 3, 7],
+    ["walnuts", "Walnuts", "15 g, ~4 halves", 98, 2, 2, 10],
+    ["nuts", "Mixed nuts", "30 g handful", 180, 5, 6, 15],
+    ["pb", "Peanut butter", "1 tbsp", 95, 4, 3, 8],
+    ["chia", "Chia seeds", "1 tbsp", 58, 2, 5, 3.7],
+    ["ghee", "Ghee / oil", "1 tsp", 45, 0, 0, 5]
+  ]],
+  ["Veg", [
+    ["sabzi", "Sabzi (cooked veg)", "1 katori, 150 g", 100, 3, 12, 5],
+    ["salad", "Salad", "1 plate", 30, 1.5, 6, 0]
+  ]],
+  ["Drinks and fuel", [
+    ["osmo", "Electrolyte drink (approx.)", "1 sachet", 30, 0, 8, 0],
+    ["gel", "Energy gel", "1 gel", 100, 0, 25, 0],
+    ["juice", "Fruit juice", "250 ml", 115, 1, 27, 0],
+    ["tea", "Chai with sugar", "1 cup", 90, 2, 13, 3]
+  ]]
+];
+
+// Quick-add meals: servings of each food id.
+export const MEALS: [string, Record<string, number>][] = [
+  ["Breakfast · potato + eggs", { potato: 2, egg: 2, whey: 2 }],
+  ["Breakfast · oats smoothie", { oats: 2, banana: 1, whey: 2, milk: 1 }],
+  ["Breakfast · overnight oats", { oats: 2, chia: 2, whey: 2, milk: 1 }],
+  ["Breakfast · poha + eggs", { poha: 2, egg: 2, whey: 2 }],
+  ["Lunch · chicken + potato", { chicken: 2, potato: 2 }],
+  ["Dinner · dal + eggs + whey", { dal: 2, egg: 4, whey: 1 }],
+  ["Dinner (suggested) · dal + rotis + curd", { dal: 2, roti: 2, egg: 2, curd: 1, sabzi: 1 }]
+];
+
+export function foodIndex(custom: Food[] = []) {
+  const m: Record<string, Food> = {};
+  FOODS.forEach((g) => g[1].forEach((f) => (m[f[0]] = f)));
+  custom.forEach((f) => (m[f[0]] = f));
+  return m;
+}
+export type Macros = { kcal: number; p: number; c: number; f: number };
+export function fTotals(S: QuestState, k: string): Macros {
+  const idx = foodIndex(S.custom);
+  const day = (S.food || {})[k] || {};
+  const t = { kcal: 0, p: 0, c: 0, f: 0 };
+  for (const id in day) {
+    const f = idx[id];
+    if (!f) continue;
+    const q = day[id];
+    t.kcal += f[3] * q; t.p += f[4] * q; t.c += f[5] * q; t.f += f[6] * q;
+  }
+  return t;
+}
+// Daily targets: rest days (Rest day, Recovery) are lighter than training days.
+export function fTarget(d: Date): Macros & { rest: boolean } {
+  const sid = mission(d).sid;
+  const rest = sid === "RS" || sid === "REC";
+  return rest ? { kcal: 2400, p: 140, c: 290, f: 75, rest: true } : { kcal: 2700, p: 150, c: 350, f: 75, rest: false };
+}
+export function verdict(t: Macros, T: Macros) {
+  if (t.kcal < 1) return "Nothing logged yet. Tap a meal below or use + on each food.";
+  const gap = Math.round(T.kcal - t.kcal), out: string[] = [];
+  if (gap > 300) out.push(gap + " kcal under target. Easy fixes: 2 rotis (+220), 1 cup rice (+195) or a handful of nuts (+180).");
+  else if (gap < -300) out.push(-gap + " kcal over target. That's fine on hard days. On a rest day, go lighter tomorrow.");
+  else out.push("Calories on target.");
+  if (t.p < T.p - 20) out.push("Protein low: add curd, eggs or 1 scoop of whey.");
+  if (t.p > T.p + 40) out.push("Protein well above what you need: swap a scoop of whey for carbs.");
+  if (t.c < T.c - 60) out.push("Carbs low for your training load: add rice, roti or fruit.");
+  if (t.f < 45) out.push("Fat low: add nuts, peanut butter or ghee.");
+  return out.join(" ");
+}
+// Adds (or removes, with a negative d) servings of a food on day k; returns a new state.
+export function addFood(S: QuestState, k: string, id: string, d: number): QuestState {
+  const food = { ...(S.food || {}) };
+  const day = { ...(food[k] || {}) };
+  const q = Math.max(0, (day[id] || 0) + d);
+  if (q) day[id] = q; else delete day[id];
+  if (Object.keys(day).length) food[k] = day; else delete food[k];
+  return { ...S, food };
+}
