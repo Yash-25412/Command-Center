@@ -30,6 +30,7 @@
 | 2026-12-10 | **As needed** recurrence for tasks that recur without a fixed frequency: parked with no due date, *New request · start* per run, *Log past runs* one by one, *As needed* bucket in the CA report (`migration-asneeded.sql`). |
 | 2026-12-13 | Athlete synced with the updated artifact's shin-burn protocol: run-walk ratio 2:1 → 3:1 → 4:1 (`RW`), *Run rule* note on run days, **Daily must-dos** checklist (+5 XP each, +25 for all), new tibialis / warm-up / easy-run / long-run / cool-down / race content, Guardrails card on shin burning. |
 | 2026-12-13 | Athlete gets the artifact's new **Fuel** tab: per-serving food log, quick-add meals, custom foods, macro totals against a training or rest-day target with a verdict, 7-day calorie history, +15 XP per logged day (stored as `food` and `custom` in `athlete_state`). |
+| 2026-12-15 | Fuel: log any amount. Tap a food's count to enter grams / ml (serving weights parsed from the serving text, standard weights for count foods like roti or egg) or fractional servings, with a live macro preview; custom foods take an optional weight per serving. Servings are stored as decimals (2 dp). |
 
 ## Next (agreed direction, not built yet)
 

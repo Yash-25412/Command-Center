@@ -10,7 +10,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { saveAthleteState } from "@/app/actions/athlete";
 import {
-  DOW, EMPTY, FOODS, LEVELS, MEALS, MUST, addFood, fTarget, fTotals, verdict, POSTBLOCKS, POSTWEEK, RACE, RACEWEEK, SESS, START, TESTS, WEEKS,
+  DOW, EMPTY, FOODS, LEVELS, MEALS, MUST, addFood, fTarget, fTotals, fmtQ, servingWeight, setFood, verdict, POSTBLOCKS, POSTWEEK, RACE, RACEWEEK, SESS, START, TESTS, WEEKS,
   addD, badgesOf, bestOf, dayComplete, daysBetween, fmt, key, levelOf, mission, RW, runRule, stepsFor, strip, xpOf,
   type DayLog, type Food, type Mod, type QuestState, type Step, type Tag
 } from "./questData";
@@ -111,6 +111,8 @@ export default function HybridQuest({ initialState }: { initialState: any | null
   const [saveMsg, setSaveMsg] = useState("");
   const [toast, setToast] = useState<string | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
+  // Amount editor on the Fuel tab: which food, entered by weight ("w") or servings ("s").
+  const [amt, setAmt] = useState<{ id: string; mode: "w" | "s"; v: string } | null>(null);
   const toastT = useRef<any>(null);
   const saveT = useRef<any>(null);
   const dirty = useRef(false);
@@ -641,7 +643,7 @@ export default function HybridQuest({ initialState }: { initialState: any | null
             <div className="flex flex-col gap-1">
               <span className="eyebrow">{T.rest ? "Rest day target" : "Training day target"} · {SESS[mission(viewDate).sid].name}</span>
               <h2 className="text-[30px] font-light leading-tight text-ink">Fuel log</h2>
-              <p className="text-[14px] text-ink2">Tap + for each serving you ate. Numbers are rough estimates, good enough to spot a pattern.</p>
+              <p className="text-[14px] text-ink2">Tap + for each serving, or tap the number to type an exact amount (e.g. 200 g of rice). Numbers are rough estimates, good enough to spot a pattern.</p>
             </div>
             <span className="rounded-full border border-[rgba(220,232,239,0.35)] px-3.5 py-2 font-mono text-[13px] text-accent">{Math.round(t.kcal)} kcal</span>
           </div>
@@ -684,17 +686,78 @@ export default function HybridQuest({ initialState }: { initialState: any | null
             <span className="eyebrow mb-1">{g}</span>
             {foods.map((f) => {
               const q = day[f[0]] || 0;
+              const w = servingWeight(f);
+              const open = amt?.id === f[0] ? amt : null;
+              const n = open ? parseFloat(open.v) : NaN;
+              const qNew = open && n >= 0 ? (open.mode === "w" && w ? n / w.g : n) : null;
+              const openEditor = () =>
+                setAmt(open ? null : { id: f[0], mode: w ? "w" : "s", v: q ? (w ? String(Math.round(q * w.g)) : fmtQ(q)) : "" });
               return (
-                <div key={f[0]} className="flex items-center gap-3 border-b border-[var(--glass-line)] py-2.5 last:border-b-0">
-                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className={`text-[14.5px] font-medium ${q ? "text-accent" : "text-ink"}`}>{f[1]}</span>
-                    <span className="font-mono text-[11.5px] leading-snug text-ink3">{f[2]} · {f[3]} kcal · P {f[4]} · C {f[5]} · F {f[6]}</span>
+                <div key={f[0]} className="flex flex-col border-b border-[var(--glass-line)] py-2.5 last:border-b-0">
+                  <div className="flex items-center gap-3">
+                    <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <span className={`text-[14.5px] font-medium ${q ? "text-accent" : "text-ink"}`}>
+                        {f[1]}
+                        {q > 0 && w && <span className="ml-2 font-mono text-[11.5px] font-normal text-ink2">{Math.round(q * w.g)} {w.unit}</span>}
+                      </span>
+                      <span className="font-mono text-[11.5px] leading-snug text-ink3">
+                        {f[2]}{w?.std ? ` (≈ ${w.g} ${w.unit})` : ""} · {f[3]} kcal · P {f[4]} · C {f[5]} · F {f[6]}
+                      </span>
+                    </div>
+                    <div className="flex flex-none items-center gap-1">
+                      <button type="button" className="btn btn-sm !w-[32px] !px-0 justify-center" aria-label={`Remove one serving of ${f[1]}`} onClick={() => add(f[0], -1)}>−</button>
+                      <button
+                        type="button"
+                        onClick={openEditor}
+                        title={w ? `Log an exact amount in ${w.unit} or servings` : "Log an exact number of servings, e.g. 0.5"}
+                        aria-label={`Set amount of ${f[1]}`}
+                        aria-expanded={!!open}
+                        className={`min-w-[40px] rounded-[8px] border border-dashed px-1.5 py-1 text-center font-mono text-[14px] transition ${open ? "border-[rgba(220,232,239,0.45)] text-accent" : "border-[var(--glass-line2)] text-ink hover:border-[rgba(220,232,239,0.35)]"}`}
+                      >
+                        {fmtQ(q)}
+                      </button>
+                      <button type="button" className="btn btn-sm !w-[32px] !px-0 justify-center" aria-label={`Add one serving of ${f[1]}`} onClick={() => add(f[0], 1)}>+</button>
+                    </div>
                   </div>
-                  <div className="flex flex-none items-center gap-1">
-                    <button type="button" className="btn btn-sm !w-[32px] !px-0 justify-center" aria-label={`Remove one ${f[1]}`} onClick={() => add(f[0], -1)}>−</button>
-                    <output className="min-w-[28px] text-center font-mono text-[14px] text-ink">{q}</output>
-                    <button type="button" className="btn btn-sm !w-[32px] !px-0 justify-center" aria-label={`Add one ${f[1]}`} onClick={() => add(f[0], 1)}>+</button>
-                  </div>
+                  {open && (
+                    <form
+                      className="mt-2.5 flex flex-wrap items-center gap-2 rounded-[14px] border border-[var(--glass-line)] bg-[rgba(255,255,255,0.03)] px-3 py-2.5"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        if (qNew == null || !isFinite(qNew)) return;
+                        update((st) => setFood(st, k, f[0], qNew));
+                        setAmt(null);
+                        flash(qNew ? "Logged · " + (open.mode === "w" && w ? `${n} ${w.unit}` : `${fmtQ(qNew)} serving${qNew === 1 ? "" : "s"}`) : "Removed");
+                      }}
+                    >
+                      <input
+                        autoFocus
+                        className="field field-sm w-[96px]"
+                        type="number"
+                        inputMode="decimal"
+                        step="any"
+                        min="0"
+                        value={open.v}
+                        onChange={(e) => setAmt({ ...open, v: e.target.value })}
+                        onKeyDown={(e) => { if (e.key === "Escape") setAmt(null); }}
+                        placeholder={open.mode === "w" && w ? `e.g. ${w.g * 2}` : "e.g. 1.5"}
+                        aria-label={open.mode === "w" && w ? `Amount in ${w.unit}` : "Number of servings"}
+                      />
+                      {w ? (
+                        <div className="inline-flex gap-0.5 rounded-full border border-[var(--glass-line)] bg-white/[0.03] p-[3px]" role="group" aria-label="Unit">
+                          <button type="button" className={`seg !h-[28px] !px-3 text-[12.5px] ${open.mode === "w" ? "seg-on" : ""}`} onClick={() => setAmt({ ...open, mode: "w", v: open.mode === "s" && n >= 0 ? String(Math.round(n * w.g)) : open.v })}>{w.unit}</button>
+                          <button type="button" className={`seg !h-[28px] !px-3 text-[12.5px] ${open.mode === "s" ? "seg-on" : ""}`} onClick={() => setAmt({ ...open, mode: "s", v: open.mode === "w" && n >= 0 ? fmtQ(n / w.g) : open.v })}>servings</button>
+                        </div>
+                      ) : (
+                        <span className="font-mono text-[12px] text-ink3">servings</span>
+                      )}
+                      <span className="min-w-0 flex-1 font-mono text-[11.5px] text-ink2">
+                        {qNew != null && isFinite(qNew) ? `= ${Math.round(f[3] * qNew)} kcal · P ${Math.round(f[4] * qNew)} · C ${Math.round(f[5] * qNew)} · F ${Math.round(f[6] * qNew)}` : ""}
+                      </span>
+                      <button type="submit" className="btn btn-sm btn-pri" disabled={qNew == null || !isFinite(qNew)}>Save</button>
+                      <button type="button" className="btn btn-sm" onClick={() => setAmt(null)}>Cancel</button>
+                    </form>
+                  )}
                 </div>
               );
             })}
@@ -704,7 +767,7 @@ export default function HybridQuest({ initialState }: { initialState: any | null
         <Card>
           <span className="eyebrow">Add your own food (per serving)</span>
           <form
-            className="grid grid-cols-4 gap-1.5 sm:grid-cols-[2fr_repeat(4,1fr)_auto]"
+            className="grid grid-cols-4 gap-1.5 sm:grid-cols-[2fr_repeat(5,1fr)_auto]"
             onSubmit={(e) => {
               e.preventDefault();
               const f = e.currentTarget;
@@ -712,13 +775,15 @@ export default function HybridQuest({ initialState }: { initialState: any | null
               const name = (f.elements.namedItem("n") as HTMLInputElement).value.trim();
               if (!name) return;
               const id = "c" + Date.now().toString(36);
-              const food: Food = [id, name, "1 serving", val("k"), val("p"), val("c"), val("f")];
+              const g = val("g");
+              const food: Food = [id, name, g > 0 ? `1 serving, ${g} g` : "1 serving", val("k"), val("p"), val("c"), val("f")];
               update((s) => addFood({ ...s, custom: [...(s.custom || []), food] }, k, id, 1));
               f.reset();
               flash("Added to My foods");
             }}
           >
-            <input name="n" className="field field-sm col-span-4 sm:col-span-1" placeholder="Name and serving, e.g. Masala dosa, 1" required />
+            <input name="n" className="field field-sm col-span-3 sm:col-span-1" placeholder="Name, e.g. Masala dosa" required />
+            <input name="g" className="field field-sm min-w-0" type="number" inputMode="decimal" step="any" min="0" placeholder="g / serving" title="Optional: weight of one serving, so you can log it in grams" />
             <input name="k" className="field field-sm min-w-0" type="number" inputMode="decimal" step="any" min="0" placeholder="kcal" required />
             <input name="p" className="field field-sm min-w-0" type="number" inputMode="decimal" step="any" min="0" placeholder="P g" />
             <input name="c" className="field field-sm min-w-0" type="number" inputMode="decimal" step="any" min="0" placeholder="C g" />

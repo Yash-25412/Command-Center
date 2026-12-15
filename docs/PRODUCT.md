@@ -292,8 +292,10 @@ merge or cross-link them without asking.
   Fuel, Boss tests (log results, progress to the 24 Jan and 9 May targets, history).
 - **Fuel:** a per-day food log (same date navigation as Today). Foods are per serving
   (`FOODS`: carbs, protein, fruit, fats, veg, drinks; kcal / P / C / F); + and − count
-  servings; *Quick add* drops in a usual meal (`MEALS`); *Add your own food* saves to
-  "My foods". Totals show against the day's target (training day 2,700 kcal · P 150 ·
+  servings; tapping the count opens an amount box to log an exact weight (g / ml, from
+  the serving text or a standard weight in `servingWeight`) or fractional servings, with a
+  live macro preview; *Quick add* drops in a usual meal (`MEALS`); *Add your own food* saves to
+  "My foods" (optional weight per serving, so it can be logged in grams too). Totals show against the day's target (training day 2,700 kcal · P 150 ·
   C 350 · F 75; rest or recovery day 2,400 · 140 · 290 · 75) with a one-line verdict,
   plus a 7-day calorie history. Stored as `food[day][foodId] = servings` and `custom`.
 - **Tests drive the missions:** the latest boss-test result rewrites the day's steps

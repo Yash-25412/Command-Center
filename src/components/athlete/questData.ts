@@ -437,8 +437,29 @@ export function verdict(t: Macros, T: Macros) {
 export function addFood(S: QuestState, k: string, id: string, d: number): QuestState {
   const food = { ...(S.food || {}) };
   const day = { ...(food[k] || {}) };
-  const q = Math.max(0, (day[id] || 0) + d);
+  const q = Math.max(0, Math.round(((day[id] || 0) + d) * 100) / 100);
   if (q) day[id] = q; else delete day[id];
   if (Object.keys(day).length) food[k] = day; else delete food[k];
   return { ...S, food };
 }
+
+// Weight of one serving, so any amount can be logged in grams (or ml). Taken from the
+// serving text when it states one ("1 cup, 150 g"); otherwise a standard weight for
+// count-based foods. Foods without either (a sachet, a plate) are logged in servings,
+// fractions allowed.
+const STD_G: Record<string, number> = {
+  roti: 40, bread: 30, honey: 21, whey: 30, egg: 50, banana: 120, apple: 180, orange: 130,
+  pomegranate: 175, dates: 24, almonds: 12, pb: 16, chia: 12, ghee: 5, tea: 150
+};
+export function servingWeight(f: Food): { g: number; unit: "g" | "ml"; std: boolean } | null {
+  const m = /(\d+(?:\.\d+)?)\s*(g|ml)\b/.exec(f[2]);
+  if (m) return { g: parseFloat(m[1]), unit: m[2] as "g" | "ml", std: false };
+  if (STD_G[f[0]]) return { g: STD_G[f[0]], unit: f[0] === "tea" ? "ml" : "g", std: true };
+  return null;
+}
+// Sets the servings of a food on day k to an exact amount (0 removes it).
+export function setFood(S: QuestState, k: string, id: string, q: number): QuestState {
+  const cur = (S.food || {})[k]?.[id] || 0;
+  return addFood(S, k, id, q - cur);
+}
+export const fmtQ = (q: number) => String(Math.round(q * 100) / 100);
