@@ -105,7 +105,14 @@ read whichever of `docs/` applies to your task.
       --skipLibCheck --noResolve --isolatedModules --resolveJsonModule <files> \
     | grep -E "error TS1[0-9]{3}|error TS17"
   ```
-  Then rely on the Vercel build (§2.2) as the real type-check.
+  Then rely on the Vercel build (§2.2) as the real type-check. Always pass `--ignoreConfig`
+  (without it TS5112 makes tsc skip the files silently). For a stricter local check of a
+  client component, add `--strict --lib es2020,dom,dom.iterable` and a small `.d.ts` stub
+  that declares `react` (useState / useEffect / useMemo / useRef) and the JSX namespace;
+  ignore errors that come only from the stub.
+- **A Vercel build can fail once for no code reason.** Build logs aren't readable from the
+  sandbox (the deployment pages need Yash's login). If the changed files type-check cleanly,
+  push one empty commit to retry before hunting for a bug; it went green that way on 13 Dec.
 - **React 18 types:** don't use `useOptimistic` or other canary-only hooks. Use local
   state and a `useEffect` re-sync (see `useLocal` in `src/components/cockpit/CockpitItems.tsx`).
   Never pass an `async` function to `startTransition`; call the action inside a
@@ -139,7 +146,7 @@ file to run and what to fix up afterwards. Map people by name (`lower(name) like
 | Add an instant-feeling toggle | Client component plus local state and an action call, like `TaskCard` / `ReminderItem` in `CockpitItems.tsx`. |
 | Add a metric | Compute it in `loadMetrics()` (`src/lib/cockpit.ts`) from real history, never fake data, and render it as a `Tile` or a `glass` section in `/dashboard`. |
 | Open Capture from code | `openCapture("task" | "reminder" | "inbox")` from `RunwayNav.tsx` (client only). |
-| Change Athlete mode | Plan content and day logic are in `src/components/athlete/questData.ts`, ported from the "Hybrid Athlete Quest" artifact (https://claude.ai/artifact/28mXaG5ZZtU1YcfvsTQssn); the UI is `HybridQuest.tsx`. Progress is one JSON row in `athlete_state` (`{ log, tests }`), so keep old keys readable. It's separate from Life Mastery on purpose; don't merge them unless Yash asks. |
+| Change Athlete mode | Plan content and day logic are in `src/components/athlete/questData.ts`, ported from the "Hybrid Athlete Quest" artifact (https://claude.ai/artifact/28mXaG5ZZtU1YcfvsTQssn); the UI is `HybridQuest.tsx`. Progress is one JSON row in `athlete_state` (`{ log, tests, food, custom }`: day ticks, shin and must-dos, boss tests, the Fuel food log in decimal servings, custom foods), so keep old keys readable. To sync an updated artifact: read it with the artifacts tool, pull the `<script>` out, diff it against the last version, port data with a script rather than retyping, and check parity by running the artifact's `mission` / `stepsFor` / `fTotals` and the compiled `questData.ts` side by side in node over every season day. Last synced 13 Dec 2026 (Fuel tab); the gram / fractional-serving logging is an app-only addition, so keep it when re-syncing. It's separate from Life Mastery on purpose; don't merge them unless Yash asks. |
 | Change Life Mastery | Everything is in `MasteryOS.tsx`. Programme content is JSON in `src/components/life/mastery/data/`. The physical programmes are authored in Yash's "Handstand, Flag & Marathon" artifact (https://claude.ai/artifact/ThjzgFfpghPgTkpzVdP4Fw): its `<script id="seed" type="application/json">` has the same schema as `physical.json`, so syncing means extracting it and replacing the file (keep it one line). Piano content (`piano.json`) comes from Yash's "Piano Mastery Curriculum" artifact (https://claude.ai/artifact/ASydZ2SmWyztKrofF8wRjH); its JSON export lacks the beginner layer (plain words / feel / sound / watch per theory idea and drill, glossary), which lives only in the page's HTML, and its sound examples are the `DEMOS` object in its script (mirrored in `data/piano-demos.json`). The store shape is persisted as one JSON row in `mastery_state`, so keep old keys readable. |
 
 ## 6. Related artifacts outside the repo

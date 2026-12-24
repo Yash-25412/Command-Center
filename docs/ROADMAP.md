@@ -54,8 +54,19 @@
   story dates (all seeded as 9 Dec 2026, some belong to FY 2025-26); possible duplicate
   pairs (Daily Business Mail vs Update ECOM Daily Mailer; Mismatch RCA DB vs Finance vs
   Mismatch Cases RCA).
-- **Members' one-line scopes** were drafted in chat (Dec 2026) for him to paste into
-  Team → Scope & SPOCs; ask him rather than re-deriving.
+- **Members' one-line scopes** were drafted in chat (Dec 2026); by 18 Dec they were in the
+  app (the CA report shows them), with Yash's own edits.
+- **Daily mails showing "ended":** the 18 Dec CA report listed Jyoti's daily business,
+  inventory and operations mails and the warehouse data dump as ended on 10 Dec, and the
+  order pendency mail as ended on 30 Jul. Yash was told to click *Resume series* if they still run;
+  check before treating them as stopped.
+- **Impact-story sheet (outside the app):** on 18 Dec the CA report export (Detailed Excel and PDF)
+  plus the team's KRA sheets were turned into impact-story tabs for the Central Analytics
+  Google Sheet (Projects / Member Highlights / Dropdown options, plus an Impact Snapshot).
+  It lives in Google Sheets, not here. The CA report is its source, so keep the report's
+  impact-story fields (metric, before / after, delta) filled in; that's what makes it reusable.
+- **Athlete** was last synced with its artifact on 13 Dec (shin protocol, must-dos, Fuel);
+  grams / fractional servings in Fuel were added on 15 Dec at Yash's request.
 
 ## Known loose ends
 
