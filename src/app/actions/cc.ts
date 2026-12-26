@@ -19,7 +19,7 @@ export async function getReport(fy: number, month: string) {
 export type ReportData = Awaited<ReturnType<typeof loadReport>>;
 
 export async function save(writes: Write[]): Promise<{ ok: boolean; error?: string }> {
-  const db = createClient();
+  const db = await createClient();
   const { data } = await db.auth.getUser();
   if (!data.user) return { ok: false, error: "You are signed out. Sign in again to save." };
 

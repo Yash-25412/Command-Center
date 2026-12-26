@@ -559,7 +559,7 @@ class App extends React.Component<{ data: Snapshot; phone: boolean; tab: string;
     return (
       <div ref={this.root} onKeyDown={this.keys} className="cc ap" style={{ paddingBottom: s.narrow ? 100 : 34 }}>
         {s.narrow ? <PhoneTopBar v={v} /> : <TopBar v={v} />}
-        <main {...(v.behind ? { inert: "" } : ({} as any))}>
+        <main inert={v.behind}>
           {tab === "Cockpit" && <Cockpit v={v} />}
           {tab === "Tasks" && <Tasks v={v} />}
           {tab === "Inbox" && (

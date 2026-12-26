@@ -22,7 +22,7 @@ export async function setTaskReporting(input: {
     if (k in rest) patch[k] = (rest as any)[k] === "" ? null : (rest as any)[k];
   });
   if (!taskId || !Object.keys(patch).length) return true;
-  const supabase = createClient();
+  const supabase = await createClient();
   const { error } = await supabase.from("task").update(patch).eq("id", taskId);
   return !error;
 }
@@ -32,7 +32,7 @@ export async function setTaskReporting(input: {
 // was saved (migration-task-spocs.sql not run yet).
 export async function setTaskSpocs(taskId: string, spocIds: string[]): Promise<{ ok: boolean; multi: boolean }> {
   const ids = Array.from(new Set(spocIds.filter(Boolean)));
-  const supabase = createClient();
+  const supabase = await createClient();
   const { error } = await supabase.from("task").update({ spoc_id: ids[0] || null }).eq("id", taskId);
   const del = await supabase.from("task_spoc").delete().eq("task_id", taskId);
   let multi = !del.error;
@@ -55,7 +55,7 @@ export async function bulkSetReporting(input: {
 }): Promise<{ ok: boolean; count: number }> {
   const ids = Array.from(new Set(input.ids.filter(Boolean)));
   if (!ids.length) return { ok: true, count: 0 };
-  const supabase = createClient();
+  const supabase = await createClient();
   const patch: Record<string, unknown> = {};
   if (input.work_type) patch.work_type = input.work_type === "auto" ? null : input.work_type;
   if (input.effort_mode) patch.effort_mode = input.effort_mode;
@@ -98,7 +98,7 @@ export async function saveImpactStory(formData: FormData) {
   row.action_date = str(formData, "action_date") || null;
   row.project_id = str(formData, "project_id") || null;
   row.spoc_id = str(formData, "spoc_id") || null;
-  const supabase = createClient();
+  const supabase = await createClient();
   let storyId = id;
   if (id) await supabase.from("impact_story").update(row).eq("id", id);
   else {
@@ -115,6 +115,6 @@ export async function saveImpactStory(formData: FormData) {
 }
 
 export async function deleteImpactStory(formData: FormData) {
-  const supabase = createClient();
+  const supabase = await createClient();
   await supabase.from("impact_story").delete().eq("id", str(formData, "storyId"));
 }

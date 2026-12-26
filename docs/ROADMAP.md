@@ -32,6 +32,7 @@
 | 2026-12-13 | Athlete gets the artifact's new **Fuel** tab: per-serving food log, quick-add meals, custom foods, macro totals against a training or rest-day target with a verdict, 7-day calorie history, +15 XP per logged day (stored as `food` and `custom` in `athlete_state`). |
 | 2026-12-15 | Fuel: log any amount. Tap a food's count to enter grams / ml (serving weights parsed from the serving text, standard weights for count foods like roti or egg) or fractional servings, with a live macro preview; custom foods take an optional weight per serving. Servings are stored as decimals (2 dp). |
 | 2026-12-26 | **v2 live.** The work side rebuilt from the approved design canvas (https://claude.ai/artifact/JdGB4G42wGuRDBsVx6XSp2, page "v2 · Runway colours"). No migration needed. The last commit before it is `8c27dda`; Vercel can roll back to it. |
+| 2026-12-26 | **Next.js 14.2.5 → 15.5.31, React 19, PostCSS 8.5.** Version 14 no longer gets security fixes. |
 
 ## Next (agreed direction, not built yet)
 
@@ -72,7 +73,8 @@
 ## Known loose ends
 
 - Asked, not decided: judge on time against the **first** due date instead of the current one.
-- `next` 14.2.5 has a published security notice; move to the latest 14.2.x.
+- `npm audit` still lists `xlsx` (its problems are in reading files; the app only writes them) and low
+  notices in the Supabase packages. Update Supabase together with a sign-in test.
 - The tables from `migration-life-mode.sql` (`routine`, `habit`, `skill`, `trade`, …) are unused.
 - `task.doer_id` marks the owner among `task_assignee` rows.
 - No automated tests in the repo. Worth covering first: `src/lib/cc/model.ts` and `ops.ts` (both pure).

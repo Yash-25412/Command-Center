@@ -11,8 +11,8 @@ read whichever of `docs/` applies to your task.
   plus a Life Mastery side for skill practice and an Athlete side (Hybrid Athlete Quest,
   a dated training season). See `README.md` for the screen map and
   `docs/PRODUCT.md` for every concept.
-- **Stack:** Next.js 14 App Router; the work side is one client component fed by a server
-  snapshot, writes go through server actions (no API routes), React 18, TypeScript, Tailwind 3, Supabase
+- **Stack:** Next.js 15 App Router; the work side is one client component fed by a server
+  snapshot, writes go through server actions (no API routes), React 19, TypeScript, Tailwind 3, Supabase
   (Postgres + email magic-link auth), deployed on Vercel.
 - **Where things are:**
   - `src/app/(app)/(work)/`: the work side. Its layout loads all data and renders
@@ -109,8 +109,8 @@ read whichever of `docs/` applies to your task.
 - **A Vercel build can fail once for no code reason.** Build logs aren't readable from the
   sandbox (the deployment pages need Yash's login). If the changed files type-check cleanly,
   push one empty commit to retry before hunting for a bug; it went green that way on 13 Dec.
-- **React 18 types:** don't use `useOptimistic` or other canary-only hooks. Use local
-  state and a `useEffect` re-sync.
+- **Next 15 / React 19:** `cookies()`, `headers()`, `params` and `searchParams` are promises, so
+  `await` them, and `await createClient()` on the server (the browser one is not async).
   Never pass an `async` function to `startTransition`; call the action inside a
   `() => { … }` block. Form `action={async (fd) => …}` is fine.
 - **Tailwind + CSS-variable colours:** colours like `accent`, `red` and `ink` are

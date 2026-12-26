@@ -7,6 +7,7 @@
 // supabase/migration-athlete.sql has been run). Kept separate from Life
 // Mastery on purpose: Yash is trying both before deciding which to keep.
 
+import type React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { saveAthleteState } from "@/app/actions/athlete";
 import {
@@ -867,7 +868,7 @@ export default function HybridQuest({ initialState }: { initialState: any | null
     </div>
   );
 
-  const VIEWS: Record<TabId, () => JSX.Element> = { today: viewToday, protocols: viewProtocols, map: viewMap, why: viewWhy, guardrails: viewGuard, fuel: viewFuel, bosses: viewBosses };
+  const VIEWS: Record<TabId, () => React.JSX.Element> = { today: viewToday, protocols: viewProtocols, map: viewMap, why: viewWhy, guardrails: viewGuard, fuel: viewFuel, bosses: viewBosses };
 
   return (
     <div className="rise mx-auto flex max-w-[1100px] flex-col gap-6 pb-16">

@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 // here; it reads the tab from the URL. The pages below it exist so that each
 // tab has an address, and draw nothing themselves.
 export default async function WorkLayout({ children }: { children: React.ReactNode }) {
-  const phone = /Mobi|Android|iPhone/i.test(headers().get("user-agent") || "");
+  const phone = /Mobi|Android|iPhone/i.test((await headers()).get("user-agent") || "");
   const data = await loadSnapshot();
   return (
     <>

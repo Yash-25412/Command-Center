@@ -8,7 +8,7 @@ const ROW_ID = "singleton";
 // doesn't exist yet or holds nothing useful -- the client falls back to its
 // own defaults in that case.
 export async function loadMasteryState(): Promise<any | null> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data, error } = await supabase.from("mastery_state").select("data").eq("id", ROW_ID).maybeSingle();
   if (error || !data) return null;
   return data.data && Object.keys(data.data).length > 0 ? data.data : null;
@@ -27,6 +27,6 @@ export async function loadMasteryState(): Promise<any | null> {
 // the UI back to the previous phase/skill for a moment. Nothing else reads
 // this table server-side, so there's nothing to revalidate.
 export async function saveMasteryState(state: any): Promise<void> {
-  const supabase = createClient();
+  const supabase = await createClient();
   await supabase.from("mastery_state").upsert({ id: ROW_ID, data: state, updated_at: new Date().toISOString() });
 }

@@ -9,7 +9,7 @@ const PAIRS = ["task_assignee", "task_spoc", "person_spoc", "impact_story_person
 
 // Supabase returns at most 1000 rows per request, so read in pages.
 async function all(table: string, order: string, asc = true): Promise<Row[]> {
-  const db = createClient();
+  const db = await createClient();
   const out: Row[] = [];
   for (let from = 0; ; from += 1000) {
     let q = db.from(table).select("*").order(order, { ascending: asc });
@@ -26,7 +26,7 @@ async function all(table: string, order: string, asc = true): Promise<Row[]> {
 }
 
 export async function loadSnapshot(): Promise<Snapshot> {
-  const db = createClient();
+  const db = await createClient();
   const [user, tasks, people, projects, categories, milestones, assignees, taskSpocs, personSpocs, spocs, entries, links, captures, reminders, runs, stories, storyPeople] = await Promise.all([
     db.auth.getUser(),
     all("task", "created_at"),

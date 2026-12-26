@@ -17,5 +17,5 @@ export function css(s?: string): CSSProperties {
   seen.set(s, o);
   return o;
 }
-// React 18 doesn't type or toggle `inert`; an empty string switches it on.
-export const inert = (on: any): any => (on ? { inert: "" } : {});
+// Switches a whole area off (no clicks, no focus) while a window is open over it.
+export const inert = (on: any) => ({ inert: !!on });

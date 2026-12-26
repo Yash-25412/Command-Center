@@ -55,14 +55,14 @@ export type TagRow = {
 };
 
 export async function loadSpocs(): Promise<Spoc[]> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data, error } = await supabase.from("spoc").select("*").order("name");
   if (error || !data) return [];
   return data as Spoc[];
 }
 
 export async function loadPersonSpocs(): Promise<Map<string, string[]>> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data, error } = await supabase.from("person_spoc").select("person_id,spoc_id");
   const m = new Map<string, string[]>();
   if (error || !data) return m;
@@ -72,7 +72,7 @@ export async function loadPersonSpocs(): Promise<Map<string, string[]>> {
 
 // Every SPOC of each task (task_spoc), falling back to the primary spoc_id.
 export async function loadTaskSpocs(taskId?: string): Promise<Map<string, string[]>> {
-  const supabase = createClient();
+  const supabase = await createClient();
   let q = supabase.from("task_spoc").select("task_id,spoc_id");
   if (taskId) q = q.eq("task_id", taskId);
   const { data, error } = await q;
@@ -83,7 +83,7 @@ export async function loadTaskSpocs(taskId?: string): Promise<Map<string, string
 }
 
 export async function loadImpactStories(): Promise<ImpactStory[]> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data, error } = await supabase.from("impact_story").select("*").order("story_date", { ascending: false });
   if (error || !data) return [];
   // Credited CA team members (empty before migration-impact-people.sql).
@@ -105,7 +105,7 @@ export async function loadReport(fyStart: number, month: string) {
     loadImpactStories(),
     loadTaskSpocs()
   ]);
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: occ } = await supabase.from("task_occurrence").select("task_id,delivered_at,due_on").not("delivered_at", "is", null);
 
   const [from, to] = fyRange(fyStart);

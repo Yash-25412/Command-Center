@@ -18,7 +18,7 @@ export interface DecoratedTask extends Task {
 }
 
 export async function loadWorkspace() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const [{ data: tasks }, { data: people }, { data: projects }, { data: categories }, { data: assigneeRows }] =
     await Promise.all([
       supabase.from("task").select("*").neq("status", "cancelled"),

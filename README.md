@@ -10,7 +10,7 @@ It's designed as a daily habit: open it in the morning, clear what's due, and ke
 pearl accent, scarlet reserved for overdue (carried) items, and days laid out left to right.
 
 - **Live:** https://command-center-one-lime.vercel.app (pushes to `main` deploy automatically)
-- **Stack:** Next.js 14 (App Router, server actions) · React 18 · TypeScript · Tailwind 3 ·
+- **Stack:** Next.js 15 (App Router, server actions) · React 19 · TypeScript · Tailwind 3 ·
   Supabase (Postgres + email-link auth) · Vercel
 
 > **AI agents starting a new session:** read [`CLAUDE.md`](CLAUDE.md) first. It's the

@@ -4,8 +4,8 @@
 
 | Layer | Choice |
 |---|---|
-| Framework | Next.js 14.2 App Router. Pages are **async server components**; writes are **server actions**; there are no API routes besides the auth callback. |
-| UI | React 18.3, TypeScript 5.5, Tailwind 3.4, plain CSS in `src/app/globals.css`. Fonts are Manrope and DM Mono via `next/font`. |
+| Framework | Next.js 15.5 App Router. Pages are **async server components**; writes are **server actions**; there are no API routes besides the auth callback. |
+| UI | React 19, TypeScript 5.5, Tailwind 3.4, plain CSS in `src/app/globals.css`. Fonts are Manrope and DM Mono via `next/font`. |
 | Data and auth | Supabase: Postgres with row-level security (any authenticated user has full access), email magic-link auth. `@supabase/ssr` handles cookies. |
 | Hosting | Vercel, region `hnd1` (`vercel.json`). Every push to `main` deploys to production. |
 

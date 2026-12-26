@@ -1,5 +1,6 @@
 "use client";
 
+import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import PIANO_DATA from "./data/piano.json";
 import PHYSICAL_DATA from "./data/physical.json";
@@ -450,7 +451,7 @@ function CadenceTools() {
     </div>
   );
 }
-const TOOLS: Record<SkillId, { label: string; El: () => JSX.Element }> = {
+const TOOLS: Record<SkillId, { label: string; El: () => React.JSX.Element }> = {
   piano: { label: "Metronome & drone", El: PianoTools },
   handstand: { label: "Hold timer", El: HoldTools },
   dragonflag: { label: "Tempo counter", El: TempoTools },
