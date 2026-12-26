@@ -31,7 +31,7 @@
 | 2026-12-13 | Athlete synced with the updated artifact's shin-burn protocol: run-walk ratio 2:1 → 3:1 → 4:1 (`RW`), *Run rule* note on run days, **Daily must-dos** checklist (+5 XP each, +25 for all), new tibialis / warm-up / easy-run / long-run / cool-down / race content, Guardrails card on shin burning. |
 | 2026-12-13 | Athlete gets the artifact's new **Fuel** tab: per-serving food log, quick-add meals, custom foods, macro totals against a training or rest-day target with a verdict, 7-day calorie history, +15 XP per logged day (stored as `food` and `custom` in `athlete_state`). |
 | 2026-12-15 | Fuel: log any amount. Tap a food's count to enter grams / ml (serving weights parsed from the serving text, standard weights for count foods like roti or egg) or fractional servings, with a live macro preview; custom foods take an optional weight per serving. Servings are stored as decimals (2 dp). |
-| 2026-12-26 | **v2 live.** The work side rebuilt from the approved design canvas (https://claude.ai/artifact/JdGB4G42wGuRDBsVx6XSp2, page "v2 · Runway colours"). No migration needed. The commit before it is tagged `before-v2`. |
+| 2026-12-26 | **v2 live.** The work side rebuilt from the approved design canvas (https://claude.ai/artifact/JdGB4G42wGuRDBsVx6XSp2, page "v2 · Runway colours"). No migration needed. The last commit before it is `8c27dda`; Vercel can roll back to it. |
 
 ## Next (agreed direction, not built yet)
 
