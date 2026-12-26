@@ -1,8 +1,6 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { bulkSetReporting } from "@/app/actions/reporting";
 import ReportingFields from "@/components/ReportingFields";
 import { EFFORT_MODES, WORK_TYPES, spocLabel, workTypeLabel, type Spoc } from "@/lib/reporting-shared";
@@ -12,8 +10,7 @@ import type { TagRow } from "@/lib/reporting";
 // owner, work type, text), tick many (or "select all shown"), and apply work
 // type, effort and SPOCs to all of them at once. Each row also keeps its own
 // pickers for one-off fixes.
-export default function BulkTagger({ rows, spocs }: { rows: TagRow[]; spocs: Spoc[] }) {
-  const router = useRouter();
+export default function BulkTagger({ rows, spocs, onDone, onOpen }: { rows: TagRow[]; spocs: Spoc[]; onDone: () => void; onOpen: (id: string) => void }) {
   const [show, setShow] = useState<"missing" | "all">("missing");
   const [project, setProject] = useState("");
   const [owner, setOwner] = useState("");
@@ -53,10 +50,10 @@ export default function BulkTagger({ rows, spocs }: { rows: TagRow[]; spocs: Spo
     const ids = Array.from(sel);
     start(() => {
       bulkSetReporting({ ids, work_type: wt || undefined, effort_mode: effort || undefined, spocIds: addSpocs, spocMode }).then((r) => {
-        setMsg(r.ok ? `Updated ${r.count} task${r.count === 1 ? "" : "s"}.` : "Couldn't save: run supabase/migration-reporting.sql first.");
+        setMsg(r.ok ? `Updated ${r.count} task${r.count === 1 ? "" : "s"}.` : "Could not save that. Try again in a moment.");
         if (r.ok) {
           setSel(new Set());
-          router.refresh();
+          onDone();
         }
       });
     });
@@ -165,13 +162,13 @@ export default function BulkTagger({ rows, spocs }: { rows: TagRow[]; spocs: Spo
         {visible.map((t) => (
           <div key={t.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-[var(--glass-line)] py-2.5 first:border-t-0">
             <input type="checkbox" checked={sel.has(t.id)} onChange={() => toggle(t.id)} aria-label={`Select ${t.title}`} />
-            <Link href={`/task/${t.id}`} className="min-w-[200px] flex-1">
+            <button type="button" onClick={() => onOpen(t.id)} className="min-w-[200px] flex-1 text-left">
               <span className="block text-[13.5px] font-medium">{t.title}</span>
               <span className="block text-[12px] text-ink3">
                 {t.owner} · {t.project} · {workTypeLabel(t.work_type || t.derivedType)}
                 {t.created ? ` · ${t.created}` : ""}
               </span>
-            </Link>
+            </button>
             <ReportingFields
               row
               taskId={t.id}

@@ -3,75 +3,46 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import QuickAdd, { CaptureTab, CapturePrefill } from "./QuickAdd";
+import { getSnapshot } from "@/app/actions/cc";
+import type { Snapshot } from "@/lib/cc/model";
+import { CaptureOnly } from "./cc/CommandCenter";
 import TransitionLink from "./TransitionLink";
 
-const NAV = [
-  { href: "/today", label: "Cockpit", match: ["/today"] },
-  { href: "/work", label: "All work", match: ["/work", "/task"] },
-  { href: "/projects", label: "Projects", match: ["/projects", "/project"] },
-  { href: "/dashboard", label: "Dashboard", match: ["/dashboard"] }
-];
-
+// The top bar on Life (/mastery) and Athlete (/athlete), which are
+// self-contained pages with their own tabs. The work side has its own bar with
+// its tabs in it (cc/views/Shell.tsx). The + opens the same add form as there.
 const MODES = [
   { id: "work", label: "Work", href: "/today" },
   { id: "life", label: "Life", href: "/mastery" },
   { id: "athlete", label: "Athlete", href: "/athlete" }
 ] as const;
 
-// Opens Capture from anywhere. With a prefill (an inbox capture), it opens the
-// task form pre-filled from that note and removes the capture once saved.
-// With backdate, it opens the task form with "Happened earlier?" already open.
-export function openCapture(tab: CaptureTab = "task", prefill?: CapturePrefill, backdate = false) {
-  window.dispatchEvent(new CustomEvent("cc:capture", { detail: { tab, prefill, backdate } }));
-}
-
-export default function RunwayNav({
-  people,
-  categories,
-  projects,
-  spocs = []
-}: {
-  people: { id: string; name: string; is_me: boolean }[];
-  categories: { id: string; name: string }[];
-  projects: { id: string; name: string }[];
-  spocs?: { id: string; name: string; function: string | null }[];
-}) {
+export default function RunwayNav() {
   const pathname = usePathname() || "";
-  // Three modes share the shell. Work shows the work nav; Life (/mastery) and
-  // Athlete (/athlete) are self-contained pages with their own tabs.
-  const mode: "work" | "life" | "athlete" = pathname.startsWith("/mastery") ? "life" : pathname.startsWith("/athlete") ? "athlete" : "work";
-  const [open, setOpen] = useState(false);
-  const [tab, setTab] = useState<CaptureTab>("task");
-  const [prefill, setPrefill] = useState<CapturePrefill | undefined>(undefined);
-  const [backdate, setBackdate] = useState(false);
-  const close = useCallback(() => setOpen(false), []);
+  const mode = pathname.startsWith("/athlete") ? "athlete" : "life";
+  const [data, setData] = useState<Snapshot | null>(null);
+  const [busy, setBusy] = useState(false);
+  const open = useCallback(async () => {
+    setBusy(true);
+    try {
+      setData(await getSnapshot());
+    } catch {
+      window.alert("Could not open the form. Check your connection and try again.");
+    }
+    setBusy(false);
+  }, []);
+  const close = useCallback(() => setData(null), []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setTab("task");
-        setPrefill(undefined);
-        setBackdate(false);
-        setOpen(true);
+        if (!data && !busy) open();
       }
     };
-    const onCapture = (e: Event) => {
-      const d = (e as CustomEvent).detail;
-      const t: CaptureTab = typeof d === "string" ? (d as CaptureTab) : d?.tab || "task";
-      setPrefill(typeof d === "object" && d ? d.prefill : undefined);
-      setBackdate(!!(typeof d === "object" && d && d.backdate));
-      setTab(t);
-      setOpen(true);
-    };
     window.addEventListener("keydown", onKey);
-    window.addEventListener("cc:capture", onCapture);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("cc:capture", onCapture);
-    };
-  }, []);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, data, busy]);
 
   return (
     <>
@@ -93,28 +64,7 @@ export default function RunwayNav({
               )
             )}
           </div>
-          {mode === "work" && (
-          <nav aria-label="Primary" className="flex flex-wrap gap-0.5">
-            {NAV.map((n) => {
-              const on = n.match.some((m) => pathname.startsWith(m));
-              return (
-                <Link key={n.href} href={n.href} className={`seg inline-flex h-11 items-center ${on ? "seg-on" : ""}`}>
-                  {n.label}
-                </Link>
-              );
-            })}
-          </nav>
-          )}
-          <button
-            type="button"
-            onClick={() => {
-              setTab("task");
-              setPrefill(undefined);
-              setOpen(true);
-            }}
-            className="btn h-11 gap-2"
-            aria-label="Capture (Command K)"
-          >
+          <button type="button" onClick={open} disabled={busy} className="btn h-11 gap-2" aria-label="Add something (Command K)">
             <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
               <path d="M12 5v14M5 12h14" />
             </svg>
@@ -122,7 +72,7 @@ export default function RunwayNav({
           </button>
         </div>
       </header>
-      <QuickAdd open={open} tab={tab} prefill={prefill} backdate={backdate} onClose={close} people={people} categories={categories} projects={projects} spocs={spocs} />
+      {data && <CaptureOnly data={data} phone={false} onClose={close} />}
     </>
   );
 }

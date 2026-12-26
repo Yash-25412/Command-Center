@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-// Folded into the Runway layout; old links keep working.
+// Kept so old links and bookmarks still work.
 export default function Page() {
-  redirect("/dashboard?tab=team");
+  redirect("/team");
 }

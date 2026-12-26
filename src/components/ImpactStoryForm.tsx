@@ -1,16 +1,14 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { saveImpactStory } from "@/app/actions/reporting";
 import { istToday } from "@/lib/format";
 import { spocLabel, type Spoc } from "@/lib/reporting-shared";
 import type { ImpactStory } from "@/lib/reporting";
 
-// Add / edit an impact story (CA report, section 3). After saving, a new-story
-// form clears itself, the panel closes, and an ?edit= link is dropped.
-export default function ImpactStoryForm({ story, spocs, projects, people }: { story?: ImpactStory; spocs: Spoc[]; projects: { id: string; name: string }[]; people: { id: string; name: string }[] }) {
-  const router = useRouter();
+// Add / edit an impact story with every field the CA report has. (The one-line
+// impact on a task writes the same record.)
+export default function ImpactStoryForm({ story, spocs, projects, people, onDone }: { onDone: () => void; story?: ImpactStory; spocs: Spoc[]; projects: { id: string; name: string }[]; people: { id: string; name: string }[] }) {
   const formRef = useRef<HTMLFormElement>(null);
   const [saving, setSaving] = useState(false);
   const f = "field field-sm text-[13px]";
@@ -27,17 +25,7 @@ export default function ImpactStoryForm({ story, spocs, projects, people }: { st
         setSaving(true);
         await saveImpactStory(fd);
         setSaving(false);
-        // Done: clear a new-story form, close the panel, and drop ?edit= from the URL.
-        if (!story) formRef.current?.reset();
-        const det = formRef.current?.closest("details");
-        if (det) det.open = false;
-        const url = new URL(window.location.href);
-        if (url.searchParams.has("edit")) {
-          url.searchParams.delete("edit");
-          url.hash = "";
-          router.replace(url.pathname + url.search, { scroll: false });
-        }
-        router.refresh();
+        onDone();
       }}
       className="flex flex-col gap-2.5"
     >

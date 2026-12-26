@@ -1,57 +1,12 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
-import { revalidatePath } from "next/cache";
 import { istToday } from "@/lib/format";
 
-// Writes for CA reporting: the SPOC directory, member scope/SPOCs, task and
-// project reporting tags, and impact stories. Tables/columns come from
-// supabase/migration-reporting.sql; before it runs these writes fail quietly
-// (and return false where the caller shows a message).
+// Writes behind Report > Month: tagging many tasks at once, and the full
+// impact-story form. Everything else is saved through actions/cc.ts.
 
-function refresh(taskId?: string, projectId?: string) {
-  revalidatePath("/dashboard");
-  revalidatePath("/work");
-  revalidatePath("/today");
-  if (taskId) revalidatePath(`/task/${taskId}`);
-  if (projectId) revalidatePath(`/projects/${projectId}`);
-}
 const str = (fd: FormData, k: string) => String(fd.get(k) || "").trim();
-
-export async function addSpoc(formData: FormData) {
-  const name = str(formData, "name");
-  if (!name) return;
-  const supabase = createClient();
-  await supabase.from("spoc").insert({ name, function: str(formData, "function"), team: str(formData, "team") });
-  refresh();
-}
-
-export async function updateSpoc(formData: FormData) {
-  const id = str(formData, "spocId");
-  const name = str(formData, "name");
-  if (!id || !name) return;
-  const supabase = createClient();
-  await supabase.from("spoc").update({ name, function: str(formData, "function"), team: str(formData, "team") }).eq("id", id);
-  refresh();
-}
-
-export async function setSpocActive(formData: FormData) {
-  const supabase = createClient();
-  await supabase.from("spoc").update({ active: str(formData, "active") === "true" }).eq("id", str(formData, "spocId"));
-  refresh();
-}
-
-// Operating scope + usual SPOCs for one team member.
-export async function updatePersonReporting(formData: FormData) {
-  const personId = str(formData, "personId");
-  if (!personId) return;
-  const spocIds = formData.getAll("spocIds").map(String).filter(Boolean);
-  const supabase = createClient();
-  await supabase.from("person").update({ scope: str(formData, "scope") }).eq("id", personId);
-  await supabase.from("person_spoc").delete().eq("person_id", personId);
-  if (spocIds.length) await supabase.from("person_spoc").insert(spocIds.map((spoc_id) => ({ person_id: personId, spoc_id })));
-  refresh();
-}
 
 // Partial update of a task's reporting tags (from the task page, Capture or the tagging list).
 export async function setTaskReporting(input: {
@@ -69,7 +24,6 @@ export async function setTaskReporting(input: {
   if (!taskId || !Object.keys(patch).length) return true;
   const supabase = createClient();
   const { error } = await supabase.from("task").update(patch).eq("id", taskId);
-  refresh(taskId);
   return !error;
 }
 
@@ -86,7 +40,6 @@ export async function setTaskSpocs(taskId: string, spocIds: string[]): Promise<{
     const ins = await supabase.from("task_spoc").insert(ids.map((spoc_id) => ({ task_id: taskId, spoc_id })));
     multi = !ins.error;
   }
-  refresh(taskId);
   return { ok: !error, multi };
 }
 
@@ -131,19 +84,7 @@ export async function bulkSetReporting(input: {
       }
     }
   }
-  refresh();
   return { ok, count: ok ? ids.length : 0 };
-}
-
-export async function setProjectReporting(formData: FormData) {
-  const projectId = str(formData, "projectId");
-  if (!projectId) return;
-  const supabase = createClient();
-  await supabase
-    .from("project")
-    .update({ origin: str(formData, "origin") || null, spoc_id: str(formData, "spocId") || null })
-    .eq("id", projectId);
-  refresh(undefined, projectId);
 }
 
 const STORY_FIELDS = ["title", "insight", "suggested_action", "business_action", "metric", "before_value", "after_value", "delta", "post_analysis"] as const;
@@ -171,11 +112,9 @@ export async function saveImpactStory(formData: FormData) {
     if (!del.error && personIds.length)
       await supabase.from("impact_story_person").insert(personIds.map((person_id) => ({ story_id: storyId, person_id })));
   }
-  refresh();
 }
 
 export async function deleteImpactStory(formData: FormData) {
   const supabase = createClient();
   await supabase.from("impact_story").delete().eq("id", str(formData, "storyId"));
-  refresh();
 }

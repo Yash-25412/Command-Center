@@ -24,23 +24,31 @@ Environment variables (`.env.example`): `NEXT_PUBLIC_SUPABASE_URL`,
 3. `src/app/auth/callback/route.ts` exchanges the code for a session and redirects to `/`,
    which then redirects to `/today`.
 
-## Routes
+## How the work side is built
 
-| Route | File | Notes |
-|---|---|---|
-| `/today` | `src/app/(app)/today/page.tsx` | Cockpit. Data from `loadCockpit()`. |
-| `/work` | `src/app/(app)/work/page.tsx` → `WorkView.tsx` | List/board, filters (`?scope=all/me/team/flagged`, `?person=`, `?q=`, `?view=`). |
-| `/projects` | `src/app/(app)/projects/page.tsx` | Cards and the Ad Hoc card; create-project form. |
-| `/project/[id]` | `src/app/(app)/project/[id]/page.tsx` | `id === "adhoc"` renders the Ad Hoc view. |
-| `/task/[id]` | `src/app/(app)/task/[id]/page.tsx` | Full task detail (a page, not a panel yet). |
-| `/dashboard` | `src/app/(app)/dashboard/page.tsx` | `?tab=overview/review/journal/team`; `?kind=` for journal filtering. Tabs render `src/components/views/*View.tsx`. |
-| `/athlete` | `src/app/(app)/athlete/page.tsx` | Server-loads `athlete_state` and renders the client `HybridQuest`. |
-| `/mastery` | `src/app/(app)/mastery/page.tsx` | Server-loads `mastery_state` and renders the client `MasteryOS`. |
-| `/inbox`, `/waiting`, `/review`, `/journal`, `/people` | redirect stubs | Kept so old bookmarks still work. |
-| `/login`, `/auth/callback` | outside `(app)` | No shell. |
+`src/app/(app)/(work)/layout.tsx` loads **everything** once (`loadSnapshot`, `src/lib/cc/load.ts`) and
+renders one client component, `CommandCenter`. The pages under it (`today`, `tasks`, `inbox`,
+`projects`, `team`, `report`, `setup`) return `null`: they only give each tab an address. Changing tab
+is a `history.pushState`, so it never waits for the server.
 
-`src/app/(app)/layout.tsx` is the signed-in shell. It loads people, categories and projects
-for Capture and renders `RunwayNav` (the pill nav, Work · Life · Athlete switch and Capture modal).
+A change goes: **`ops.ts`** works out the table writes → `applyWrites` shows them at once → the same
+writes go to the **`save`** action in order. If a save fails, a message shows and the data is
+reloaded. Coming back to the window after 15 seconds also reloads.
+
+| File | What it holds |
+|---|---|
+| `src/lib/cc/model.ts` | Pure: raw tables → what a screen needs. Stages, the day a task needs you, runs, typed lines, day history, people's figures. |
+| `src/lib/cc/ops.ts` | Pure: every change as table writes, with its log line. **Put new rules here.** |
+| `src/lib/cc/load.ts`, `src/app/actions/cc.ts` | Reading (in pages of 1000) and saving. Both tolerate a migration that hasn't run. |
+| `src/components/cc/CommandCenter.tsx` | State, the card deck, and `vals()`: the values each view draws. |
+| `src/components/cc/views/*` | Markup only. `Cockpit`, `Tasks`, `TaskSheet`, `Panels`, `Projects`, `Team`, `Report`, `Setup`, `AddSheet`, `Shell` (bars and the task window), `Inputs`. |
+| `src/components/cc/cc.css` | Recipes (`c-pri`, `c-sec`, `c-gho`, `c-fld`, `c-sf`…) and behaviour, all under `.cc`. |
+
+`src/app/(app)/(modes)/` holds Life and Athlete with their own small bar (`RunwayNav`). Its + opens
+the same add form (`CaptureOnly`).
+
+Old addresses redirect: `/work` → `/tasks`, `/dashboard` → `/report`, `/task/[id]` → `/tasks?task=`,
+`/project/[id]` → `/projects?p=`, and `/waiting`, `/review`, `/journal`, `/people`.
 
 ## Data model (`supabase/schema.sql` + migrations)
 
@@ -70,52 +78,14 @@ for Capture and renders `RunwayNav` (the pill nav, Work · Life · Athlete switc
 `migration-recurring.sql`, `migration-athlete.sql`, `migration-review.sql`, `migration-reporting.sql`, `migration-task-spocs.sql`, `migration-impact-people.sql`, `migration-asneeded.sql`. One-off data inserts live in `supabase/seeds/` (not part of schema.sql).
 (`migration-life-mode.sql` is optional and unused.) All of them are idempotent.
 
-## Server-side libraries (`src/lib/`)
+## Other code
 
-| File | What it does |
-|---|---|
-| `supabase/server.ts`, `supabase/client.ts` | Supabase clients (server with cookies; browser). |
-| `types.ts` | Row types (`Task`, `Project`, `Person`, `Reminder`, …). |
-| `format.ts` | Dates (`istToday`, `istDate`, `addDaysISO`, `diffDaysISO`, `fmtDateWeekday`), labels, status metadata (`STATUS_META`), and the **quick-add parser** `parseQuickAdd(text, names)`. Safe to import on the client. |
-| `workspace.ts` | `loadWorkspace()` loads every task with assignees, project and category, and decorates each one: `isOpen`, `overdue`, `stale`, `noNextFlag`, `lastActivityDays`, `reasons`, `rank` (urgency). Almost every page starts here. |
-| `cockpit.ts` | The Runway engine. `loadCockpit()` returns carried tasks, the today list, follow-ups, attention, the next 5 days, reminder groups, captures, team pulse, cleared/streak/backlog. `loadMetrics()` returns dashboard metrics. `dayHistory()` and `streaks()` implement the day-cleared rule. `loadReminders()` returns `[]` if the table is missing. |
-| `projects.ts` | `loadProjects()` (cards and health), `loadProjectDetail(id)`, `loadAdhoc()`. |
-
-## Server actions (`src/app/actions/`)
-
-| File | Actions |
-|---|---|
-| `tasks.ts` | `quickAddTask` (parser), `quickAddStructured` (form; accepts `projectId`), `setTaskDone` (one-tap check), `changeStatus`, `followUp`, `resumeFromWaiting`, `setTaskFlag`, `clearTaskFlag`, `quickUpdate` (quick-edit popover), `updateTaskField`, `setTaskAssignees`, `addEntry` (journey), `addLink`, `addCapture`, `convertCapture`, `dismissCapture`, `deleteTask`. |
-| `recurring.ts` | `setRecurrence` (cadence on/off), `activateOccurrence`, `deliverOccurrence`. `setTaskDone` / `changeStatus` route Done and Recurring→Active through these for tasks with `recur_every`. Cadence maths (`stepRecurrence`, `nextRecurrence`) lives in `format.ts`. |
-| `reminders.ts` | `addReminder` (`when` = today/tomorrow/nextweek/YYYY-MM-DD; `link` = `p:<id>` / `u:<id>` / empty), `setReminderDone`, `snoozeReminder` (moves to tomorrow), `deleteReminder`. |
-| `projects.ts` | `createProject`, `updateProjectField`, `setTaskProject`, `addMilestone`, `toggleMilestone`. |
-| `people.ts` | Add, rename and set the role of people; remove or restore them. |
-| `mastery.ts` | `loadMasteryState`, `saveMasteryState`. |
-| `reporting.ts` | SPOC directory, member scope/SPOCs, `setTaskReporting` (returns false before the migration), `setProjectReporting`, impact stories. Report assembly is `src/lib/reporting.ts` (`loadReport`), vocabulary + FY helpers in `src/lib/reporting-shared.ts`. |
-| `review.ts` | `sendToReview`, `sendBackFromReview`, `chaseReview`: the Review hand-over (writes retry without the new columns if `migration-review.sql` hasn't run). `changeStatus` / `setTaskDone` also stamp `delivered_at` via `stampHandover`. |
-| `athlete.ts` | `loadAthleteState`, `saveAthleteState` (returns false on error, e.g. table missing). |
-
-Every action ends with `revalidatePath(...)` for each page that shows the changed data.
-
-## Client components
-
-- `RunwayNav.tsx`: pill nav, ⌘K listener, a `cc:capture` window event (`openCapture(tab)`),
-  and the `QuickAdd` modal.
-- `QuickAdd.tsx`: the Capture modal (Task typed/form, Reminder, Inbox).
-- `cockpit/CockpitItems.tsx`: `TaskCard`, `ReminderItem`, `ReminderComposer`, `Dock`.
-  These use instant local state, then the server action.
-- `WorkView.tsx`, `TaskRow.tsx`, `QuickEdit.tsx`: the All work list and board, and the
-  quick-edit popover.
-- Task-detail editors: `StatusPicker`, `NextActionEditor`, `JourneyComposer`,
-  `TaskFlagPanel`, `TaskAssignees`, `ProjectPicker`, `TaskFieldSelect`, `TaskFieldDate`,
-  `DeleteTaskButton`.
-- `life/mastery/MasteryOS.tsx`: all of Life Mastery (store, debounced Supabase save, tools,
-  log modal, week view).
-- `BackButton.tsx`: `NavTracker` (session trail, mounted in the app shell inside Suspense) and `BackButton` (router.back() to the previous in-app page, else a fallback). Use it for any detail page's back link instead of a hard-coded href.
-- `ReportingFields.tsx` (task reporting pickers), `ReportExport.tsx` (Excel via the `xlsx` package, loaded on demand; Word as HTML), `views/ReportView.tsx` (Dashboard → CA report).
-- `ReviewDialog.tsx`: the popup for moving into Review (reviewer, delivered on, chase date) and out of it with changes (new due date); used by `StatusPicker`, the board drag and `ChangesRequestedButton`.
-- `athlete/HybridQuest.tsx` + `athlete/questData.ts`: Athlete mode (seven tabs; plan content
-  and the `mission()` / `stepsFor()` logic in the data file).
+- `src/lib/reporting.ts`, `reporting-shared.ts`: the CA report (server) and its shared vocabulary.
+  `src/lib/workspace.ts` is now only used by it. `src/components/cc/exportReport.ts` makes the files.
+- `src/app/actions/reporting.ts`: tagging many tasks, and the full impact-story form
+  (`BulkTagger`, `ReportingFields`, `ImpactStoryForm`).
+- `src/lib/format.ts`: India-time dates and the repeat calendar.
+- `src/app/actions/mastery.ts`, `athlete.ts`: Life and Athlete storage.
 
 ## Styling
 

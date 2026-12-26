@@ -21,16 +21,18 @@ pearl accent, scarlet reserved for overdue (carried) items, and days laid out le
 
 | Area | Route | What it's for |
 |---|---|---|
-| **Cockpit** | `/today` | The daily view, scrolling left to right: **the Vault** (tasks carried forward from earlier days, pulsing red until cleared), **Today** (tasks due, follow-ups), then the **next five days**. Below that: Needs attention, **Reminders**, Inbox, Team pulse. A dock at the bottom shows the day-cleared ring and the streak. |
-| **All work** | `/work` | Every task. List (grouped by status) or Board (drag between statuses). Filters: All / Me / Team / Flagged / per person, and search. |
-| **Projects** | `/projects`, `/project/[id]` | Project cards with health, progress, milestones, decisions and a merged journey. **Ad Hoc** (`/project/adhoc`) is the default home for tasks without a project. |
-| **Task** | `/task/[id]` | Next action, waiting/blocked details, follow-up/update flags, links, the Journey (updates, meetings, decisions with reasons), assignees, status. |
-| **Dashboard** | `/dashboard` | Live metrics (streak, velocity, on-time rate, overdue rate, cycle time, days-cleared heatmap, backlog age, project completion) plus **Weekly review**, **Journal**, **Team** (incl. the SPOC directory) and **CA report** tabs. |
+| **Cockpit** | `/today` | The daily view, as a deck of cards you swipe left to right: **the Vault** (carried over), **Today**, the next five working days, then Later. Below: Reminders, Inbox and Waiting on. Two floating bars: tabs at the top, today's count and quick add at the bottom. |
+| **Tasks** | `/tasks` | A list on the left (Today, Week or By status, with one find box) and the picked task on the right: **Before**, **What happened**, **After**. |
+| **Inbox** | `/inbox` | The same reminders and notes, with more room. |
+| **Projects** | `/projects` | A card per project, its milestones, then open tasks, what it has changed, latest updates and decisions. **Ad hoc** holds tasks without a project. |
+| **Team** | `/team` | A card per person: open, on time, days each, share of time waiting. Then what they're on, where the days go, and what changed because of them. |
+| **Report** | `/report` | **Month** is the CA report (six sections, Brief or Detailed, Excel / Word / PDF, tag many at once), **Week** the review, **Log** every update by day. |
+| **Setup** | `/setup` | Team, consumers (SPOCs), projects and milestones, sign out. |
 | **Athlete · Hybrid Athlete Quest** | `/athlete` | The 2026–27 training season (race block to the 24 Jan 2027 half marathon, then foundation, power and lean-mass blocks). Seven tabs: Today's mission with ticks, XP, levels, trophies, a shin check and daily must-dos; Protocols; Season map; Why it works; Guardrails; Fuel (food log against a daily target); Boss tests. |
 | **Life · Mastery** | `/mastery` | Four phased skill programmes with phase gates, session logging, a body-status check, a weekly schedule and one compact practice tool per skill. |
-| **Capture** | `⌘K` / `Ctrl+K` anywhere | Add a task (natural language or form), a dated reminder, or an inbox note. |
+| **Capture** | `⌘K` / `Ctrl+K` anywhere | Add a task (one typed line, or more options), a dated reminder, or an inbox note. |
 
-Old routes (`/inbox`, `/waiting`, `/review`, `/journal`, `/people`) redirect to their new homes.
+Old routes (`/work`, `/dashboard`, `/task/[id]`, `/project/[id]`, `/waiting`, `/review`, `/journal`, `/people`) redirect to their new homes.
 
 ## Run it locally
 

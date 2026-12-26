@@ -36,7 +36,16 @@ and DM Mono (`font-mono`) for numbers, dates and eyebrow labels.
 
 **Radius:** day columns 26px · panels 22–24px · cards 14–16px · pills and buttons 999px.
 
-## Component classes (`globals.css`)
+## The work screens (`src/components/cc/cc.css`)
+
+Same colours, own recipes, all under `.cc`: `c-h1` `c-h2` `c-h3` `c-m` (small text) `c-num` ·
+`c-pri` `c-sec` `c-gho` (buttons, 44px) · `c-fld` (inputs) · `c-seg` + `c-si` (segmented control) ·
+`c-sf` (panel, 22px) · `tb` (table) · `hv` (row hover). Layout is inline style in the views. Rules from
+Yash: premium, clean and professional; no noisy background, no animation without a job; equal-height
+boxes that scroll inside instead of long columns; no blank areas; floating bars blur what passes
+behind them. Amber = waiting or late work, teal = impact, scarlet = carried over or blocked.
+
+## Component classes (`globals.css`, used by Life and Athlete)
 
 | Class | What it is |
 |---|---|
@@ -61,7 +70,7 @@ and DM Mono (`font-mono`) for numbers, dates and eyebrow labels.
   left, mono meta on the right) → content.
 - **Day column:** `glass w-[260px] min-h-[520px] rounded-[26px] p-5`: an eyebrow weekday,
   then a 46px light date.
-- **Instant toggles:** flip local state first, then call the server action (see `useLocal`).
+- **Instant toggles:** flip local state first, then save (`this.do(...)` in `CommandCenter`).
 - **Rings:** SVG with `r=34`, `stroke-dasharray = (2πr·p) (2πr)`, rotated −90°.
 - **Empty states** use one calm line in `ink3` ("Open runway", "Inbox zero…"), never an
   illustration.

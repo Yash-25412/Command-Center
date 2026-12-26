@@ -11,16 +11,16 @@ read whichever of `docs/` applies to your task.
   plus a Life Mastery side for skill practice and an Athlete side (Hybrid Athlete Quest,
   a dated training season). See `README.md` for the screen map and
   `docs/PRODUCT.md` for every concept.
-- **Stack:** Next.js 14 App Router with **server components + server actions** (no API
-  routes, no client data layer), React 18, TypeScript, Tailwind 3, Supabase
+- **Stack:** Next.js 14 App Router; the work side is one client component fed by a server
+  snapshot, writes go through server actions (no API routes), React 18, TypeScript, Tailwind 3, Supabase
   (Postgres + email magic-link auth), deployed on Vercel.
 - **Where things are:**
-  - `src/app/(app)/*`: every signed-in page (shared shell in `src/app/(app)/layout.tsx`)
-  - `src/app/actions/*`: all writes (server actions)
-  - `src/lib/workspace.ts`: loads every task and decorates it (overdue, stale, urgency rank)
-  - `src/lib/cockpit.ts`: the Cockpit and Dashboard engine (carried items, reminders,
-    day-cleared history, streaks, metrics)
-  - `src/components/RunwayNav.tsx`: top navigation and Capture (⌘K)
+  - `src/app/(app)/(work)/`: the work side. Its layout loads all data and renders
+    `src/components/cc/CommandCenter.tsx`, which draws every tab (read `docs/ARCHITECTURE.md` →
+    *How the work side is built* first)
+  - `src/lib/cc/model.ts`: what the data means (stages, days, runs, figures); `src/lib/cc/ops.ts`:
+    every change, as table writes; `src/app/actions/cc.ts`: loads and saves
+  - `src/app/(app)/(modes)/`: Life and Athlete, with their own bar (`src/components/RunwayNav.tsx`)
   - `src/components/life/mastery/MasteryOS.tsx`: all of Life Mastery (client component)
   - `src/components/athlete/`: Athlete mode (`HybridQuest.tsx` UI, `questData.ts` plan + logic)
   - `supabase/`: `schema.sql` (fresh install) plus `migration-*.sql` (incremental changes)
@@ -44,7 +44,7 @@ read whichever of `docs/` applies to your task.
    idempotent: `if not exists`, `drop policy if exists`) **and** append the same DDL to
    `supabase/schema.sql`. Agents can't run SQL against Yash's Supabase, so tell him exactly
    which file to paste into the SQL Editor. Make the app tolerate the migration not having
-   run yet (see `loadReminders()` in `src/lib/cockpit.ts`: a query error becomes an empty
+   run yet (see `all()` in `src/lib/cc/load.ts`: a missing table becomes an empty
    list).
 4. **Don't regress existing features.** The redesign folded nine old screens into four,
    but every feature was kept: statuses, flags, follow-ups, waiting/blocked, journey,
@@ -65,39 +65,35 @@ read whichever of `docs/` applies to your task.
   `addDaysISO()` and `diffDaysISO()` from `src/lib/format.ts`; never use
   `new Date().toISOString().slice(0,10)` for "today" on the server. (Life Mastery runs on
   the client and uses local time.)
-- **Carried** = still open and dated before today. Carried tasks live in the Vault; carried
-  reminders sit at the top of the Reminders card in red. They pulse until cleared. Scarlet
-  is reserved for this; don't use it for anything else.
-- **Reminders appear only in the Reminders card on the Cockpit** (carried, today, next 7
-  days), never in the Vault, Today or day columns. Yash asked for this explicitly.
+- **Carried** = still open and dated before today. It lives in the Vault. Scarlet is for this
+  (and Blocked and delete); don't use it for anything else.
+- **Reminders appear only in the Reminders card and the Inbox tab**, never on day cards. Yash asked
+  for this explicitly.
+- **Stage, not status.** Use `stageOf()`; On hold is stored as a waiting task (see `docs/PRODUCT.md`
+  → *Stages*). Every change goes through a function in `ops.ts`, which also writes the log line.
 - **Day cleared** = nothing dated on or before that day was left open at the end of it
   (tasks + reminders; today also counts follow-ups that are due). Days with nothing due
   count as cleared. **Streak** = consecutive cleared days; today only counts once it's
   cleared, so a day still in progress never breaks the streak.
 - **Ad Hoc** isn't a database row. It's `task.project_id is null`. Anything created without
   a project lands there.
-- **Recurring tasks don't sit in Done.** Finishing one delivers the occurrence and moves
-  `due_date` forward (`deliverOccurrence`). Any new code path that marks a task done must
-  go through `setTaskDone` / `changeStatus`, not a raw update.
+- **Repeating tasks don't sit in Done.** Finishing one records a run and moves `due_date` on
+  (`runDone`). Done with `recur_every` kept = the series has ended.
 - **Review = delivered.** A task in Review was handed over on `delivered_at`: it's never
   overdue or carried, and on-time / breach / TAT use the delivery date, not approval.
-  Moving into or out of Review goes through `ReviewDialog` (reviewer + chase date in;
-  new due date out); don't bypass it in new UI.
 - **Financial year = April to March** (CA report). Use `fyStartOf` / `fyRange` / `fyLabel`
   from `src/lib/reporting-shared.ts`. A task's report type is `effectiveWorkType()` (explicit
   tag, else derived); don't re-derive it elsewhere.
-- **"As needed" recurrence** (`recur_every = 'asneeded'`): no schedule. Between runs the task
-  parks in Recurring with `due_date = null`; a run starts via `activateOccurrence(taskId,
-  "recurring", due)`. Never loop `stepRecurrence` on it (it returns its input).
-- **Ending a recurring series** = status Done with `recur_every` kept (`endSeries`); don't
-  mark a recurring task Done through `changeStatus` to stop it, that delivers and rolls it.
-- **Detail pages use `BackButton`** (click-journey back via `NavTracker`), never a
-  hard-coded back href.
+- **"When asked" repeats** (`recur_every = 'asneeded'`): no schedule, `due_date = null` between runs.
+  Never loop `stepRecurrence` on it (it returns its input).
 - **Single user.** `person` rows are the team Yash tracks, not users. Only emails in
   `ALLOWED_EMAILS` can sign in.
 
 ## 4. Environment gotchas (learned the hard way)
 
+- **Test before pushing when you can.** Worked on 26 Dec 2026: `npm install`, `next build`, then the
+  app against a local copy: Postgres 16 with `schema.sql` + `migration-task-flags.sql`, PostgREST from
+  its GitHub release, and a tiny proxy that answers `/auth/v1/user` and passes `/rest/v1` on.
 - **Sandboxed sessions may have no npm registry access**, so `npm install` / `next build`
   can fail locally. Fall back to a syntax check of the files you changed:
   ```bash
@@ -114,7 +110,7 @@ read whichever of `docs/` applies to your task.
   sandbox (the deployment pages need Yash's login). If the changed files type-check cleanly,
   push one empty commit to retry before hunting for a bug; it went green that way on 13 Dec.
 - **React 18 types:** don't use `useOptimistic` or other canary-only hooks. Use local
-  state and a `useEffect` re-sync (see `useLocal` in `src/components/cockpit/CockpitItems.tsx`).
+  state and a `useEffect` re-sync.
   Never pass an `async` function to `startTransition`; call the action inside a
   `() => { … }` block. Form `action={async (fd) => …}` is fine.
 - **Tailwind + CSS-variable colours:** colours like `accent`, `red` and `ink` are
@@ -141,11 +137,9 @@ file to run and what to fix up afterwards. Map people by name (`lower(name) like
 
 | You want to… | Copy this |
 |---|---|
-| Add a page | `src/app/(app)/<route>/page.tsx` as an async server component with `export const dynamic = "force-dynamic"`; data via `loadWorkspace()` / `loadCockpit()`; header = `eyebrow` + light `h1` (see `/projects`). Add it to `NAV` in `RunwayNav.tsx` only if it's a top-level destination. |
-| Add a write | Server action in `src/app/actions/<area>.ts` (`"use server"`), then `revalidatePath` every page that shows the data (`/today`, `/work`, `/dashboard`, `/task/[id]`, …). |
-| Add an instant-feeling toggle | Client component plus local state and an action call, like `TaskCard` / `ReminderItem` in `CockpitItems.tsx`. |
-| Add a metric | Compute it in `loadMetrics()` (`src/lib/cockpit.ts`) from real history, never fake data, and render it as a `Tile` or a `glass` section in `/dashboard`. |
-| Open Capture from code | `openCapture("task" | "reminder" | "inbox")` from `RunwayNav.tsx` (client only). |
+| Add something to a work screen | Work out the value in `vals()` / `sheetVals()` / `teamVals()`… (`CommandCenter.tsx`), draw it in `cc/views/*`. A new tab also needs a line in `PATHS` and an empty page under `(work)/`. |
+| Add a change | A function in `src/lib/cc/ops.ts` returning table writes (with its `entry` line), called with `this.do(...)`. Nothing to revalidate. |
+| Add a figure | A pure function in `src/lib/cc/model.ts`, from real history, never fake data. |
 | Change Athlete mode | Plan content and day logic are in `src/components/athlete/questData.ts`, ported from the "Hybrid Athlete Quest" artifact (https://claude.ai/artifact/28mXaG5ZZtU1YcfvsTQssn); the UI is `HybridQuest.tsx`. Progress is one JSON row in `athlete_state` (`{ log, tests, food, custom }`: day ticks, shin and must-dos, boss tests, the Fuel food log in decimal servings, custom foods), so keep old keys readable. To sync an updated artifact: read it with the artifacts tool, pull the `<script>` out, diff it against the last version, port data with a script rather than retyping, and check parity by running the artifact's `mission` / `stepsFor` / `fTotals` and the compiled `questData.ts` side by side in node over every season day. Last synced 13 Dec 2026 (Fuel tab); the gram / fractional-serving logging is an app-only addition, so keep it when re-syncing. It's separate from Life Mastery on purpose; don't merge them unless Yash asks. |
 | Change Life Mastery | Everything is in `MasteryOS.tsx`. Programme content is JSON in `src/components/life/mastery/data/`. The physical programmes are authored in Yash's "Handstand, Flag & Marathon" artifact (https://claude.ai/artifact/ThjzgFfpghPgTkpzVdP4Fw): its `<script id="seed" type="application/json">` has the same schema as `physical.json`, so syncing means extracting it and replacing the file (keep it one line). Piano content (`piano.json`) comes from Yash's "Piano Mastery Curriculum" artifact (https://claude.ai/artifact/ASydZ2SmWyztKrofF8wRjH); its JSON export lacks the beginner layer (plain words / feel / sound / watch per theory idea and drill, glossary), which lives only in the page's HTML, and its sound examples are the `DEMOS` object in its script (mirrored in `data/piano-demos.json`). The store shape is persisted as one JSON row in `mastery_state`, so keep old keys readable. |
 

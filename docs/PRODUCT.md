@@ -29,203 +29,100 @@ journey). A reminder is a one-line nudge to *Yash* on a date, with no lifecycle 
 done or not done. Daily rituals (workout, piano) were deliberately **not** made reminders;
 practice lives in Life Mastery.
 
-## Task lifecycle
+## A task: before, what happened, after
 
-- **Statuses:** Planned → Active → Waiting / Blocked → Review → Done (or Cancelled), plus
-  **Recurring** (below). Every change is written to the journey automatically. Done stamps
-  `completed_at`; un-ticking returns the task to Active.
-- **Title** can be edited in place on the task page (click it) or from the quick-edit popover.
-- **Recurring tasks:** a task can repeat daily, weekdays, weekly, fortnightly or monthly
-  (task page sidebar → Repeats). Between occurrences it sits in **Recurring** with
-  `due_date` = the next occurrence, so it shows up on the Cockpit on that day like any
-  dated task. **Start this occurrence** (or dragging it to Active) records `activated_at`;
-  finishing it (tick or Done) records `delivered_at`, moves `due_date` to the next
-  occurrence (missed ones don't stack) and returns it to Recurring. Each occurrence's
-  due / activated / delivered / turnaround / on-time is listed on the task page
-  (`task_occurrence`). Recurring tasks never go stale.
-- **Next action:** one line saying what happens next. An Active task without one is
-  flagged "No next action".
-- **Review = delivered.** Moving a task into Review (status picker or board drag) opens a
-  popup: *reviewed by* (free text), *delivered on* (default today) and a *chase reviewer
-  on* date (default +2 days). It stamps `delivered_at` and `review_with`; the chase date
-  reuses `follow_up_on`. While in Review the deadline clock is stopped: the task is off the
-  runway (no Vault, Today or day columns), never overdue, carried or stale, and doesn't
-  block the day-cleared streak. It shows "Delivered <date>" as its due label, sits in
-  *Needs attention* as "With <reviewer>" (teal), and on the chase date appears in
-  Follow-ups with **Chased · +2d**, **Approved · done** and **Changes requested**.
-  - **Approved** (Review → Done) closes it normally; the delivery date is kept, so
-    on-time / breach are judged on delivery, not approval. Recurring tasks roll forward,
-    with the occurrence's `delivered_at` = the review hand-over.
-  - **Changes requested** (Review → any status except Done) asks for the **new due date**
-    (and an optional note), logs "Changes requested by …, new due date …" in the journey,
-    and the earlier delivery stands. Re-delivering later overwrites `delivered_at`.
-  - Done straight from any other status also stamps `delivered_at` (= completion).
-- **Waiting:** who you're waiting on, since when, and a follow-up date. *Followed up* pushes
-  the follow-up date out 2 days; *Got it, resume* moves the task back to Active.
-- **Flags:** "Follow-up required" or "Update required", each with a date and a note. They
-  work on any open task, whatever its status.
-- **Signals** (`src/lib/workspace.ts`): **overdue** = open and past its due date;
-  **stale** = no activity for 3+ days (high priority) or 7+ days (other priorities),
-  excluding Planned; **no next action**. Together these drive the urgency rank and
-  *Needs attention*.
+The revamp of 26 Dec 2026 ("v2") is built on one idea: every task says **what problem it
+solves** (Before) and **what is different now** (After), with every update in between.
 
-## The Cockpit (`/today`)
+- **Before** = `task.description`, one line, edited in place.
+- **What happened** = the entries, newest first, with one input line. It reads what's typed
+  (`readUpdate` in `src/lib/cc/model.ts`): "Sent to Nitin, chase Mon" sets Waiting and the chase
+  date, "Blocked, no access" sets Blocked, "Decided to…" saves a decision, "Due Fri" moves the
+  due date, "Done" finishes. What it understood is shown before saving.
+- **After** = the task's **impact story** (`impact_story` with `task_id`): the sentence is `delta`,
+  the optional from/to are `before_value` / `after_value`, Before is copied to `insight`. So the CA
+  report gets it with no second form. Asked once, when a task is marked done, or two weeks later
+  with *Too early* (`task.focus_on` on a done task = the day to ask "Did it work?").
 
-The daily view. Days scroll left to right ("the runway"):
+### Stages
 
-1. **The Vault:** tasks *carried forward*, meaning still open with a due date before
-   today. They pulse scarlet until cleared. Ticked items stay visible (struck through) for
-   the rest of the day, which makes clearing them feel rewarding.
-2. **Today:** tasks due today (plus any with `focus_on` = today), and **follow-ups due**
-   (flags whose date has arrived, and waiting tasks whose follow-up date has arrived), with
-   their one-tap actions. There's a ring showing due items cleared.
-3. **Next five days:** tasks only, by due date.
-4. Below the runway:
-   - **Needs attention:** blocked, stale or no-next-action tasks not already shown above,
-     ranked by urgency.
-   - **Reminders:** the **only** place reminders appear: the composer, then carried (red),
-     today and the next 7 days. Hover a reminder to snooze it one day (+1d) or delete it.
-     *(Decision: Yash didn't want reminders mixed into the task columns.)*
-   - **Inbox:** captures, each with *Make task* or *Dismiss*.
-   - **Team pulse:** open, late, blocked and waiting counts per person; links to their
-     filtered work.
-5. **Dock:** the day-cleared ring, + Reminder / + Task / + Inbox, and the streak.
+| Stage | In the database | Notes |
+|---|---|---|
+| Not started | `planned`, or `recurring` between runs | |
+| In progress | `active` | |
+| In review | `review` + `delivered_at`, `review_with` | Counts as delivered: the clock stops. `review_with = 'You'` means it's waiting for Yash and shows on Today. With someone else, `follow_up_on` is the chase date. |
+| Done | `done` | |
+| Waiting | `waiting` + `waiting_on` | |
+| Blocked | `blocked` + `flag_note` (why) | |
+| On hold | `waiting` with `waiting_on = '(on hold)'` + `flag_note` | No status of its own, so no migration was needed. Use `stageOf()`, never the raw status. |
+| Dropped | `cancelled` + `flag_note` | Keeps its history. |
 
-### Day cleared and the streak
+Each held stage asks who or why, and when to look again (`follow_up_on`). On that day the task is
+back on Today as *Chase*; it is not "late". Changes needed asks for a new due date and the first
+delivery date stays on record. Every move is logged in one line.
 
-- **Day cleared:** at the end of the day, nothing dated on or before it was left open
-  (tasks and reminders). For *today*, follow-ups that are due also have to be handled.
-  A day with nothing due counts as cleared.
-- **Streak:** consecutive cleared days, computed from real history (`completed_at`,
-  `done_at`, `created_at`) in **IST**. Today is added only once it's cleared, so an
-  unfinished morning never shows a broken streak. The best streak is taken over the last
-  120 days.
-- **Rollover is automatic:** nothing moves in the database. "Carried" is computed by
-  comparing dates to today.
+### Repeating tasks
 
-## Navigation
+A repeating task keeps one row and one `task_occurrence` per run. Ticking it (or *Log this run*)
+records the run and moves `due_date` to the next date on or after today; missed ones don't stack.
+The run strip on the task shows on time, late, not logged and due. **Log past deliveries** lists
+every period not logged from a chosen date, each with its real dates, and can end the series.
+*When asked* tasks have no schedule. Daily tasks aren't listed on future day cards, only counted.
 
-**Back to …** on task and project pages follows your click journey: it returns to the page you
-came from (Cockpit, All work, a project, a Dashboard tab…) with `router.back()`, so that page
-comes back as you left it. A session trail kept by `NavTracker` (in the app shell) supplies the
-label. Opened fresh (new tab, external link), it falls back to All work / Projects. All work
-keeps List/Board in the URL (`?view=board`) so returning restores the view.
+## The Cockpit
 
-## Capture (⌘K)
+- **Vault**: open and dated before today, scarlet. **Today**: due today, to chase, to review, "Did it
+  work?", and what was cleared today (ticked). Then the next five working days (a weekend day only
+  if something is on it) and **Later** (everything after, and tasks without a date).
+- Cards keep a fixed size and scroll inside. Drag, wheel, arrow keys, the arrows or the day strip
+  move the deck.
+- **Reminders** live only in the Reminders card and the Inbox tab, never on day cards.
+- **Waiting on**: everything with someone else or blocked, by chase date.
+- **Day cleared** = nothing dated on or before that day was left open (tasks and reminders). A task
+  held by someone else doesn't count against a day while it's held. **Streak** = consecutive cleared
+  days, from 120 days of history; today only adds once it's cleared.
 
-One door for everything that comes in:
+## Tasks
 
-- **Task, typed:** `Rahul: reconcile March revenue by fri #revenue !high` sets the person,
-  due weekday (`today`, `tomorrow`, `mon`…`sun`), category and priority. A live preview
-  shows how it was parsed. Every part is optional.
-- **Task, form:** title, several assignees, project (defaults to Ad Hoc), category,
-  priority, due date.
-- **Done on / Delivered dates:** a Done task's sidebar shows **Done on** (editable); changing it
-  sets `completed_at` and, unless the task went through Review on another day, `delivered_at`.
-  A task in Review (or delivered on a different day) also shows **Delivered**. Use these for
-  work ticked later than it was actually finished, so on-time / breach / TAT stay right.
-- **Past deliveries of a recurring task:** on the task page, Occurrences → **Log past
-  deliveries**. Pick the first due date to record; every period from there up to the current
-  due date is listed (already-logged ones skipped). Set each one's delivered-on date (defaults
-  to the due date = on time) and optional started-on date, untick any that didn't happen, and
-  save. They become delivered occurrences with real dates (Team TAT/breaches and the CA
-  report's delivered count use them); the task's next due date doesn't change. Each
-  occurrence row has × to delete one logged by mistake.
-  A **Last due date** limits the range, and **"It stopped after the last run here: end the
-  series"** closes the task as Done on its last delivery (cadence and history stay in reports).
-- **As needed** (repeat option, `recur_every = 'asneeded'`, `migration-asneeded.sql`): the same
-  task comes back whenever it's requested, with no schedule. Between runs it parks in Recurring
-  with **no due date** (never carried or overdue). The Repeats panel offers **New request · start**
-  with that run's due date; finishing it logs the run and parks it again. **Log past runs** adds
-  past runs one by one (requested/due date optional, delivered on, started on). The CA report
-  lists these under an *As needed* frequency with their runs this FY.
-- **Ending / resuming a series:** the Repeats panel has *It has stopped: end the series*
-  (Done on the last logged delivery; ticking Done would instead roll to the next date) and, once
-  ended, *Resume series* (back to Recurring with the next due date on or after today).
-- **Missed task (backdating):** *Happened earlier? Log it with past dates* in the form (or
-  **Log a missed task** on All work, which opens it ready) adds *Assigned on* (becomes
-  `created_at`) and where it stands: **Done** on a date (`completed_at` and `delivered_at`),
-  **In review** since a date with the reviewer (`delivered_at`, `review_with`, chase in
-  2 days) or **Still open** (Active). Dates can't be in the future or before the assigned
-  date. The journey logs "Logged later: …". TAT, on-time, breaches and day-cleared history
-  use these dates, so a late backfill can change past days' cleared state.
-- **Reminder:** text, with when (Today / Tomorrow / Next Mon / pick a date) and an optional
-  project or person link.
-- **Inbox:** free text.
-- **Inbox → task:** *Make task* on an inbox note opens this form pre-filled from the note
-  (title, due, priority and person parsed from it; the original note as Context). The note
-  is removed only when the task is created.
+The list stays on the left whatever is picked. *By status* shows eight counts; picking one lists it
+in the same place (it must not turn into a page of its own: Yash rejected that). Lists show 30 and
+then a button.
 
-## All work (`/work`)
+## Team: how the numbers are worked out
 
-The **List** view groups tasks by status (each group shows 8, then "+N more"), with a pencil
-quick-edit on each row (title, due date, flag, one-line update that also becomes the next
-action). The **Board** view has one column per status (Recurring included); each column
-shows 5 cards and a "+N more" button that opens just that column, and Done is sorted
-most-recent first. Drag a card to change its status; the move is logged. Filters:
-All / Me / Team / Flagged / a single person, plus search.
+Last 12 weeks, from `personStats` / `finishedWork` in `src/lib/cc/model.ts`:
 
-## Projects
+- **On time** = on time ÷ finished *with a due date*. Tasks without one are left out, and the screen
+  says how many.
+- **Days each (TAT)** = asked for → delivered; for a run, started → delivered. Review time is separate.
+- **Where the days go** = the same span split by stage (before it's started / being worked on /
+  waiting or blocked), from the logged stage changes. Tasks with no stages logged are left out.
+- The deadline is judged against the *current* due date. Every change of due date is logged with the
+  old one, so judging against the first date later is possible (offered to Yash, not decided).
 
-- **Card:** health, objective, progress ring, open/overdue/blocked/stale counts, next
-  milestone, last update. Ad Hoc is always the first card, drawn with a dashed border.
-- **Health** (`src/lib/projects.ts`):
-  - **Red / Blocked:** any task is blocked, or a milestone date has passed unfinished.
-  - **Amber / Needs attention:** something is overdue, stale or missing a next action.
-  - **Green / On track:** otherwise.
-- **Detail:** objective, where we are (the latest update), Done / Happening /
-  Blocked·Waiting·Next columns, milestones, a decisions log and a merged journey.
+## Report
 
-## Dashboard (`/dashboard`)
+- **Month**: the CA report for a financial year (April to March) and a month, from `loadReport`
+  (`src/lib/reporting.ts`): impact stories, members, activity by cadence, ad hoc, projects we started,
+  tasks and automation. *Brief* is derived from *Detailed* (`briefSections`), so they always agree.
+  Impact stories can also be added or edited here with every field. **Tag many at once** fills work
+  type, effort and consumers for many tasks.
+- **Week**: five numbers, done / late / held / due next, finished each week, days cleared.
+- **Log**: every update by day, by person, or decisions only, with find.
+- **Work type** is derived unless set: repeating → deliverable, no project → ad hoc, a project we
+  started → proactive, else project work (`effectiveWorkType`).
 
-- **Overview** (all computed from real data; never hard-code numbers):
-  - streak and best streak
-  - closed this week vs last week
-  - on-time rate over 30 days (done on or before the due date)
-  - items carried now
-  - average cycle time over 30 days (created → done)
-  - 14-day velocity (closed vs created)
-  - 12-week overdue rate
-  - 12-week days-cleared heatmap
-  - age of carried items
-  - completion per project
-- **Weekly review:** completed, blocked, waiting, overdue and stale tasks, and what's due
-  next week.
-- **Journal:** every update, meeting and decision, grouped by day, filterable by type.
-- **Team (performance):** a comparison table of everyone (open, overdue now, finished,
-  on-time %, breaches, average TAT, projects) for 30 / 90 days / all time. Selecting a
-  person shows their KPI tiles, a 12-week finished-vs-breached chart, the projects they're
-  in, every finished task (due, delivered, TAT, review time, on time or N days late,
-  recurring deliveries included) and their open work by urgency. **Delivered** = handed
-  over (moved to Review, else marked Done). **TAT** = created → delivered for tasks,
-  activated → delivered for recurring occurrences. **Review time** = delivered → approved,
-  with its own KPI tile (average, number reviewed, number in review now). **Breach** =
-  delivered after its due date. Team management (add, rename, set role, remove or restore) sits below,
-  with each member's **operating scope and usual SPOCs**, then the **SPOC directory**
-  (business / data consumers: name, function, team; retire instead of delete).
-- **CA report** (`?tab=report&fy=2026&month=2026-12`): the Central Analytics team report for a
-  financial year (**April–March**) and a month, in six sections: member-wise details (role,
-  scope, SPOCs, deliverables, projects, ad-hoc count, delivered, on-time %); activity
-  breakdown by cadence (Daily · Weekly · Monthly · Quarterly · Half-yearly & annual, with
-  owner, consumer/SPOC, manual/automated effort, deliveries this FY); impact stories (last
-  and current FY); ad-hoc activities this FY (purpose = first line of the description);
-  proactive projects (projects marked Proactive, plus tasks tagged Proactive); and tasks &
-  automation delivered in the month (hours saved/month). Downloads in two depths: **Brief** (the six
-  sections crisp: fewer columns, shortened text, SPOC names only, with a one-line summary;
-  Excel on a single sheet, or PDF) and **Detailed** (every field word for word: Excel with one
-  sheet per section, Word, or PDF). PDF opens a print-ready page; choose *Save as PDF*.
-  The brief is derived from the detailed sections (`briefSections()` in
-  `src/lib/reporting-shared.ts`), so the two always agree. A **Data readiness** strip counts tagged work and
-  opens **Tag & backfill**: filter this FY's tasks (missing tags / all, project, owner, work type, title search), tick rows or *select all shown*, and apply work type, effort and SPOCs (add to or replace existing) to all of them in one go; each row also keeps its own pickers. Impact stories
-  (insight → suggested action → business action and date → metric before/after/delta →
-  post-execution analysis, SPOC, linked project, **CA team credited**) are added and edited under section 3; credited stories also appear against each member in section 1.
-- **Reporting tags** (task page sidebar, Capture's collapsed Reporting row, the tagging list):
-  **work type** (Deliverable, Ad-hoc request, Proactive, Automation, Project work; left on
-  *Auto* it's derived: recurring → deliverable, no project → ad-hoc, proactive project →
-  proactive, else project work), **consumers/SPOCs** (several allowed; the first picked is the primary, shown highlighted; for work used across the organisation, add an "Org-wide" entry to the directory), **effort** (manual, semi-automated,
-  automated) and, for automation, **hours saved per month**. Projects get **origin**
-  (proactive / requested) and a **function/SPOC** under the objective. Recurring tasks can
-  now repeat **quarterly, half-yearly and annually**.
+## Adding (⌘K, the + and the bottom bar)
+
+One line, `Jyoti: fix GRN report by Tue #reporting !high`, and the problem. The form shows what it
+read; the person's usual consumer is filled in. More options: owner, due, consumer, project, repeats,
+priority, and for work logged late: where it is now, asked for on, done or delivered on, reviewer.
+Reminders read their date from the text and link to a person or project named in it.
+
+## Left out of v2 on purpose
+
+The drag-and-drop board (logging a date moves a task), *meeting* as an update type, the
+next-action field (older ones still show as the last update), and the chart of carried items by age.
 
 ## Life · Mastery (`/mastery`)
 
@@ -328,3 +225,4 @@ merge or cross-link them without asking.
 | 2026-11-29 | Review counts as delivered: the deadline is judged on hand-over, not on the reviewer's approval; changes requested come back with a new due date and the earlier delivery stands. |
 | 2026-11-29 | Hybrid Athlete Quest added as a third mode, Athlete (`/athlete`), separate from Life Mastery; restyled in Runway; started fresh (no import from the artifact). |
 | 2026-11-21 | Life programme content is edited in the "Handstand, Flag & Marathon" artifact and synced into `data/physical.json` (same schema). |
+| 2026-12-26 | **v2** live: Runway colours, new flow. Before / What happened / After on every task; one add form; status chips in the left panel; Team shows where the days go instead of a weekly bar chart. Life and Athlete unchanged. |

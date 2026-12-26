@@ -43,12 +43,16 @@ export default function TransitionLink({
     doc.startViewTransition(
       () =>
         new Promise<void>((resolve) => {
-          startTransition(() => {
-            router.push(href);
-            // Give the new route a couple of frames to paint before the
-            // transition snapshot is taken as "after".
-            requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-          });
+          startTransition(() => router.push(href));
+          // The browser paints nothing until this resolves, so animation frames
+          // never fire in here. Watch the address instead: it changes together
+          // with the new page. Give up waiting after a second.
+          const began = Date.now();
+          const look = setInterval(() => {
+            if (window.location.pathname !== href && Date.now() - began < 1000) return;
+            clearInterval(look);
+            setTimeout(resolve, 40);
+          }, 20);
         })
     );
   }
