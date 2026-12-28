@@ -78,3 +78,30 @@ export function Rows({ items }: { items: any[] }) {
     </>
   );
 }
+
+// Finished tasks, below the open ones in the same box. For a person or a project.
+export function DoneList({ d }: { d: any }) {
+  if (!d.hasDone) return null;
+  return (
+    <>
+      <header style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12, margin: "0 10px 0 0", padding: "14px 0 8px", borderTop: "1px solid rgba(255,255,255,0.1)" }}>
+        <h3 className="c-h2" style={{ fontSize: 16 }}>
+          Done
+        </h3>
+        <span className="c-m" style={{ fontVariantNumeric: "tabular-nums" }}>
+          {d.nDone}
+        </span>
+      </header>
+      <div className="sq" data-box style={{ flex: d.doneFlex, minHeight: 0, overflowX: "hidden", overflowY: "auto", padding: "0 10px 18px 0" }}>
+        <div style={{ margin: "0 -10px 0 -12px" }}>
+          <Rows items={d.done} />
+        </div>
+        {!!d.moreDone && (
+          <button type="button" className="c-gho" onClick={d.showDone} style={{ marginLeft: -12, fontSize: 13 }}>
+            {d.moreDone}
+          </button>
+        )}
+      </div>
+    </>
+  );
+}

@@ -97,6 +97,8 @@ Last 12 weeks, from `personStats` / `finishedWork` in `src/lib/cc/model.ts`:
 - **Days each (TAT)** = asked for → delivered; for a run, started → delivered. Review time is separate.
 - **Where the days go** = the same span split by stage (before it's started / being worked on /
   waiting or blocked), from the logged stage changes. Tasks with no stages logged are left out.
+- **Done**, under *On now* (and under *Open tasks* on a project): everything finished, newest first. A repeating task is one row
+  with its number of runs. 30 rows, then a button.
 - The deadline is judged against the *current* due date. Every change of due date is logged with the
   old one, so judging against the first date later is possible (offered to Yash, not decided).
 

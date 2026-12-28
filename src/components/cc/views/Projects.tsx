@@ -2,7 +2,7 @@
 
 import { Fragment } from "react";
 import { css } from "../css";
-import { Rows } from "./Rows";
+import { DoneList, Rows } from "./Rows";
 
 export function Projects({ v }: { v: any }) {
   return (
@@ -111,7 +111,7 @@ export function Projects({ v }: { v: any }) {
                 {v.P.nOpen}
               </span>
             </header>
-            <div className="sq" data-box style={{ flex: 1, minHeight: 0, overflowX: "hidden", overflowY: "auto", padding: "0 10px 18px 0" }}>
+            <div className="sq" data-box style={{ flex: v.P.openFlex, minHeight: 0, overflowX: "hidden", overflowY: "auto", padding: v.P.hasDone ? "0 10px 8px 0" : "0 10px 18px 0" }}>
               <div style={{ margin: "0 -10px 0 -12px" }}>
                 <Rows items={v.P.open} />
               </div>
@@ -123,6 +123,7 @@ export function Projects({ v }: { v: any }) {
                 </>
               )}
             </div>
+            <DoneList d={v.P} />
           </section>
           <section className="bx c-sf" style={{ flex: "1 1 340px", minWidth: 0, boxSizing: "border-box", ...css(v.boxH), display: "flex", flexDirection: "column", padding: "20px 14px 0 24px" }}>
             <header style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12, padding: "0 10px 10px 0" }}>

@@ -463,6 +463,33 @@ class App extends React.Component<{ data: Snapshot; phone: boolean; tab: string;
     };
   }
 
+  /* ---------- finished work of a person or a project ----------
+     Newest first; a repeating task is one row with its runs. */
+  doneVals(o: any, tasks: Task[], nOpen: number, key: string) {
+    const L = this.L;
+    const past = tasks
+      .map((t) => {
+        const runs = t.runs.filter((r) => r.done).sort((a, b) => (a.done < b.done ? -1 : 1));
+        const on = runs.length ? runs[runs.length - 1].done : t.st === "done" ? t.given || istDate(t.row.completed_at) || "" : "";
+        return { t, runs, on };
+      })
+      .filter((x) => x.on)
+      .sort((a, b) => b.on.localeCompare(a.on));
+    const shown = this.state.more === "done-" + key ? past : past.slice(0, 30);
+    const done = shown.map(({ t, runs, on }) => {
+      const late = t.due ? diffDaysISO(on, t.due) : 0;
+      const nLate = runs.filter((r) => r.state === "late").length;
+      const line = runs.length ? `${plural(runs.length, "run")}, ${nLate ? nLate + " late" : "all on time"}` : [!t.due ? "" : late > 0 ? plural(late, "day") + " late" : "On time", t.impact || "No impact written yet"].filter(Boolean).join(". ");
+      return { ...o.row(t, false), ticks: false, plain: true, isDone: false, chip: t.check ? "Did it work?" : L(on), chipColor: t.check ? C.teal : C.sub, line, lineColor: C.sub };
+    });
+    // Whichever list is short takes only what it needs; two long ones share the box.
+    const few = nOpen <= 3;
+    return {
+      done, hasDone: done.length > 0, nDone: String(past.length), moreDone: past.length > done.length ? `Show ${past.length - done.length} more` : "", showDone: () => this.setState({ more: "done-" + key }),
+      openFlex: !done.length ? "1 1 auto" : few ? "0 0 auto" : "1 1 180px", doneFlex: few ? "1 1 180px" : past.length <= 2 ? "0 0 auto" : "1 1 180px"
+    };
+  }
+
   /* ---------- projects ---------- */
   projectVals(o: any) {
     const s = this.state, { data, today } = s as { data: Snapshot; today: string }, L = this.L, all = this.tasks, PS = this.projects(), idx = Math.min(s.proj, PS.length - 1), X = PS[idx];
@@ -474,7 +501,7 @@ class App extends React.Component<{ data: Snapshot; phone: boolean; tab: string;
     const spoc = this.spoc(X.spoc_id);
     return {
       projs, P: { name: X.name, meta: [X.origin === "proactive" ? "Started by us" : X.origin === "requested" ? "Requested by the business" : "", spoc && "For " + spoc, X.target_date && "Target " + L(X.target_date)].filter(Boolean).join("  ·  ") || (X.id ? X.objective : "The default home for tasks without a project"), hasMs: M0.length > 0, ms: M0.map((m) => ({ id: m.id, name: m.name, date: m.date ? L(m.date) : "No date", label: (m.done_at ? "Reopen " : "Mark reached: ") + m.name, dot: m.done_at ? "background: #dce8ef" : "box-shadow: inset 0 0 0 2px #7f8992", line: m.done_at ? "#dce8ef" : "rgba(255,255,255,0.12)", color: m.done_at ? C.sub : !m.done_at && m.date && m.date < today ? C.red : C.ink, tick: () => this.do([Op.update("milestone", m.id, { done_at: m.done_at ? null : new Date().toISOString() })]) })),
-        open: o.mini(live), noOpen: !live.length, nOpen: String(live.length || ""), won: W, noWon: !W.length, nWon: String(W.length || ""), nLog: "", log: E.filter((e) => e.kind !== "system" && M.entryText(e, today)).slice(0, 14).map((e) => { const t = names.get(e.task_id); return { id: e.id, when: L(istDate(e.occurred_at)), text: M.entryText(e, today), sub: t ? `${this.who(t.owner)}, ${t.title}` : "" }; }), dec: E.filter((e) => e.kind === "decision").slice(0, 12).map((e) => ({ id: e.id, date: L(istDate(e.occurred_at)), what: e.body, why: e.reason || "" })), hasDec: E.some((e) => e.kind === "decision") }
+        ...this.doneVals(o, T, live.length, X.id || "adhoc"), open: o.mini(live), noOpen: !live.length, nOpen: String(live.length || ""), won: W, noWon: !W.length, nWon: String(W.length || ""), nLog: "", log: E.filter((e) => e.kind !== "system" && M.entryText(e, today)).slice(0, 14).map((e) => { const t = names.get(e.task_id); return { id: e.id, when: L(istDate(e.occurred_at)), text: M.entryText(e, today), sub: t ? `${this.who(t.owner)}, ${t.title}` : "" }; }), dec: E.filter((e) => e.kind === "decision").slice(0, 12).map((e) => ({ id: e.id, date: L(istDate(e.occurred_at)), what: e.body, why: e.reason || "" })), hasDec: E.some((e) => e.kind === "decision") }
     };
   }
 
@@ -489,7 +516,7 @@ class App extends React.Component<{ data: Snapshot; phone: boolean; tab: string;
     const z = st[idx], T = of(X.id), live = T.filter(M.isOpen), ids = new Set(T.map((t) => t.id)), mine = new Set(data.storyPeople.filter((x) => x.person_id === X.id).map((x) => x.story_id)), W = o.won(data.stories.filter((x) => mine.has(x.id) || (x.task_id && ids.has(x.task_id))));
     const usual = data.personSpocs.filter((x) => x.person_id === X.id).map((x) => this.spoc(x.spoc_id)).filter(Boolean), sp = z.split, sum = sp ? sp[0] + sp[1] + sp[2] : 0, dd = (n: number) => (n > 0 && n < 0.1 ? "under 0.1" : n.toFixed(1)) + " days";
     return {
-      people, M: { name: X.name, spocs: usual.length ? "Works for " + usual.join(", ") : X.role || "", nums: [[String(z.n), "finished in 12 weeks"], [z.ot === null ? "–" : z.ot + "%", z.dated ? `on time, ${z.dated - z.lates.length} of ${z.dated} with a due date` : "on time, nothing had a due date"], [f1(z.tat), "days from asked to delivered"]].map(([v, l]) => ({ id: l, v, l })), open: o.mini(live), noOpen: !live.length, nOpen: String(live.length || ""), won: W, noWon: !W.length, nWon: String(W.length || ""),
+      people, M: { name: X.name, spocs: usual.length ? "Works for " + usual.join(", ") : X.role || "", nums: [[String(z.n), "finished in 12 weeks"], [z.ot === null ? "–" : z.ot + "%", z.dated ? `on time, ${z.dated - z.lates.length} of ${z.dated} with a due date` : "on time, nothing had a due date"], [f1(z.tat), "days from asked to delivered"]].map(([v, l]) => ({ id: l, v, l })), ...this.doneVals(o, T, live.length, X.id), open: o.mini(live), noOpen: !live.length, nOpen: String(live.length || ""), won: W, noWon: !W.length, nWon: String(W.length || ""),
         tatText: z.splitN ? "From " + plural(z.splitN, "task") : "", hasFlow: sum > 0, flow: sp ? [["Before it is started", sp[0], "#7f8992"], ["Being worked on", sp[1], "#c9dae4"], ["Waiting or blocked", sp[2], "#e9c38a"]].map(([l, n, col]: any) => ({ id: l, l, n: String(Math.max(n, 0.001)), c: col, d: dd(n) })) : [], flowLabel: sp ? `${dd(sp[0])} before it is started, ${dd(sp[1])} being worked on, ${dd(sp[2])} waiting or blocked` : "", rev: z.review ? dd(z.review) : "",
         flowText: !sum ? "This fills in as tasks move between stages. Nothing finished here has its stages logged yet." : sp![2] >= sp![1] && sp![2] >= sp![0] ? "Most of the time goes in waiting on others." : sp![0] > sp![1] ? "Most of the time passes before work starts." : sp![2] / sum > 0.25 ? `${pct(z)} of the time goes in waiting on others.` : "Most of the time is real work.",
         noDue: z.nodue ? `${z.nodue} more had no due date, so on time does not count ${z.nodue === 1 ? "it" : "them"}.` : z.dated ? "Everything finished had a due date." : "", lateHead: z.lates.length ? `Late: ${z.lates.length} of ${z.dated}` : "Nothing late in 12 weeks", lates: z.lates.map((f, i) => ({ id: f.id + i, t: f.title, why: [f.split && f.split[2] >= 1 ? `Waited ${plural(Math.round(f.split[2]), "day")} on others` : "", L(f.on)].filter(Boolean).join(", "), d: plural(f.late, "day") })) }
