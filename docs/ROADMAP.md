@@ -33,6 +33,7 @@
 | 2026-12-15 | Fuel: log any amount. Tap a food's count to enter grams / ml (serving weights parsed from the serving text, standard weights for count foods like roti or egg) or fractional servings, with a live macro preview; custom foods take an optional weight per serving. Servings are stored as decimals (2 dp). |
 | 2026-12-26 | **v2 live.** The work side rebuilt from the approved design canvas (https://claude.ai/artifact/JdGB4G42wGuRDBsVx6XSp2, page "v2 · Runway colours"). No migration needed. The last commit before it is `8c27dda`; Vercel can roll back to it. |
 | 2026-12-26 | **Next.js 14.2.5 → 15.5.31, React 19, PostCSS 8.5.** Version 14 no longer gets security fixes. |
+| 2026-12-28 | Athlete Fuel: Broccoli added (USDA, raw, per 100 g). |
 
 ## Next (agreed direction, not built yet)
 

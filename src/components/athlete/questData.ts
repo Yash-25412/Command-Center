@@ -375,6 +375,7 @@ export const FOODS: [string, Food[]][] = [
   ]],
   ["Veg", [
     ["sabzi", "Sabzi (cooked veg)", "1 katori, 150 g", 100, 3, 12, 5],
+    ["broccoli", "Broccoli (raw weight)", "100 g", 34, 2.8, 6.6, 0.4],
     ["salad", "Salad", "1 plate", 30, 1.5, 6, 0]
   ]],
   ["Drinks and fuel", [
