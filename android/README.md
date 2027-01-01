@@ -7,6 +7,8 @@ full screen, and one home-screen widget with a **Cockpit / Athlete** switch.
   task come from there, so most changes need only a push to `main`, not a new install.
 - **Sign-in:** made inside the app with the normal email link. The widget sends the same cookies, so
   `ALLOWED_EMAILS` and the database rules apply unchanged. No key is stored in the app.
+- **The pasted link:** the app passes the link's own token to `/auth/callback?token_hash=`, which works anywhere, once.
+  The browser's `?code=` way only works where the link was asked for, so don't open the raw link in the app.
 - **Ticks:** saved on the phone first (`Store`), shown at once, then sent (`Net`). Each has a key made
   on the phone, so a resend never counts twice. With no connection they wait and go later (`SyncJob`).
 - **Look:** Nothing style: black, one red, dot-matrix numbers. Widgets can't load fonts, so `Dots` draws the

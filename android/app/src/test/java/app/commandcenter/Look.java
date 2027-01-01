@@ -20,8 +20,8 @@ import org.robolectric.annotation.*;
 public class Look {
     Context c;
     @Before public void up() {
-        Assume.assumeFalse(System.getProperty("cc.site").isEmpty());
         c = RuntimeEnvironment.getApplication();
+        if (System.getProperty("cc.site").isEmpty()) return;
         Net.site = System.getProperty("cc.site");
         CookieManager.getInstance().setCookie(Net.site, System.getProperty("cc.cookie"));
     }
@@ -51,6 +51,7 @@ public class Look {
     JSONObject row(String id) throws Exception { JSONArray a = work().getJSONArray("rows"); for (int i = 0; i < a.length(); i++) if (a.getJSONObject(i).optString("id").equals(id)) return a.getJSONObject(i); return null; }
 
     @Test public void all() throws Exception {
+        Assume.assumeFalse(System.getProperty("cc.site").isEmpty());
         widget(true, 360, 380, "0-loading");
         assertTrue(Net.sync(c));
         int left = work().getInt("left");
@@ -91,8 +92,26 @@ public class Look {
     }
     @Test public void links() {
         Net.site = "https://command-center-one-lime.vercel.app";
+        String want = Net.site + "/auth/callback?token_hash=pkce_1&type=magiclink", raw = "https://abc.supabase.co/auth/v1/verify?token=pkce_1&type=magiclink&redirect_to=" + Net.site + "/auth/callback";
+        for (String t : new String[] {raw, "Sign in: " + raw, raw.replace("&", "&amp;"), "https://www.google.com/url?q=" + android.net.Uri.encode(raw) + "&sa=D", "https://safe.example.com/?u=" + android.net.Uri.encode(android.net.Uri.encode(raw))}) assertEquals(t, want, MainActivity.link(t));
         assertNotNull(MainActivity.link("Sign in: https://abc.supabase.co/auth/v1/verify?token=pkce_1&type=magiclink&redirect_to=x"));
         assertNotNull(MainActivity.link("https://command-center-one-lime.vercel.app/auth/callback?code=1"));
         for (String bad : new String[] {"https://evil.com/auth/callback?code=1", "http://command-center-one-lime.vercel.app/auth/callback", "https://command-center-one-lime.vercel.app.evil.com/auth/callback", "https://command-center-one-lime.vercel.app@evil.com/auth/callback", "hello", "https://supabase.co.evil.com/auth/v1/verify"}) assertNull(bad, MainActivity.link(bad));
+    }
+    @Test public void paste() throws Exception {
+        Net.site = "https://command-center-one-lime.vercel.app";
+        MainActivity a = Robolectric.buildActivity(MainActivity.class).setup().get();
+        a.web.getWebViewClient().onPageFinished(a.web, Net.site + "/login");
+        android.content.ClipboardManager b = a.getSystemService(android.content.ClipboardManager.class);
+        String[][] T = {{null, "Nothing is copied"}, {"hello", "isn't a link"}, {"https://click.example.com/abc", "click.example.com"}};
+        for (String[] t : T) {
+            if (t[0] != null) b.setPrimaryClip(android.content.ClipData.newPlainText("", t[0]));
+            a.bar.getChildAt(a.bar.getChildCount() - 1).performClick();
+            assertTrue(((TextView) a.bar.getChildAt(0)).getText().toString().contains(t[1]));
+        }
+        shot(a.bar, 393, 190, "f-paste");
+        b.setPrimaryClip(android.content.ClipData.newPlainText("", "https://abc.supabase.co/auth/v1/verify?token=pkce_1&type=magiclink&redirect_to=x"));
+        a.bar.getChildAt(a.bar.getChildCount() - 1).performClick();
+        assertEquals(Net.site + "/auth/callback?token_hash=pkce_1&type=magiclink", Shadows.shadowOf(a.web).getLastLoadedUrl());
     }
 }

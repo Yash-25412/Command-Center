@@ -18,7 +18,6 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -27,6 +26,7 @@ public class MainActivity extends Activity {
     WebView web;
     LinearLayout bar;
     private boolean in, failed;
+    private String told = ""; // what went wrong with the last paste, kept on screen
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override protected void onCreate(Bundle b) {
@@ -67,25 +67,42 @@ public class MainActivity extends Activity {
     private void go(Intent i) {
         String text = Intent.ACTION_SEND.equals(i.getAction()) ? i.getStringExtra(Intent.EXTRA_TEXT) : i.getDataString();
         String link = text == null ? null : link(text), path = i.getStringExtra("path");
-        if (text != null && link == null) Toast.makeText(this, "That isn't a Command Center sign-in link", Toast.LENGTH_LONG).show();
+        if (text != null && link == null) told = "That isn't a Command Center sign-in link.";
         web.loadUrl(link != null ? link : Net.site + (path != null && path.startsWith("/") ? path : "/"));
     }
 
     private static boolean ours(Uri u) { return "https".equals(u.getScheme()) && Uri.parse(Net.site).getHost().equals(u.getHost()); }
     private static final Pattern URL = Pattern.compile("https://[^\\s<>\"]+");
-    /** The sign-in link in some text, or null. Nothing else is ever opened from outside. */
+    /**
+     * The page that signs in with the link found in some text, or null. Mail apps sometimes wrap links in
+     * their own, so it looks inside those too. Only our own sign-in address is ever opened.
+     */
     static String link(String text) {
-        Matcher m = URL.matcher(text);
-        while (m.find()) {
-            Uri u = Uri.parse(m.group());
-            String h = u.getHost(), p = u.getPath();
-            if (h == null || p == null || u.getUserInfo() != null) continue;
-            if (ours(u) && p.equals("/auth/callback")) return m.group();
-            if (h.endsWith(".supabase.co") && p.equals("/auth/v1/verify")) return m.group();
+        String t = text;
+        for (int i = 0; i < 4; i++) {
+            Matcher m = URL.matcher(t);
+            while (m.find()) {
+                Uri u = Uri.parse(m.group().replace("&amp;", "&"));
+                String h = u.getHost(), p = u.getPath();
+                if (h == null || p == null || u.getUserInfo() != null) continue;
+                if (ours(u) && p.equals("/auth/callback")) return u.toString();
+                // The link's own token signs in anywhere. Opening the link itself would need the browser that asked for it.
+                if (h.endsWith(".supabase.co") && p.equals("/auth/v1/verify")) {
+                    String token = u.getQueryParameter("token"), type = u.getQueryParameter("type");
+                    if (token != null && type != null) return Net.site + "/auth/callback?token_hash=" + Uri.encode(token) + "&type=" + Uri.encode(type);
+                }
+            }
+            t = Uri.decode(t).replaceAll("(?<=.)https://", " https://");
         }
         return null;
     }
 
+    private void help() {
+        bar.removeAllViews();
+        if (!told.isEmpty()) { TextView t = Ui.text(this, told, 14, R.color.red); t.setLineSpacing(Ui.dp(this, 3), 1); t.setPadding(0, 0, 0, Ui.dp(this, 10)); t.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE); bar.addView(t); }
+        say("In the email, press and hold the sign-in link and copy it. Then come back and tap Paste. Don't open it first, it only works once.");
+        bar.addView(Ui.button(this, "Paste sign-in link", true, x -> paste()), Ui.at(this, Ui.FILL, 48, 0, 12));
+    }
     private void say(String s) { TextView t = Ui.text(this, s, 14, R.color.ink); t.setLineSpacing(Ui.dp(this, 3), 1); bar.addView(t); }
     /** Shows the help that fits the page: signing in, then placing the widget. */
     private void where(String url) {
@@ -96,8 +113,7 @@ public class MainActivity extends Activity {
             Store.state(this, "out"); // unsent changes stay, and go out after the next sign-in
             if (in) Board.draw(this);
             in = false;
-            say("After the email arrives: press and hold the sign-in link, choose Copy, come back here and tap Paste. Don't open it in the browser, it only works once.");
-            bar.addView(Ui.button(this, "Paste sign-in link", true, x -> paste()), Ui.at(this, Ui.FILL, 48, 0, 12));
+            help();
             bar.setVisibility(View.VISIBLE);
             return;
         }
@@ -119,8 +135,18 @@ public class MainActivity extends Activity {
         ClipData c = getSystemService(ClipboardManager.class).getPrimaryClip();
         CharSequence s = c == null || c.getItemCount() == 0 ? null : c.getItemAt(0).coerceToText(this);
         String link = s == null ? null : link(s.toString());
-        if (link == null) Toast.makeText(this, "No sign-in link copied yet", Toast.LENGTH_LONG).show();
-        else web.loadUrl(link);
+        if (link != null) {
+            told = "";
+            bar.removeAllViews();
+            say("Signing you in\u2026");
+            web.loadUrl(link);
+            return;
+        }
+        Matcher m = s == null ? null : URL.matcher(s);
+        told = s == null || s.toString().trim().isEmpty() ? "Nothing is copied yet."
+            : m.find() ? "The copied link goes to " + Uri.parse(m.group()).getHost() + ", not to your sign-in."
+            : "What you copied isn't a link. Press and hold the link itself and choose Copy link.";
+        help();
     }
 
     // Changes made in here should be on the widget by the time the home screen shows.

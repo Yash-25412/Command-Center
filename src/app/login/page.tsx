@@ -11,7 +11,10 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("denied")) setError("That email is not on the allowed list.");
+    const q = new URLSearchParams(window.location.search);
+    if (q.get("denied")) setError("That email is not on the allowed list.");
+    if (q.get("failed") === "link") setError("That sign-in link has been used already or has expired. Ask for a new one.");
+    if (q.get("failed") === "browser") setError("That link has to be opened where you asked for it. Ask for a new one here.");
   }, []);
 
   async function sendLink(e: React.FormEvent) {

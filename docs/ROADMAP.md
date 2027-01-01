@@ -36,6 +36,7 @@
 | 2026-12-28 | Athlete Fuel: Broccoli added (USDA, raw, per 100 g). |
 | 2026-12-28 | A **Done** list under *On now* for each person, and under *Open tasks* for each project. |
 | 2027-01-01 | **Phone app and widget** (`android/`, `/api/widget`): one Nothing-style home-screen widget, Cockpit / Athlete. Tick tasks, runs, reminders and workout steps, log updates and food, add tasks. Works offline and sends later. The session cookie is now written whole, and the Athlete tab refreshes on focus. |
+| 2027-01-01 | **Phone sign-in fixed** (app 1.1): a pasted email link signs in by its own token; a used, expired or wrong link now says so instead of returning silently to the sign-in page. |
 
 ## Next (agreed direction, not built yet)
 
