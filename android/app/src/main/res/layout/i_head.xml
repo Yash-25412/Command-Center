@@ -1,0 +1,3 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/row" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="32dp" android:orientation="horizontal" android:gravity="center_vertical">
+    <TextView android:id="@+id/title" style="@style/T.Cap" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="4dp" />
+</LinearLayout>

@@ -1,0 +1,17 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@drawable/bg" android:clipToOutline="true" android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="12dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="40dp" android:gravity="center_vertical" android:orientation="horizontal">
+        <LinearLayout android:layout_width="0dp" android:layout_height="36dp" android:layout_weight="1" android:orientation="horizontal" android:background="@drawable/pill" android:padding="3dp">
+            <TextView android:id="@+id/tab0" style="@style/T.Cap" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="Cockpit" />
+            <TextView android:id="@+id/tab1" style="@style/T.Cap" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="Athlete" />
+        </LinearLayout>
+        <ImageView android:id="@+id/refresh" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginStart="4dp" android:padding="10dp" android:src="@drawable/refresh" android:contentDescription="Refresh" />
+        <FrameLayout android:id="@+id/add" android:layout_width="40dp" android:layout_height="40dp" android:contentDescription="Add">
+            <ImageView android:layout_width="36dp" android:layout_height="36dp" android:layout_gravity="center" android:background="@drawable/disc" android:padding="8dp" android:src="@drawable/plus" />
+        </FrameLayout>
+    </LinearLayout>
+    <TextView style="@style/T" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="07" android:fontFamily="monospace" android:textStyle="bold" android:textSize="48sp" />
+    <TextView style="@style/T.Cap" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Left today" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="44dp" android:gravity="center_vertical"><ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ring_on" /><TextView style="@style/T" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="15sp" android:text="Send the daily report" /></LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="44dp" android:gravity="center_vertical"><ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ring" /><TextView style="@style/T" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="15sp" android:text="Review the deck" /></LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="44dp" android:gravity="center_vertical"><ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ring" /><TextView style="@style/T" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="15sp" android:text="Call the vendor" /></LinearLayout>
+</LinearLayout>

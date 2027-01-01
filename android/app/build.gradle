@@ -1,0 +1,38 @@
+plugins { id "com.android.application" }
+
+// The signing key is never in this (public) repo. See android/README.md.
+def signing = new Properties()
+def signingFile = rootProject.file("signing.properties")
+if (signingFile.exists()) signingFile.withInputStream { signing.load(it) }
+
+android {
+    namespace "app.commandcenter"
+    compileSdk 35
+    defaultConfig {
+        applicationId "app.commandcenter"
+        minSdk 31
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+    signingConfigs {
+        if (signing.store) release {
+            storeFile file(signing.store)
+            storePassword signing.password
+            keyAlias "commandcenter"
+            keyPassword signing.password
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (signing.store) signingConfig signingConfigs.release
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    testOptions.unitTests { includeAndroidResources = true; all { maxHeapSize "2g"; systemProperty "robolectric.graphicsMode", "NATIVE"; systemProperty "robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2"; systemProperty "robolectric.dependency.repo.id", "google-mirror"; systemProperty "cc.site", System.getProperty("cc.site") ?: ""; systemProperty "cc.cookie", System.getProperty("cc.cookie") ?: ""; outputs.upToDateWhen { false }; testLogging { events "passed", "failed"; showStandardStreams = true; exceptionFormat "full" } } }
+}
+dependencies {
+    testImplementation "junit:junit:4.13.2"
+    testImplementation "org.robolectric:robolectric:4.14.1"
+}

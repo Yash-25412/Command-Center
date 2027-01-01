@@ -2,7 +2,7 @@
 // what a stage change clears, how a repeating task rolls on, what gets logged.
 
 import { addDaysISO, istDate, nextRecurrence } from "@/lib/format";
-import { EVERY, HOLD, STAGE_LABEL, isMe, lab, stamp, workdays, type Row, type Stage, type Task, type Write } from "./model";
+import { EVERY, HOLD, STAGE_LABEL, dropDate, isHeld, isMe, lab, readDate, readUpdate, stamp, workdays, type Row, type Snapshot, type Stage, type Task, type Write } from "./model";
 
 const uid = () =>
   typeof crypto !== "undefined" && crypto.randomUUID
@@ -58,6 +58,44 @@ export function answer(t: Task, a: Ask, today: string, me: Row | null): Write[] 
       move(t, "active", `Changes requested by ${t.mine ? "you" : t.rv}. ${dot(x)}${a.d ? ` New due date ${L(a.d)}${t.due && t.due !== a.d ? `, was ${L(t.due)}` : ""}.` : ""}`.replace(/\s+/g, " "))
     ];
   return [];
+}
+
+export function setDue(t: Task, d: string, today: string, say = ""): Write[] {
+  return [
+    setTask(t, { due_date: d || null, ...(t.row.flag_date ? { flag_type: null, flag_date: null, flag_note: null } : {}) }),
+    entry(t.id, say || (d ? `Due date ${t.due ? `moved from ${lab(t.due, today)} to` : "set to"} ${lab(d, today)}.` : "Due date removed."))
+  ];
+}
+
+/* one typed line on a task. "Done" is the caller's: it asks for the impact, or logs the run. */
+export function logUpdate(t: Task, text: string, occ: Row[], today: string, me: Row | null): Write[] {
+  const p = readUpdate(text, today);
+  const say = (w: Write[]) => {
+    w[w.length - 1].row!.body = text;
+    return w;
+  };
+  if (p.kind === "dec") return [entry(t.id, text, { kind: "decision" }), setTask(t, {})];
+  if (p.kind === "review") return say(answer(t, { id: t.id, to: "review", text: p.who!, given: today, d: p.d || "" }, today, me));
+  if (p.kind === "with") return say(answer(t, { id: t.id, to: "waiting", text: p.who!, given: "", d: p.d || "" }, today, me));
+  if (p.kind === "stuck") return say(answer(t, { id: t.id, to: "blocked", text, given: "", d: p.d || "" }, today, me));
+  if (p.kind === "due") return setDue(t, p.d!, today, text);
+  const w = t.st === "new" && !t.every ? say(carryOn(t, "active", occ, today)) : [entry(t.id, text), setTask(t, {})];
+  if (p.kind === "date") {
+    if (isHeld(t)) w.push(setTask(t, { follow_up_on: p.d }));
+    else if (!t.due || p.d! < t.due) w.push(setTask(t, { flag_type: "follow_up", flag_date: p.d, flag_note: null }));
+  }
+  return w;
+}
+
+/* a reminder reads its date from the text, and links to a person or project named in it */
+export function addReminder(raw: string, data: Snapshot, today: string): Write[] {
+  const text = dropDate(raw.trim()).replace(/\s+(today|tomorrow)$/i, "").trim();
+  if (!text) return [];
+  const title = text.charAt(0).toUpperCase() + text.slice(1);
+  const low = ` ${title.toLowerCase()} `;
+  const person = data.people.find((p) => !p.is_me && p.active && low.includes(` ${p.name.split(" ")[0].toLowerCase()} `));
+  const proj = data.projects.find((p) => !p.archived_at && low.includes(p.name.toLowerCase()));
+  return [insert("reminder", { title, remind_on: readDate(raw, today) || today, project_id: proj?.id || null, person_id: person?.id || null, done_at: null })];
 }
 
 /* chased, or still blocked: look again in two working days */

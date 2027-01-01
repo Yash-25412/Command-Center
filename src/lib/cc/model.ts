@@ -162,6 +162,19 @@ export function readDate(s: string, today: string): string {
 const DATE_WORDS = "(?:today|tomorrow|next week|(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*|\\d{1,2}(?:st|nd|rd|th)?\\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*)";
 export const dropDate = (s: string) => s.replace(new RegExp(`\\s+(?:on|by|due)\\s+${DATE_WORDS}\\s*$`, "i"), "").trim();
 
+// "Jyoti: fix GRN report by Tue #reporting !high"
+export function readTask(raw: string, data: Snapshot, today: string) {
+  const pre = raw.match(/^\s*([A-Za-z]+)(?: [A-Za-z]+)?\s*:\s*/);
+  const full = pre ? pre[0].replace(/\s*:\s*$/, "").trim().toLowerCase() : "";
+  const typed = pre ? data.people.find((p) => p.active && (p.name.toLowerCase() === full || p.name.split(" ")[0].toLowerCase() === pre[1].toLowerCase() || (p.is_me && /^me$/i.test(pre[1])))) : null;
+  const tag = raw.match(/#(\w+)/);
+  const category: string = (tag && data.categories.find((x) => x.name.toLowerCase().startsWith(tag[1].toLowerCase()))?.id) || "";
+  const pr = raw.match(/!(high|med|low)\b/i);
+  const title = dropDate((typed ? raw.slice(pre![0].length) : raw).replace(/#(\w+)/, category ? "" : "$&").replace(/!(high|med|low)\b/i, "")).replace(/\s+/g, " ").trim();
+  return { owner: (typed?.id || data.people.find((p) => p.is_me)?.id || "") as string, due: readDate(raw, today), category, prio: pr ? pr[1].toLowerCase() : "med", title };
+}
+export const usualSpoc = (data: Snapshot, owner: string): string => data.personSpocs.find((x) => x.person_id === owner)?.spoc_id || "";
+
 export type Read = { kind: "review" | "done" | "dec" | "with" | "stuck" | "due" | "date" | "note"; who?: string; d?: string; text: string };
 export function readUpdate(s: string, today: string): Read {
   const d = readDate(s, today);

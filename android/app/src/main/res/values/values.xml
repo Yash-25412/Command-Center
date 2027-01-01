@@ -1,0 +1,26 @@
+<resources>
+    <string name="about">Tick off work, log updates, workout steps and food</string>
+    <color name="bg">#FF0A0A0B</color>
+    <color name="panel">#FF1B1B1D</color>
+    <color name="ink">#FFF5F5F5</color>
+    <color name="sub">#FF9A9A9F</color>
+    <color name="red">#FFFF4040</color>
+    <color name="fill">#FFD71921</color>
+    <style name="App" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:colorAccent">@color/red</item>
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">@color/bg</item>
+    </style>
+    <style name="Sheet" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.6</item>
+        <item name="android:colorAccent">@color/red</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/bg</item>
+    </style>
+    <style name="T"><item name="android:textColor">@color/ink</item><item name="android:includeFontPadding">false</item><item name="android:maxLines">1</item><item name="android:ellipsize">end</item></style>
+    <style name="T.Cap"><item name="android:textColor">@color/sub</item><item name="android:textSize">11sp</item><item name="android:fontFamily">monospace</item><item name="android:letterSpacing">0.04</item><item name="android:textAllCaps">true</item></style>
+</resources>

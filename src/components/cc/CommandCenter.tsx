@@ -35,7 +35,6 @@ const SL = M.STAGE_LABEL;
 const PRIO = [{ v: "med", l: "Normal" }, { v: "high", l: "High" }, { v: "low", l: "Low" }];
 const plural = (n: number, one: string, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 const dot = (x: string) => x.replace(/[.!?]*$/, ".");
-const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 
 let latest: Snapshot | null = null; // survives a visit to Life or Athlete
 
@@ -252,36 +251,18 @@ class App extends React.Component<{ data: Snapshot; phone: boolean; tab: string;
     this.setState({ closing: "", ask: { id: t.id, to, text: to === "review" ? (approved || t.owner === this.me?.id ? this.spoc(t.spocs[0]) : "You") : "", given: today, d: to === "hold" ? M.workdays(today, 5) : M.workdays(today, 2), approved } });
   }
   setDue(t: Task, d: string, say = "") {
-    const { today } = this.state;
-    if (!d && !t.due) return;
-    this.do([Op.setTask(t, { due_date: d || null, ...(t.row.flag_date ? { flag_type: null, flag_date: null, flag_note: null } : {}) }), Op.entry(t.id, say || (d ? `Due date ${t.due ? `moved from ${this.L(t.due)} to` : "set to"} ${M.lab(d, today)}.` : "Due date removed."))], t.id);
+    if (d || t.due) this.do(Op.setDue(t, d, this.state.today, say), t.id);
   }
   log(t: Task, text: string) {
     const { today, data } = this.state, p = M.readUpdate(text, today);
     this.setState({ draft: "" });
     if (p.kind === "done") return t.every ? this.run(t) : this.write(t);
-    const say = (w: Write[]) => { w[w.length - 1].row!.body = text; return w; };
-    let w: Write[];
-    if (p.kind === "dec") w = [Op.entry(t.id, text, { kind: "decision" }), Op.setTask(t, {})];
-    else if (p.kind === "review") w = say(Op.answer(t, { id: t.id, to: "review", text: p.who!, given: today, d: p.d || "" }, today, this.me));
-    else if (p.kind === "with") w = say(Op.answer(t, { id: t.id, to: "waiting", text: p.who!, given: "", d: p.d || "" }, today, this.me));
-    else if (p.kind === "stuck") w = say(Op.answer(t, { id: t.id, to: "blocked", text, given: "", d: p.d || "" }, today, this.me));
-    else if (p.kind === "due") return this.setDue(t, p.d!, text);
-    else {
-      const look = p.kind === "date" ? (M.isHeld(t) ? { follow_up_on: p.d } : !t.due || p.d! < t.due ? { flag_type: "follow_up", flag_date: p.d, flag_note: null } : {}) : {};
-      w = t.st === "new" && !t.every ? say(Op.carryOn(t, "active", data.runs, today)) : [Op.entry(t.id, text), Op.setTask(t, {})];
-      if (Object.keys(look).length) w.push(Op.setTask(t, look));
-    }
-    this.do(w, t.id);
+    this.do(Op.logUpdate(t, text, data.runs, today, this.me), t.id);
+    if (p.kind === "due") return;
     // On the Cockpit, a task that moved to a later day takes the deck there.
     if (this.state.open && this.props.tab === "Cockpit" && p.d && p.d > today && t.slot !== "ahead") { const i = this.dayList().findIndex((d) => d.has(p.d!)); this.setState({ open: "", ...(i > 1 ? { day: i } : {}) }); }
   }
-  addRem(raw: string) {
-    const { today, data } = this.state, d = M.readDate(raw, today) || today, title = cap(M.dropDate(raw.trim()).replace(/\s+(today|tomorrow)$/i, "").trim());
-    if (!title) return;
-    const low = " " + title.toLowerCase() + " ", person = data.people.find((p: Row) => !p.is_me && p.active && low.includes(" " + p.name.split(" ")[0].toLowerCase() + " ")), proj = data.projects.find((p: Row) => !p.archived_at && low.includes(p.name.toLowerCase()));
-    this.do([Op.insert("reminder", { title, remind_on: d, project_id: proj?.id || null, person_id: person?.id || null, done_at: null })]);
-  }
+  addRem(raw: string) { this.do(Op.addReminder(raw, this.state.data, this.state.today)); }
   addNote(raw: string) { const text = raw.trim(); if (text) this.do([Op.insert("capture", { text })]); }
 
   projects(): Row[] {
@@ -526,9 +507,8 @@ class App extends React.Component<{ data: Snapshot; phone: boolean; tab: string;
   /* ---------- the add form ---------- */
   addVals(o: any) {
     const s = this.state, { data, today } = s as { data: Snapshot; today: string }, L = this.L, a = s.a as any, setA = (k: string) => (v: any) => this.setState({ a: { ...a, [k]: v } }), raw = s.aTitle as string;
-    const pre = raw.match(/^\s*([A-Za-z]+)(?: [A-Za-z]+)?\s*:\s*/), typed = pre ? data.people.find((p) => p.active && (p.name.toLowerCase() === pre[0].replace(/\s*:\s*$/, "").trim().toLowerCase() || p.name.split(" ")[0].toLowerCase() === pre[1].toLowerCase() || (p.is_me && /^me$/i.test(pre[1])))) : null;
-    const owner = a.owner ?? typed?.id ?? this.me?.id ?? "", usual = data.personSpocs.find((x) => x.person_id === owner)?.spoc_id || "", spoc = a.spoc ?? usual, tag = raw.match(/#(\w+)/), cat = tag ? data.categories.find((x) => x.name.toLowerCase().startsWith(tag[1].toLowerCase()))?.id : "", pr = raw.match(/!(high|med|low)\b/i), prio = a.prio ?? (pr ? pr[1].toLowerCase() : "med");
-    const due = a.due ?? M.readDate(raw, today), stage = a.stage || "new", title = M.dropDate((typed ? raw.slice(pre![0].length) : raw).replace(/#(\w+)/, cat ? "" : "$&").replace(/!(high|med|low)\b/i, "")).replace(/\s+/g, " ").trim(), kind = s.kind;
+    const read = M.readTask(raw, data, today), owner = a.owner ?? read.owner, spoc = a.spoc ?? M.usualSpoc(data, owner), cat = read.category, prio = a.prio ?? read.prio;
+    const due = a.due ?? read.due, stage = a.stage || "new", title = read.title, kind = s.kind;
     const F = [
       { label: "Who does it", type: "select", value: owner, options: data.people.filter((p) => p.active).map((p) => ({ v: p.id, l: p.name })), set: setA("owner") }, { label: "Due", type: "date", value: due, set: setA("due") },
       { label: "For", type: "select", value: spoc, options: [{ v: "", l: "Nobody yet" }, ...data.spocs.filter((x) => x.active).map((x) => ({ v: x.id, l: x.name }))], set: setA("spoc") }, { label: "Project", type: "select", value: a.project || "", options: this.projects().map((x) => ({ v: x.id, l: x.name })), set: setA("project") },

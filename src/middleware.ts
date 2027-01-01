@@ -12,18 +12,12 @@ export async function middleware(request: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
       cookies: {
-        get(name: string) {
-          return request.cookies.get(name)?.value;
-        },
-        set(name: string, value: string, options: CookieOptions) {
-          request.cookies.set({ name, value, ...options });
+        getAll: () => request.cookies.getAll(),
+        // All at once: a long session is split over several cookies, and losing one signs Yash out.
+        setAll(list: { name: string; value: string; options: CookieOptions }[]) {
+          list.forEach(({ name, value }) => request.cookies.set(name, value));
           response = NextResponse.next({ request: { headers: request.headers } });
-          response.cookies.set({ name, value, ...options });
-        },
-        remove(name: string, options: CookieOptions) {
-          request.cookies.set({ name, value: "", ...options });
-          response = NextResponse.next({ request: { headers: request.headers } });
-          response.cookies.set({ name, value: "", ...options });
+          list.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
         }
       }
     }
@@ -42,6 +36,11 @@ export async function middleware(request: NextRequest) {
     .map((s) => s.trim().toLowerCase())
     .filter(Boolean);
   const emailOk = !user || allowed.length === 0 || allowed.includes((user.email || "").toLowerCase());
+
+  // The phone widget asks for data, not a page.
+  if (request.nextUrl.pathname.startsWith("/api/")) {
+    return user && emailOk ? response : NextResponse.json({ ok: false, error: "signed-out" }, { status: 401 });
+  }
 
   if (!user && !isAuthRoute) {
     const url = request.nextUrl.clone();
@@ -67,5 +66,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"]
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|\\.well-known).*)"]
 };

@@ -50,6 +50,14 @@ the same add form (`CaptureOnly`).
 Old addresses redirect: `/work` → `/tasks`, `/dashboard` → `/report`, `/task/[id]` → `/tasks?task=`,
 `/project/[id]` → `/projects?p=`, and `/waiting`, `/review`, `/journal`, `/people`.
 
+## The phone widget
+
+`/api/widget` is the only API route. `GET` returns the Cockpit and Athlete views; `POST { ops }` applies changes and
+returns the new views. Middleware answers 401 (not a redirect) when signed out. `src/lib/cc/widget.ts` reuses `model.ts`, `ops.ts`
+and `questData.ts`, so a tick on the phone writes exactly what the app would. Each op carries a key made on the phone,
+stored as the id of the new row or log line (workout and food: `seen` in `athlete_state`), so a resend is ignored.
+A one-off task ticked without a result asks for its impact on the next working day. The app itself: `android/README.md`.
+
 ## Data model (`supabase/schema.sql` + migrations)
 
 | Table | Purpose |

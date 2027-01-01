@@ -12,7 +12,7 @@ read whichever of `docs/` applies to your task.
   a dated training season). See `README.md` for the screen map and
   `docs/PRODUCT.md` for every concept.
 - **Stack:** Next.js 15 App Router; the work side is one client component fed by a server
-  snapshot, writes go through server actions (no API routes), React 19, TypeScript, Tailwind 3, Supabase
+  snapshot, writes go through server actions (one API route, `/api/widget`, for the phone widget), React 19, TypeScript, Tailwind 3, Supabase
   (Postgres + email magic-link auth), deployed on Vercel.
 - **Where things are:**
   - `src/app/(app)/(work)/`: the work side. Its layout loads all data and renders
@@ -23,6 +23,7 @@ read whichever of `docs/` applies to your task.
   - `src/app/(app)/(modes)/`: Life and Athlete, with their own bar (`src/components/RunwayNav.tsx`)
   - `src/components/life/mastery/MasteryOS.tsx`: all of Life Mastery (client component)
   - `src/components/athlete/`: Athlete mode (`HybridQuest.tsx` UI, `questData.ts` plan + logic)
+  - `android/`: the phone app and home-screen widget (read `android/README.md`); its data comes from `src/lib/cc/widget.ts`
   - `supabase/`: `schema.sql` (fresh install) plus `migration-*.sql` (incremental changes)
 - **Design language:** "Runway". Read `docs/DESIGN.md` before touching UI. Use the existing
   classes (`glass`, `eyebrow`, `seg`, `pill`, `chk`, `carried`, `btn`, `field`, `card`);

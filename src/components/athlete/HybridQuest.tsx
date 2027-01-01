@@ -9,7 +9,7 @@
 
 import type React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { saveAthleteState } from "@/app/actions/athlete";
+import { loadAthleteState, saveAthleteState } from "@/app/actions/athlete";
 import {
   DOW, EMPTY, FOODS, LEVELS, MEALS, MUST, addFood, fTarget, fTotals, fmtQ, servingWeight, setFood, verdict, POSTBLOCKS, POSTWEEK, RACE, RACEWEEK, SESS, START, TESTS, WEEKS,
   addD, badgesOf, bestOf, dayComplete, daysBetween, fmt, key, levelOf, mission, RW, runRule, stepsFor, strip, xpOf,
@@ -117,6 +117,7 @@ export default function HybridQuest({ initialState }: { initialState: any | null
   const toastT = useRef<any>(null);
   const saveT = useRef<any>(null);
   const dirty = useRef(false);
+  const unsaved = useRef(false); // a change here that the server doesn't have yet
 
   // First client render: today's date in local time, and fall back to the
   // on-device copy if the server had nothing (table missing or row empty).
@@ -138,14 +139,32 @@ export default function HybridQuest({ initialState }: { initialState: any | null
     clearTimeout(saveT.current);
     saveT.current = setTimeout(() => {
       saveAthleteState(S)
+        .then((ok) => { if (ok && latest.current === S) unsaved.current = false; return ok; })
         .then((ok) => setSaveMsg(ok ? "Saved" : "Couldn't reach the database, so progress is kept on this device for now"))
         .catch(() => setSaveMsg("Couldn't reach the database, so progress is kept on this device for now"));
     }, 700);
     return () => clearTimeout(saveT.current);
   }, [S]);
 
+  // The phone widget writes to the same store, so pick up its changes when this tab is looked at again.
+  const latest = useRef(S);
+  latest.current = S;
+  useEffect(() => {
+    const fresh = () => {
+      if (document.visibilityState !== "visible" || unsaved.current) return;
+      const was = latest.current;
+      loadAthleteState().then((d) => {
+        if (d && !unsaved.current && latest.current === was) { dirty.current = false; setS(normalise(d)); }
+      }).catch(() => {});
+    };
+    document.addEventListener("visibilitychange", fresh);
+    window.addEventListener("focus", fresh);
+    return () => { document.removeEventListener("visibilitychange", fresh); window.removeEventListener("focus", fresh); };
+  }, []);
+
   const update = (fn: (s: QuestState) => QuestState) => {
     dirty.current = true;
+    unsaved.current = true;
     setS((prev) => fn(prev));
   };
   const flash = (t: string, delay = 0) => {
