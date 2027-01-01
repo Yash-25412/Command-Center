@@ -28,9 +28,9 @@ final class Ui {
     static TextView cap(Context c, String s) { TextView t = text(c, s.toUpperCase(), 11, R.color.sub); t.setTypeface(Typeface.MONOSPACE); t.setLetterSpacing(0.04f); return t; }
     static TextView line(TextView t) { t.setMaxLines(1); t.setEllipsize(TextUtils.TruncateAt.END); return t; }
     static TextView button(Context c, String s, boolean main, View.OnClickListener go) {
-        TextView t = text(c, s, 15, R.color.ink);
+        TextView t = text(c, s, 15, main ? R.color.bg : R.color.ink);
         t.setGravity(Gravity.CENTER);
-        t.setBackgroundResource(main ? R.drawable.pill_red : R.drawable.pill);
+        t.setBackgroundResource(main ? R.drawable.pill_main : R.drawable.pill);
         t.setPadding(dp(c, 18), 0, dp(c, 18), 0);
         t.setMinHeight(dp(c, 48));
         line(t);

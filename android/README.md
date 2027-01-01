@@ -11,7 +11,7 @@ full screen, and one home-screen widget with a **Cockpit / Athlete** switch.
   The browser's `?code=` way only works where the link was asked for, so don't open the raw link in the app.
 - **Ticks:** saved on the phone first (`Store`), shown at once, then sent (`Net`). Each has a key made
   on the phone, so a resend never counts twice. With no connection they wait and go later (`SyncJob`).
-- **Look:** Nothing style: black, one red, dot-matrix numbers. Widgets can't load fonts, so `Dots` draws the
+- **Look:** Nothing style: the phone's theme colours (`system_neutral2_*`, as Nothing's own icons), red only for late or wrong, dot-matrix numbers. Widgets can't load fonts, so `Dots` draws the
   numbers in Doto (open licence, `DOTO-LICENSE.txt`).
 
 ## Build

@@ -10,9 +10,8 @@ import android.graphics.Typeface;
 /** Widgets can't use their own fonts, so the dot-matrix numbers are drawn as small pictures. */
 final class Dots {
     private Dots() {}
-    static final int INK = 0xFFF5F5F5, DIM = 0xFF2E2E31, RED = 0xFFD71921;
 
-    /** `main` in white and `rest` in grey, `dp` high. */
+    /** `main` in full and `rest` fainter, both in the theme's light colour, `dp` high. */
     static Bitmap text(Context c, String main, String rest, int dp) {
         float d = c.getResources().getDisplayMetrics().density;
         Typeface f = c.getResources().getFont(R.font.doto);
@@ -30,14 +29,15 @@ final class Dots {
         Bitmap b = Bitmap.createBitmap(Math.max(1, (int) Math.ceil(w + w2)), (int) Math.ceil(h) + 1, Bitmap.Config.ARGB_8888);
         b.setDensity(c.getResources().getDisplayMetrics().densityDpi);
         Canvas v = new Canvas(b);
-        p.setColor(INK);
+        p.setColor(c.getColor(R.color.ink));
         v.drawText(main, 0, -cap.top, p);
-        small.setColor(0xFF8A8A90);
+        small.setColor(p.getColor());
+        small.setAlpha(140);
         if (w2 > 0) v.drawText(rest, w, -cap.top, small);
         return b;
     }
 
-    /** One dot for each thing today: white is cleared, the red one is next. */
+    /** One dot for each thing today: light is cleared, the red one is next. */
     static Bitmap grid(Context c, int done, int total, int dp) {
         float d = c.getResources().getDisplayMetrics().density;
         int rows = 4, max = 40, n = Math.min(max, Math.max(total, 1));
@@ -49,7 +49,7 @@ final class Dots {
         Canvas v = new Canvas(b);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         for (int i = 0; i < n; i++) {
-            p.setColor(total == 0 || i < on ? INK : i == on ? RED : DIM);
+            p.setColor(c.getColor(total == 0 || i < on ? R.color.ink : i == on ? R.color.red : R.color.dim));
             v.drawCircle((i % cols) * step + step / 2, (i / cols) * step + step / 2, r, p);
         }
         return b;

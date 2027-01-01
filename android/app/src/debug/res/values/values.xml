@@ -1,0 +1,2 @@
+<!-- Test pictures only: the colours on Yash's phone, 1 Jan 2027. The real app uses the phone's theme. -->
+<resources><color name="bg">#FF131D22</color><color name="panel">#FF283237</color><color name="dim">#FF3E484E</color><color name="sub">#FF889299</color><color name="ink">#FFE8F2FA</color></resources>

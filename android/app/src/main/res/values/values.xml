@@ -1,11 +1,13 @@
 <resources>
     <string name="about">Tick off work, log updates, workout steps and food</string>
-    <color name="bg">#FF0A0A0B</color>
-    <color name="panel">#FF1B1B1D</color>
-    <color name="ink">#FFF5F5F5</color>
-    <color name="sub">#FF9A9A9F</color>
-    <color name="red">#FFFF4040</color>
-    <color name="fill">#FFD71921</color>
+    <!-- The phone's own theme colours, so the widget follows the wallpaper like Nothing's icons do. Red is only for late or wrong. -->
+    <color name="bg">@android:color/system_neutral2_900</color>
+    <color name="panel">@android:color/system_neutral2_800</color>
+    <color name="dim">@android:color/system_neutral2_700</color>
+    <color name="sub">@android:color/system_neutral2_400</color>
+    <color name="ink">@android:color/system_neutral2_50</color>
+    <color name="red">#FFFF6159</color>
+    <color name="icon">#FF0A0A0B</color>
     <style name="App" parent="@android:style/Theme.DeviceDefault.NoActionBar">
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:colorAccent">@color/red</item>

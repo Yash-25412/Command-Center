@@ -61,7 +61,7 @@ public class Look {
         for (int i = 0; i < rows.length(); i++) if (rows.getJSONObject(i).optString("kind").equals("task") && rows.getJSONObject(i).getBoolean("tick")) { id = rows.getJSONObject(i).getString("id"); break; }
         Store.add(c, new JSONObject().put("do", "done").put("id", id));
         assertEquals(left - 1, work().getInt("left")); assertTrue(row(id).getBoolean("on"));
-        widget(true, 360, 380, "4-ticked");
+        widget(true, 317, 317, "4-ticked");
         String good = Net.site; Net.site = "http://localhost:1"; CookieManager.getInstance().setCookie(Net.site, System.getProperty("cc.cookie"));
         assertFalse(Net.sync(c)); assertEquals(1, Store.queue(c).length());
         widget(true, 360, 380, "5-offline");
@@ -74,7 +74,7 @@ public class Look {
         Store.add(c, new JSONObject().put("do", "food").put("day", body().getString("day")).put("id", "broccoli").put("d", 1.5));
         int kcal = body().getInt("kcal"), p = body().getInt("p");
         assertTrue(Net.sync(c)); assertEquals(3, body().getInt("done")); assertEquals(kcal, body().getInt("kcal")); assertEquals(p, body().getInt("p"));
-        ListView l = widget(true, 360, 380, "6-athlete").findViewById(R.id.list); assertTrue(l.getCount() > 10);
+        ListView l = widget(true, 317, 317, "6-athlete").findViewById(R.id.list); assertTrue(l.getCount() > 10);
         widget(false, 360, 180, "7-athlete-short"); widget(true, 360, 1100, "8-athlete-long"); widget(true, 280, 300, "9-athlete-narrow");
         // a tap on a row goes through TapActivity
         android.content.Intent t = new android.content.Intent().putExtra("do", "step").putExtra("day", body().getString("day")).putExtra("sid", body().getString("sid")).putExtra("i", 4).putExtra("on", true);

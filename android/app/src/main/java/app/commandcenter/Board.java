@@ -42,7 +42,7 @@ public class Board extends AppWidgetProvider {
             int id = i == 0 ? R.id.tab0 : R.id.tab1;
             boolean on = ath == (i == 1);
             w.setInt(id, "setBackgroundResource", on ? R.drawable.pill_on : 0);
-            w.setTextColor(id, c.getColor(on ? R.color.bg : R.color.sub));
+            w.setColor(id, "setTextColor", on ? R.color.bg : R.color.sub);
             w.setContentDescription(id, (i == 0 ? "Cockpit" : "Athlete") + (on ? ", showing" : ""));
             w.setOnClickPendingIntent(id, PendingIntent.getBroadcast(c, 10 + i, new Intent(c, Board.class).setAction(i == 0 ? TAB0 : TAB1), PendingIntent.FLAG_IMMUTABLE));
         }
@@ -83,7 +83,7 @@ public class Board extends AppWidgetProvider {
         boolean off = Store.state(c).equals("off");
         boolean bad = !note.isEmpty() || off;
         w.setTextViewText(R.id.line, !note.isEmpty() ? note : off ? (n > 0 ? n + (n == 1 ? " change" : " changes") + " waiting for a connection" : "No connection, showing the last update") : usual);
-        w.setTextColor(R.id.line, c.getColor(bad ? R.color.red : R.color.sub));
+        w.setColor(R.id.line, "setTextColor", bad ? R.color.red : R.color.sub);
         w.setViewVisibility(R.id.line, View.VISIBLE);
     }
     private static String two(int n) { return n < 10 ? "0" + n : String.valueOf(n); }
@@ -174,17 +174,17 @@ public class Board extends AppWidgetProvider {
     private static void head(Context c, RemoteViews.RemoteCollectionItems.Builder rows, long k, String text, boolean red) {
         RemoteViews x = new RemoteViews(c.getPackageName(), R.layout.i_head);
         x.setTextViewText(R.id.title, text);
-        x.setTextColor(R.id.title, c.getColor(red ? R.color.red : R.color.sub));
+        x.setColor(R.id.title, "setTextColor", red ? R.color.red : R.color.sub);
         rows.addItem(k, x);
     }
     private static RemoteViews row(Context c, String title, String sub, boolean on, boolean red) {
         RemoteViews x = new RemoteViews(c.getPackageName(), R.layout.i_row);
         x.setTextViewText(R.id.title, title);
-        x.setTextColor(R.id.title, c.getColor(on ? R.color.sub : R.color.ink));
+        x.setColor(R.id.title, "setTextColor", on ? R.color.sub : R.color.ink);
         x.setInt(R.id.title, "setPaintFlags", on ? 17 : 1); // 16 is the line through finished things
         x.setTextViewText(R.id.sub, sub);
         x.setViewVisibility(R.id.sub, sub.isEmpty() ? View.GONE : View.VISIBLE);
-        x.setTextColor(R.id.sub, c.getColor(red && !on ? R.color.red : R.color.sub));
+        x.setColor(R.id.sub, "setTextColor", red && !on ? R.color.red : R.color.sub);
         x.setImageViewResource(R.id.tick, on ? R.drawable.ring_on : red ? R.drawable.ring_red : R.drawable.ring);
         x.setViewVisibility(R.id.go, View.VISIBLE);
         return x;
